@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encarte Galaxy S22</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de gráfica, exata e calma; uma ferramenta que já abre em uso.
+   IDEA: a base de corte do encadernador, com o molde do aparelho riscado e a imagem por baixo.
+   PICTURE: o próprio encarte em escala, sobre a manta de corte quadriculada em centímetros.
+   COLOUR and TYPE: papel branco e grafite; vermelho de linha de corte como único acento; Inter.
+   LAYOUT: palco grande à esquerda, coluna de controles à direita; abaixo de 760px, palco e depois controles. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#121314);--ink:light-dark(#18191b,#ececea);--mute:light-dark(#62666c,#a2a6ab);--line:light-dark(#dcdcd8,#2d2f33);--fill:light-dark(#f0f0ed,#1c1e21);--cut:#d23a1f;--mat:#24292b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 10px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;padding:10px max(4vw,16px) 32px;max-width:1240px}
+.stage{position:relative;height:min(80vh,780px);min-height:440px;border-radius:10px;overflow:hidden;background-color:var(--mat);
+ background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:var(--cm,38px) var(--cm,38px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage.over{outline:3px dashed var(--cut);outline-offset:-8px}
+.hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#d9dcdc;font-size:13px;pointer-events:none}
+aside{display:flex;flex-direction:column;gap:18px}
+.grp{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.lab span{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+button,.file{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--fill);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.file:hover{border-color:var(--mute)}
+button:focus-visible,.file:focus-within,input:focus-visible{outline:2px solid var(--cut);outline-offset:2px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 auto}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=range]{width:100%;accent-color:var(--cut);height:28px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=text],input[type=number]{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
+.geo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.geo label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.status{font-size:13px;min-height:20px;margin:0}
+.status.err{color:var(--cut)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.stage{height:64vh;min-height:380px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Encarte para capa do Galaxy S22</h1>
+  <p>Escolha a imagem, ajuste dentro do molde e baixe o PDF A4 em escala real.</p>
+</header>
+<main>
+  <section class="stage" id="stage" aria-label="Molde com a imagem; arraste para mover, role ou pince para ampliar">
+    <canvas id="cv" tabindex="0"></canvas>
+    <div class="hint" id="hint">Solte uma imagem aqui ou toque em “Escolher imagem”</div>
+  </section>
+  <aside>
+    <div class="grp">
+      <label class="file primary" id="fileBtn">Escolher imagem<input type="file" id="file" accept="image/*"></label>
+      <p class="note" id="imgInfo">Nenhuma imagem: o PDF sai só com o molde.</p>
+    </div>
+    <div class="grp">
+      <div class="lab">Zoom <span id="zv">100%</span></div>
+      <input type="range" id="zoom" min="100" max="500" step="1" value="100" aria-label="Zoom">
+    </div>
+    <div class="grp">
+      <div class="lab">Rotação <span id="rv">0°</span></div>
+      <div class="row">
+        <button id="rl" aria-label="Girar 90 graus para a esquerda">↺ 90°</button>
+        <button id="rr" aria-label="Girar 90 graus para a direita">↻ 90°</button>
+        <button id="flip" aria-pressed="false">Espelhar</button>
+      </div>
+      <input type="range" id="fine" min="-20" max="20" step="0.5" value="0" aria-label="Rotação fina">
+    </div>
+    <div class="row"><button id="reset">Centralizar e encaixar</button></div>
+    <div class="grp">
+      <div class="lab">Na folha A4</div>
+      <div class="seg" role="group" aria-label="Cópias">
+        <button id="c2" aria-pressed="true">2 com imagem</button>
+        <button id="c1" aria-pressed="false">1 + molde de teste</button>
+      </div>
+      <input type="text" id="leg" placeholder="Legenda no topo da folha (opcional)" aria-label="Legenda">
+    </div>
+    <div class="grp">
+      <button class="primary" id="dl" disabled>Carregando…</button>
+      <p class="status" id="st" role="status"></p>
+      <p class="note">Imprima a 100% (“tamanho real”, sem “ajustar à página”) e confira a régua de 100 mm da folha.</p>
+    </div>
+    <details>
+      <summary>Ajuste fino do molde (mm)</summary>
+      <p class="note">Medidas na vista de trás, a partir do canto superior esquerdo do aparelho (70,6 × 146,0 mm). Teste em papel comum e corrija aqui.</p>
+      <div class="geo" id="geo"></div>
+      <div class="row" style="margin-top:10px"><button id="geoReset">Voltar às medidas padrão</button></div>
+    </details>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async id="jspdf"></script>
+<script>
+{
+const PADRAO={folga:0.8,raio:9.5,mx:21.5,my:47,mr:9,fx:27,fy:9.5,fd:6};
+const CAMPOS=[['folga','Folga por lado'],['raio','Raio dos cantos'],['mx','Câmera: largura'],['my','Câmera: altura'],['mr','Câmera: raio'],['fd','Flash: diâmetro'],['fx','Flash: centro x'],['fy','Flash: centro y']];
+const PHONE={w:70.6,h:146};
+let g={...PADRAO};
+try{Object.assign(g,JSON.parse(localStorage.getItem('s22geo')||'{}'))}catch(e){}
+const st={img:null,name:'',zoom:1,quarter:0,fine:0,flip:false,dx:0,dy:0,copias:2};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+
+function geo(){
+  const f=g.folga,W=PHONE.w-2*f,H=PHONE.h-2*f,r=Math.min(g.raio,W/2-1),s=0.8;
+  const R=Math.max(0.5,g.mr),a=Math.max(R+s+0.5,g.mx-f),b=Math.max(R+s+0.5,g.my-f);
+  const pts=[],D=Math.PI/180;
+  const arc=(cx,cy,rr,t0,t1)=>{const n=Math.max(6,Math.ceil(Math.abs(t1-t0)/4));for(let i=0;i<=n;i++){const t=(t0+(t1-t0)*i/n)*D;pts.push([cx+rr*Math.cos(t),cy+rr*Math.sin(t)])}};
+  pts.push([a+s,0]);arc(W-r,r,r,-90,0);arc(W-r,H-r,r,0,90);arc(r,H-r,r,90,180);
+  arc(s,b+s,s,180,270);arc(a-R,b-R,R,90,0);arc(a+s,s,s,180,270);
+  return{W,H,pts,fl:{x:g.fx-f,y:g.fy-f,r:g.fd/2},f};
+}
+function forma(G){const p=new Path2D();G.pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();
+  p.moveTo(G.fl.x+G.fl.r,G.fl.y);p.arc(G.fl.x,G.fl.y,G.fl.r,0,Math.PI*2);return p}
+function rot(){return(st.quarter*90+st.fine)*Math.PI/180}
+function escala(G){const im=st.img,t=rot(),c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+  return Math.max((G.W*c+G.H*s)/im.width,(G.W*s+G.H*c)/im.height)*st.zoom}
+function prender(G){if(!st.img)return;const S=escala(G),t=rot(),c=Math.cos(t),n=Math.sin(t),hw=st.img.width*S/2,hh=st.img.height*S/2;
+  const loc=(x,y)=>[x*c+y*n,-x*n+y*c],us=[],vs=[];
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const [u,v]=loc(a*G.W/2,b*G.H/2);us.push(u);vs.push(v)});
+  let [ou,ov]=loc(st.dx,st.dy);
+  ou=Math.min(Math.min(...us)+hw,Math.max(Math.max(...us)-hw,ou));ov=Math.min(Math.min(...vs)+hh,Math.max(Math.max(...vs)-hh,ov));
+  st.dx=ou*c-ov*n;st.dy=ou*n+ov*c}
+function pintar(c,G){const im=st.img,S=escala(G);c.save();c.translate(G.W/2+st.dx,G.H/2+st.dy);c.rotate(rot());
+  if(st.flip)c.scale(-1,1);c.drawImage(im,-im.width*S/2,-im.height*S/2,im.width*S,im.height*S);c.restore()}
+
+let k=1,ox=0,oy=0;
+function draw(){
+  const dpr=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  const G=geo();k=Math.min((cw-56)/G.W,(ch-56)/G.H);ox=(cw-G.W*k)/2;oy=(ch-G.H*k)/2;
+  stage.style.setProperty('--cm',(k*10)+'px');stage.style.backgroundPosition=ox+'px '+oy+'px';
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
+  const P=forma(G);prender(G);
+  if(st.img){ctx.globalAlpha=.3;pintar(ctx,G);ctx.globalAlpha=1}
+  ctx.save();ctx.clip(P,'evenodd');ctx.fillStyle='#fff';ctx.fillRect(-5,-5,G.W+10,G.H+10);if(st.img)pintar(ctx,G);ctx.restore();
+  ctx.setLineDash([]);ctx.lineWidth=1.6/k;ctx.strokeStyle='#d23a1f';ctx.stroke(P);
+  ctx.setLineDash([2/k,3/k]);ctx.lineWidth=1/k;ctx.strokeStyle='#ffffff80';
+  [12.5,25,37.5].forEach(y=>{ctx.beginPath();ctx.arc(11-G.f,y-G.f,4.6,0,Math.PI*2);ctx.stroke()});
+  ctx.setLineDash([]);
+  $('hint').hidden=!!st.img;
+  $('zv').textContent=Math.round(st.zoom*100)+'%';
+  $('rv').textContent=(Math.round((st.quarter*90+st.fine)*10)/10).toString().replace('.',',')+'°';
+  $('zoom').value=Math.round(st.zoom*100);$('fine').value=st.fine;$('flip').setAttribute('aria-pressed',st.flip);
+}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+function carregar(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{st.img=im;st.name=file.name;Object.assign(st,{zoom:1,quarter:0,fine:0,flip:false,dx:0,dy:0});
+    $('imgInfo').textContent=file.name+' · '+im.naturalWidth+' × '+im.naturalHeight+' px'+qualidade();draw()};
+  im.onerror=()=>{$('imgInfo').textContent='Não consegui abrir esse arquivo como imagem.'};
+  im.src=url;
+}
+function qualidade(){const G=geo(),S=escala(G),dpi=25.4/S;
+  return dpi<150?' · resolução baixa para impressão ('+Math.round(dpi)+' dpi)':' · '+Math.round(dpi)+' dpi no encarte'}
+$('file').addEventListener('change',e=>carregar(e.target.files[0]));
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('over')});
+stage.addEventListener('dragleave',()=>stage.classList.remove('over'));
+stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');carregar(e.dataTransfer.files[0])});
+
+const ptr=new Map();let pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});pinch=null});
+cv.addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId)||!st.img)return;const p=ptr.get(e.pointerId);
+  if(ptr.size===1){st.dx+=(e.clientX-p.x)/k;st.dy+=(e.clientY-p.y)/k}
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if(pinch){zoomPor(d/pinch.d);st.dx+=(m.x-pinch.m.x)/k;st.dy+=(m.y-pinch.m.y)/k}pinch={d,m}}
+  draw();
+});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ptr.delete(e.pointerId);pinch=null;if(st.img)$('imgInfo').textContent=st.name+qualidade()}));
+cv.addEventListener('wheel',e=>{if(!st.img)return;e.preventDefault();zoomPor(Math.exp(-e.deltaY*.0015));draw()},{passive:false});
+cv.addEventListener('keydown',e=>{if(!st.img)return;const p=e.shiftKey?5:1,m={ArrowLeft:[-p,0],ArrowRight:[p,0],ArrowUp:[0,-p],ArrowDown:[0,p]}[e.key];
+  if(m){st.dx+=m[0];st.dy+=m[1];e.preventDefault();draw()}else if(e.key==='+'||e.key==='='){zoomPor(1.05);draw()}else if(e.key==='-'){zoomPor(1/1.05);draw()}});
+function zoomPor(f){st.zoom=Math.min(5,Math.max(1,st.zoom*f))}
+$('zoom').addEventListener('input',e=>{st.zoom=e.target.value/100;draw()});
+$('fine').addEventListener('input',e=>{st.fine=+e.target.value;draw()});
+$('rl').onclick=()=>{st.quarter=(st.quarter+3)%4;draw()};
+$('rr').onclick=()=>{st.quarter=(st.quarter+1)%4;draw()};
+$('flip').onclick=()=>{st.flip=!st.flip;draw()};
+$('reset').onclick=()=>{Object.assign(st,{zoom:1,fine:0,dx:0,dy:0});draw()};
+const seg=n=>{st.copias=n;$('c2').setAttribute('aria-pressed',n===2);$('c1').setAttribute('aria-pressed',n===1)};
+$('c2').onclick=()=>seg(2);$('c1').onclick=()=>seg(1);
+
+const geoBox=$('geo');
+geoBox.innerHTML=CAMPOS.map(([id,t])=>`<label>${t}<input type="number" step="0.1" min="0" id="g_${id}"></label>`).join('');
+function syncGeo(){CAMPOS.forEach(([id])=>{$('g_'+id).value=g[id]})}
+syncGeo();
+geoBox.addEventListener('input',e=>{const id=e.target.id.slice(2),v=parseFloat(e.target.value);if(!isNaN(v)){g[id]=v;try{localStorage.setItem('s22geo',JSON.stringify(g))}catch(_){}draw()}});
+$('geoReset').onclick=()=>{g={...PADRAO};try{localStorage.removeItem('s22geo')}catch(_){}syncGeo();draw()};
+
+function gerarPDF(){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),G=geo(),gap=14;
+  const x0=(210-2*G.W-gap)/2,y0=22,num=v=>v.toFixed(1).replace('.',',');
+  for(let i=0;i<2;i++){
+    const x=x0+i*(G.W+gap),comImg=st.img&&(i===0||st.copias===2);
+    if(comImg){const dpi=400,pm=dpi/25.4,c=document.createElement('canvas');c.width=Math.round(G.W*pm);c.height=Math.round(G.H*pm);
+      const cx=c.getContext('2d');cx.scale(pm,pm);cx.fillStyle='#fff';cx.fillRect(0,0,G.W,G.H);
+      cx.save();cx.clip(forma(G),'evenodd');pintar(cx,G);cx.restore();
+      doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',x,y0,G.W,G.H)}
+    const d=[];for(let j=1;j<G.pts.length;j++)d.push([G.pts[j][0]-G.pts[j-1][0],G.pts[j][1]-G.pts[j-1][1]]);
+    doc.setLineWidth(.25);doc.setDrawColor(40);doc.lines(d,x+G.pts[0][0],y0+G.pts[0][1],[1,1],'S',true);
+    doc.circle(x+G.fl.x,y0+G.fl.y,G.fl.r,'S');
+    if(!comImg&&st.img){doc.setFontSize(7);doc.setTextColor(120);doc.text('molde de teste: papel comum',x+G.W/2,y0+G.H/2,{align:'center'})}
+  }
+  doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(9);
+  doc.text('Galaxy S22 · encarte para capa transparente · escala 1:1',x0,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+  const leg=$('leg').value.trim();if(leg)doc.text(leg,210-x0,14,{align:'right'});
+  const ry=y0+G.H+16;doc.setLineWidth(.3);doc.setDrawColor(0);doc.line(x0,ry,x0+100,ry);
+  for(let i=0;i<=100;i+=5)doc.line(x0+i,ry,x0+i,ry-(i%10?1.6:3));
+  doc.setFontSize(7);doc.text('0',x0,ry+4);doc.text('100 mm — confira com uma régua antes de recortar',x0+100,ry+4,{align:'right'});
+  doc.setFontSize(7.5);
+  ['Imprima em A4 a 100% ("tamanho real"; desligue "ajustar à página"). A régua acima deve medir 100 mm.',
+   `Encarte ${num(G.W)} × ${num(G.H)} mm: o aparelho tem 70,6 × 146,0 mm, menos ${num(G.f)} mm por lado para a curva da capa.`,
+   'Vista de trás: a câmera fica no alto, à esquerda. Recorte sobre a linha; o furo redondo é o flash.',
+   'Teste primeiro em papel comum dentro da capa. Papel final: couché fosco 90–120 g.']
+   .forEach((t,i)=>doc.text(t,x0,ry+12+i*4.6));
+  return doc.output('blob');
+}
+
+let downloads=null,libOk=false;
+const btn=$('dl'),stx=$('st');
+function pronto(){btn.disabled=!libOk;btn.textContent=libOk?'Baixar PDF A4':'Carregando…'}
+$('jspdf').addEventListener('load',()=>{libOk=!!window.jspdf;pronto()});
+$('jspdf').addEventListener('error',()=>{stx.textContent='Não consegui carregar o gerador de PDF. Recarregue a página.';stx.className='status err'});
+if(window.jspdf){libOk=true;pronto()}
+(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{downloads=d;
+  if(!d){stx.textContent='Esta visualização não permite baixar arquivos: abra a página no claude.ai, no navegador.';stx.className='status err'}}).catch(()=>{});
+btn.addEventListener('click',async()=>{
+  if(!downloads){stx.textContent='Esta visualização não permite baixar arquivos: abra a página no claude.ai, no navegador.';stx.className='status err';return}
+  stx.className='status';stx.textContent='Gerando o PDF…';
+  try{const blob=gerarPDF();const r=await downloads.save({filename:'encarte-s22-A4.pdf',data:blob});
+    stx.textContent=r.status==='saved'?'PDF salvo. Imprima a 100%.':'PDF enviado.'}
+  catch(e){const c=e&&e.code;stx.className='status err';
+    stx.textContent=c==='declined'?'Download cancelado.':c==='rate_limited'?'Já há um pedido aberto; tente de novo em instantes.':c==='host_unavailable'?'Este app não salva arquivos; abra a página num navegador.':'Não foi possível baixar ('+(c||'erro')+').'}
+});
+draw();
+}
+</script>
+</body>
+</html>
