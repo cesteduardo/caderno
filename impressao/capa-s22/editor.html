@@ -69,7 +69,8 @@ summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
     </div>
     <div class="grp">
       <div class="lab">Zoom <span id="zv">100%</span></div>
-      <input type="range" id="zoom" min="100" max="500" step="1" value="100" aria-label="Zoom">
+      <input type="range" id="zoom" min="10" max="500" step="1" value="100" aria-label="Zoom">
+      <p class="note">Abaixo de 100% a imagem fica menor que o molde e o fundo aparece.</p>
     </div>
     <div class="grp">
       <div class="lab">Rotação <span id="rv">0°</span></div>
@@ -80,7 +81,11 @@ summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
       </div>
       <input type="range" id="fine" min="-20" max="20" step="0.5" value="0" aria-label="Rotação fina">
     </div>
-    <div class="row"><button id="reset">Centralizar e encaixar</button></div>
+    <div class="row"><button id="reset">Preencher o molde</button><button id="inteira">Imagem inteira</button></div>
+    <div class="grp">
+      <div class="lab">Fundo <span id="fv">#ffffff</span></div>
+      <div class="row"><button id="fBranco">Branco</button><button id="fPreto">Preto</button><label class="file">Outra cor<input type="color" id="fundo" value="#ffffff"></label></div>
+    </div>
     <div class="grp">
       <div class="lab">Na folha A4</div>
       <div class="seg" role="group" aria-label="Cópias">
@@ -110,7 +115,7 @@ const CAMPOS=[['folga','Folga por lado'],['raio','Raio dos cantos'],['mx','Câme
 const PHONE={w:70.6,h:146};
 let g={...PADRAO};
 try{Object.assign(g,JSON.parse(localStorage.getItem('s22geo')||'{}'))}catch(e){}
-const st={img:null,name:'',zoom:1,quarter:0,fine:0,flip:false,dx:0,dy:0,copias:2};
+const st={fundo:'#ffffff',img:null,name:'',zoom:1,quarter:0,fine:0,flip:false,dx:0,dy:0,copias:2};
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
 
@@ -128,11 +133,14 @@ function forma(G){const p=new Path2D();G.pts.forEach(([x,y],i)=>i?p.lineTo(x,y):
 function rot(){return(st.quarter*90+st.fine)*Math.PI/180}
 function escala(G){const im=st.img,t=rot(),c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
   return Math.max((G.W*c+G.H*s)/im.width,(G.W*s+G.H*c)/im.height)*st.zoom}
+function inteira(G){const im=st.img,t=rot(),c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+  const base=escala(G)/st.zoom,S=Math.min(G.W/(im.width*c+im.height*s),G.H/(im.width*s+im.height*c));return S/base}
 function prender(G){if(!st.img)return;const S=escala(G),t=rot(),c=Math.cos(t),n=Math.sin(t),hw=st.img.width*S/2,hh=st.img.height*S/2;
   const loc=(x,y)=>[x*c+y*n,-x*n+y*c],us=[],vs=[];
   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const [u,v]=loc(a*G.W/2,b*G.H/2);us.push(u);vs.push(v)});
   let [ou,ov]=loc(st.dx,st.dy);
-  ou=Math.min(Math.min(...us)+hw,Math.max(Math.max(...us)-hw,ou));ov=Math.min(Math.min(...vs)+hh,Math.max(Math.max(...vs)-hh,ov));
+  const lim=(o,a,b)=>Math.min(Math.max(a,b),Math.max(Math.min(a,b),o));
+  ou=lim(ou,Math.min(...us)+hw,Math.max(...us)-hw);ov=lim(ov,Math.min(...vs)+hh,Math.max(...vs)-hh);
   st.dx=ou*c-ov*n;st.dy=ou*n+ov*c}
 function pintar(c,G){const im=st.img,S=escala(G);c.save();c.translate(G.W/2+st.dx,G.H/2+st.dy);c.rotate(rot());
   if(st.flip)c.scale(-1,1);c.drawImage(im,-im.width*S/2,-im.height*S/2,im.width*S,im.height*S);c.restore()}
@@ -147,7 +155,7 @@ function draw(){
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*ox,dpr*oy);
   const P=forma(G);prender(G);
   if(st.img){ctx.globalAlpha=.3;pintar(ctx,G);ctx.globalAlpha=1}
-  ctx.save();ctx.clip(P,'evenodd');ctx.fillStyle='#fff';ctx.fillRect(-5,-5,G.W+10,G.H+10);if(st.img)pintar(ctx,G);ctx.restore();
+  ctx.save();ctx.clip(P,'evenodd');ctx.fillStyle=st.fundo;ctx.fillRect(-5,-5,G.W+10,G.H+10);if(st.img)pintar(ctx,G);ctx.restore();
   ctx.setLineDash([]);ctx.lineWidth=1.6/k;ctx.strokeStyle='#d23a1f';ctx.stroke(P);
   ctx.setLineDash([2/k,3/k]);ctx.lineWidth=1/k;ctx.strokeStyle='#ffffff80';
   [12.5,25,37.5].forEach(y=>{ctx.beginPath();ctx.arc(11-G.f,y-G.f,4.6,0,Math.PI*2);ctx.stroke()});
@@ -188,13 +196,17 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('wheel',e=>{if(!st.img)return;e.preventDefault();zoomPor(Math.exp(-e.deltaY*.0015));draw()},{passive:false});
 cv.addEventListener('keydown',e=>{if(!st.img)return;const p=e.shiftKey?5:1,m={ArrowLeft:[-p,0],ArrowRight:[p,0],ArrowUp:[0,-p],ArrowDown:[0,p]}[e.key];
   if(m){st.dx+=m[0];st.dy+=m[1];e.preventDefault();draw()}else if(e.key==='+'||e.key==='='){zoomPor(1.05);draw()}else if(e.key==='-'){zoomPor(1/1.05);draw()}});
-function zoomPor(f){st.zoom=Math.min(5,Math.max(1,st.zoom*f))}
+function zoomPor(f){st.zoom=Math.min(5,Math.max(.1,st.zoom*f))}
 $('zoom').addEventListener('input',e=>{st.zoom=e.target.value/100;draw()});
 $('fine').addEventListener('input',e=>{st.fine=+e.target.value;draw()});
 $('rl').onclick=()=>{st.quarter=(st.quarter+3)%4;draw()};
 $('rr').onclick=()=>{st.quarter=(st.quarter+1)%4;draw()};
 $('flip').onclick=()=>{st.flip=!st.flip;draw()};
-$('reset').onclick=()=>{Object.assign(st,{zoom:1,fine:0,dx:0,dy:0});draw()};
+$('reset').onclick=()=>{Object.assign(st,{zoom:1,dx:0,dy:0});draw()};
+$('inteira').onclick=()=>{if(!st.img)return;Object.assign(st,{zoom:Math.max(.1,inteira(geo())),dx:0,dy:0});draw()};
+const fundo=v=>{st.fundo=v;$('fundo').value=v;$('fv').textContent=v;draw()};
+$('fBranco').onclick=()=>fundo('#ffffff');$('fPreto').onclick=()=>fundo('#000000');
+$('fundo').addEventListener('input',e=>fundo(e.target.value));
 const seg=n=>{st.copias=n;$('c2').setAttribute('aria-pressed',n===2);$('c1').setAttribute('aria-pressed',n===1)};
 $('c2').onclick=()=>seg(2);$('c1').onclick=()=>seg(1);
 
@@ -211,7 +223,7 @@ function gerarPDF(){
   for(let i=0;i<2;i++){
     const x=x0+i*(G.W+gap),comImg=st.img&&(i===0||st.copias===2);
     if(comImg){const dpi=400,pm=dpi/25.4,c=document.createElement('canvas');c.width=Math.round(G.W*pm);c.height=Math.round(G.H*pm);
-      const cx=c.getContext('2d');cx.scale(pm,pm);cx.fillStyle='#fff';cx.fillRect(0,0,G.W,G.H);
+      const cx=c.getContext('2d');cx.scale(pm,pm);cx.fillStyle=st.fundo;cx.fillRect(0,0,G.W,G.H);
       cx.save();cx.clip(forma(G),'evenodd');pintar(cx,G);cx.restore();
       doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',x,y0,G.W,G.H)}
     const d=[];for(let j=1;j<G.pts.length;j++)d.push([G.pts[j][0]-G.pts[j-1][0],G.pts[j][1]-G.pts[j-1][1]]);
