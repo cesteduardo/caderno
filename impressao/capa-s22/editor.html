@@ -241,7 +241,8 @@ function pronto(){btn.disabled=!libOk;btn.textContent=libOk?'Baixar PDF A4':'Car
 $('jspdf').addEventListener('load',()=>{libOk=!!window.jspdf;pronto()});
 $('jspdf').addEventListener('error',()=>{stx.textContent='Não consegui carregar o gerador de PDF. Recarregue a página.';stx.className='status err'});
 if(window.jspdf){libOk=true;pronto()}
-(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{downloads=d;
+const baixarDireto={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(baixarDireto)).then(d=>{downloads=d;
   if(!d){stx.textContent='Esta visualização não permite baixar arquivos: abra a página no claude.ai, no navegador.';stx.className='status err'}}).catch(()=>{});
 btn.addEventListener('click',async()=>{
   if(!downloads){stx.textContent='Esta visualização não permite baixar arquivos: abra a página no claude.ai, no navegador.';stx.className='status err';return}
