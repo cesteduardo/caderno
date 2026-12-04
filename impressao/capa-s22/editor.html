@@ -220,14 +220,16 @@ $('geoReset').onclick=()=>{g={...PADRAO};try{localStorage.removeItem('s22geo')}c
 function gerarPDF(){
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),G=geo(),gap=14;
   const x0=(210-2*G.W-gap)/2,y0=22,num=v=>v.toFixed(1).replace('.',',');
+  const d=[];for(let j=1;j<G.pts.length;j++)d.push([G.pts[j][0]-G.pts[j-1][0],G.pts[j][1]-G.pts[j-1][1]]);
+  const contorno=(x,estilo)=>doc.lines(d,x+G.pts[0][0],y0+G.pts[0][1],[1,1],estilo,true);
   for(let i=0;i<2;i++){
     const x=x0+i*(G.W+gap),comImg=st.img&&(i===0||st.copias===2);
-    if(comImg){const dpi=400,pm=dpi/25.4,c=document.createElement('canvas');c.width=Math.round(G.W*pm);c.height=Math.round(G.H*pm);
-      const cx=c.getContext('2d');cx.scale(pm,pm);cx.fillStyle=st.fundo;cx.fillRect(0,0,G.W,G.H);
-      cx.save();cx.clip(forma(G),'evenodd');pintar(cx,G);cx.restore();
-      doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',x,y0,G.W,G.H)}
-    const d=[];for(let j=1;j<G.pts.length;j++)d.push([G.pts[j][0]-G.pts[j-1][0],G.pts[j][1]-G.pts[j-1][1]]);
-    doc.setLineWidth(.25);doc.setDrawColor(40);doc.lines(d,x+G.pts[0][0],y0+G.pts[0][1],[1,1],'S',true);
+    if(comImg){const dpi=400,pm=dpi/25.4,bl=1,c=document.createElement('canvas');c.width=Math.round((G.W+2*bl)*pm);c.height=Math.round((G.H+2*bl)*pm);
+      const cx=c.getContext('2d');cx.scale(pm,pm);cx.translate(bl,bl);cx.fillStyle=st.fundo;cx.fillRect(-bl,-bl,G.W+2*bl,G.H+2*bl);
+      cx.save();cx.clip(new Path2D(`M${-bl} ${-bl}H${G.W+bl}V${G.H+bl}H${-bl}Z`));pintar(cx,G);cx.restore();
+      doc.saveGraphicsState();contorno(x,null);doc.circle(x+G.fl.x,y0+G.fl.y,G.fl.r,null);doc.clipEvenOdd();doc.discardPath();
+      doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',x-bl,y0-bl,G.W+2*bl,G.H+2*bl);doc.restoreGraphicsState()}
+    doc.setLineWidth(.25);doc.setDrawColor(40);contorno(x,'S');
     doc.circle(x+G.fl.x,y0+G.fl.y,G.fl.r,'S');
     if(!comImg&&st.img){doc.setFontSize(7);doc.setTextColor(120);doc.text('molde de teste: papel comum',x+G.W/2,y0+G.H/2,{align:'center'})}
   }
