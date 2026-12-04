@@ -1,0 +1,1693 @@
+{
+ "tipo": "caderno-rotina",
+ "versao": 1,
+ "semente": "2026-12-04",
+ "nota": "Rotina, planos e perfil do Caderno. Entram sozinhos num Caderno vazio; num que já tem rotina, só o plano Programador Web é atualizado (se ainda não tiver etapa marcada) e o perfil entra se faltar.",
+ "inicio": "2026-10-06",
+ "routine": [
+  {
+   "id": "terco",
+   "notes": {
+    "0": "Se der, junto com sua mulher",
+    "6": "Se der, junto com sua mulher"
+   },
+   "key": "terco",
+   "area": "fe",
+   "name": "Rezar o terço",
+   "min": 25,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "required": true,
+   "when": "manha"
+  },
+  {
+   "id": "r1",
+   "notes": {
+    "1": "Conto em andamento"
+   },
+   "area": "esc",
+   "name": "Escrita literária",
+   "min": 40,
+   "days": [
+    1
+   ],
+   "when": "manha"
+  },
+  {
+   "id": "r2",
+   "notes": {
+    "2": "Treino A",
+    "4": "Treino B",
+    "6": "Alterne A e B a cada semana"
+   },
+   "area": "body",
+   "name": "Calistenia · força",
+   "min": 45,
+   "days": [
+    2,
+    4,
+    6
+   ],
+   "when": "manha"
+  },
+  {
+   "id": "r3",
+   "notes": {
+    "3": "Primeira metade da aula",
+    "5": "Segunda metade da aula"
+   },
+   "area": "esc",
+   "name": "Aula da EFESC",
+   "min": 40,
+   "days": [
+    3,
+    5
+   ],
+   "when": "manha"
+  },
+  {
+   "id": "r4",
+   "notes": {
+    "0": "Alongamento leve"
+   },
+   "area": "body",
+   "name": "Mobilidade",
+   "min": 10,
+   "days": [
+    1,
+    3,
+    5,
+    0
+   ],
+   "when": "manha"
+  },
+  {
+   "id": "r5",
+   "notes": {
+    "1": "Próxima lição",
+    "3": "Próxima lição"
+   },
+   "area": "web",
+   "name": "Programação · freeCodeCamp",
+   "min": 45,
+   "days": [
+    1,
+    3
+   ],
+   "when": "noite"
+  },
+  {
+   "id": "r6",
+   "notes": {
+    "2": "Conto ou exercício da EFESC",
+    "4": "Conto ou exercício da EFESC"
+   },
+   "area": "esc",
+   "name": "Escrita literária",
+   "min": 40,
+   "days": [
+    2,
+    4
+   ],
+   "when": "noite"
+  },
+  {
+   "id": "r7",
+   "notes": {},
+   "area": "en",
+   "name": "Inglês · Busuu",
+   "min": 15,
+   "days": [
+    2,
+    4
+   ],
+   "when": "noite"
+  },
+  {
+   "id": "r8",
+   "notes": {
+    "6": "Curso ou projeto autoral, e subir no GitHub"
+   },
+   "area": "web",
+   "name": "Programação · sessão longa",
+   "min": 90,
+   "days": [
+    6
+   ]
+  },
+  {
+   "id": "r9",
+   "notes": {},
+   "area": "design",
+   "name": "Estudo de design",
+   "min": 45,
+   "days": [
+    6
+   ]
+  },
+  {
+   "id": "r10",
+   "notes": {},
+   "area": "en",
+   "name": "Inglês · Busuu",
+   "min": 20,
+   "days": [
+    6
+   ]
+  },
+  {
+   "id": "r11",
+   "notes": {},
+   "area": "es",
+   "name": "Espanhol · Busuu",
+   "min": 20,
+   "days": [
+    6
+   ]
+  },
+  {
+   "id": "r12",
+   "notes": {
+    "0": "Ler com atenção e anotar o que funcionou"
+   },
+   "area": "esc",
+   "name": "Leitura de um conto",
+   "min": 30,
+   "days": [
+    0
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "id": "p-web",
+   "area": "web",
+   "name": "Programador Web",
+   "status": "prioridade",
+   "fcc": "v9",
+   "goal": "O currículo Full Stack do freeCodeCamp, na ordem dele: seis certificações, cada uma com projetos e um exame, e no fim o exame Certified Full Stack Developer. Com 3 h por semana são uns 3 anos e meio; é o primeiro plano a ganhar tempo quando algo for pausado.",
+   "guideTitulo": "Guia do freeCodeCamp",
+   "guideSub": "Ordem das certificações e como estudar",
+   "guide": [
+    [
+     "Ordem das certificações",
+     [
+      "Responsive Web Design",
+      "JavaScript",
+      "Front End Development Libraries",
+      "Python",
+      "Relational Databases",
+      "Back End Development and APIs",
+      "Exame Certified Full Stack Developer"
+     ]
+    ],
+    [
+     "Em cada sessão",
+     [
+      "Abra freecodecamp.org/learn e continue de onde parou",
+      "Uma etapa aqui junta vários módulos de lá: marque quando o projeto dela passar nos testes",
+      "Faça o projeto sozinho antes de procurar a solução",
+      "Termine com um commit no GitHub"
+     ]
+    ],
+    [
+     "Junto com outros planos",
+     [
+      "Bash e Git (Relational Databases) contam também para o plano Linux",
+      "O curso é em inglês: vale como leitura para o plano de Inglês"
+     ]
+    ]
+   ],
+   "phases": [
+    {
+     "name": "Responsive Web Design",
+     "hours": 100,
+     "steps": [
+      {
+       "id": "p-web-0-0",
+       "text": "HTML básico, semântico, formulários e tabelas · projeto Survey Form",
+       "done": false
+      },
+      {
+       "id": "p-web-0-1",
+       "text": "Acessibilidade em HTML e noções de computador",
+       "done": false
+      },
+      {
+       "id": "p-web-0-2",
+       "text": "CSS básico, unidades, pseudo-classes, cores, formulários, box model e Flexbox · projeto Page of Playing Cards",
+       "done": false
+      },
+      {
+       "id": "p-web-0-3",
+       "text": "Tipografia, acessibilidade, posicionamento e seletores de atributo · projeto Book Inventory App",
+       "done": false
+      },
+      {
+       "id": "p-web-0-4",
+       "text": "Design responsivo · projeto Technical Documentation Page",
+       "done": false
+      },
+      {
+       "id": "p-web-0-5",
+       "text": "Variáveis CSS e Grid · projeto Product Landing Page",
+       "done": false
+      },
+      {
+       "id": "p-web-0-6",
+       "text": "Animações em CSS e revisão",
+       "done": false
+      },
+      {
+       "id": "p-web-0-7",
+       "text": "Exame da certificação Responsive Web Design",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "JavaScript",
+     "hours": 160,
+     "steps": [
+      {
+       "id": "p-web-1-0",
+       "text": "Variáveis, strings, booleanos, números e funções",
+       "done": false
+      },
+      {
+       "id": "p-web-1-1",
+       "text": "Arrays, objetos, laços e a revisão dos fundamentos",
+       "done": false
+      },
+      {
+       "id": "p-web-1-2",
+       "text": "Funções de ordem superior, DOM e eventos, acessibilidade e depuração",
+       "done": false
+      },
+      {
+       "id": "p-web-1-3",
+       "text": "Expressões regulares · projeto Markdown to HTML Converter",
+       "done": false
+      },
+      {
+       "id": "p-web-1-4",
+       "text": "Validação de formulários, datas, áudio e vídeo · projeto Drum Machine",
+       "done": false
+      },
+      {
+       "id": "p-web-1-5",
+       "text": "Maps e Sets · projeto Voting System",
+       "done": false
+      },
+      {
+       "id": "p-web-1-6",
+       "text": "localStorage, CRUD e classes · projeto Bank Account Manager",
+       "done": false
+      },
+      {
+       "id": "p-web-1-7",
+       "text": "Recursão, estruturas de dados, algoritmos, grafos e árvores, programação dinâmica e funcional",
+       "done": false
+      },
+      {
+       "id": "p-web-1-8",
+       "text": "JavaScript assíncrono · projeto Weather App",
+       "done": false
+      },
+      {
+       "id": "p-web-1-9",
+       "text": "Exame da certificação JavaScript",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Front End Libraries",
+     "hours": 70,
+     "steps": [
+      {
+       "id": "p-web-2-0",
+       "text": "Fundamentos de React",
+       "done": false
+      },
+      {
+       "id": "p-web-2-1",
+       "text": "Estado, hooks e rotas · projetos Currency Converter e Tic-Tac-Toe",
+       "done": false
+      },
+      {
+       "id": "p-web-2-2",
+       "text": "Desempenho, testes e bibliotecas de CSS · projeto Photography Exhibit",
+       "done": false
+      },
+      {
+       "id": "p-web-2-3",
+       "text": "TypeScript · projetos Flashcard Quiz App e Digital Pet Game",
+       "done": false
+      },
+      {
+       "id": "p-web-2-4",
+       "text": "Exame da certificação Front End Development Libraries",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Python",
+     "hours": 80,
+     "steps": [
+      {
+       "id": "p-web-3-0",
+       "text": "Básico, instalação, laços, sequências, dicionários e conjuntos · projeto User Configuration Manager",
+       "done": false
+      },
+      {
+       "id": "p-web-3-1",
+       "text": "Tratamento de erros, classes e objetos · projeto Budget App",
+       "done": false
+      },
+      {
+       "id": "p-web-3-2",
+       "text": "Programação orientada a objetos · projeto Polygon Area Calculator",
+       "done": false
+      },
+      {
+       "id": "p-web-3-3",
+       "text": "Estruturas de dados lineares · projeto Hash Table",
+       "done": false
+      },
+      {
+       "id": "p-web-3-4",
+       "text": "Recursão e algoritmos · projeto Tower of Hanoi",
+       "done": false
+      },
+      {
+       "id": "p-web-3-5",
+       "text": "Grafos, árvores e programação dinâmica",
+       "done": false
+      },
+      {
+       "id": "p-web-3-6",
+       "text": "Exame da certificação Python",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Relational Databases",
+     "hours": 50,
+     "steps": [
+      {
+       "id": "p-web-4-0",
+       "text": "Editores de código, Bash, SQL e PostgreSQL · projeto Celestial Bodies Database",
+       "done": false
+      },
+      {
+       "id": "p-web-4-1",
+       "text": "Scripts em Bash e SQL com Bash · projetos World Cup Database e Salon Appointment Scheduler",
+       "done": false
+      },
+      {
+       "id": "p-web-4-2",
+       "text": "Git · projetos Periodic Table Database e Number Guessing Game",
+       "done": false
+      },
+      {
+       "id": "p-web-4-3",
+       "text": "Exame da certificação Relational Databases",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Back End e APIs",
+     "hours": 60,
+     "steps": [
+      {
+       "id": "p-web-5-0",
+       "text": "Node.js, módulos do core e npm · projeto Prime Number Checker Module",
+       "done": false
+      },
+      {
+       "id": "p-web-5-1",
+       "text": "HTTP e Express · projeto Personal Profile App",
+       "done": false
+      },
+      {
+       "id": "p-web-5-2",
+       "text": "Middleware e APIs REST · projeto Timestamp Microservice",
+       "done": false
+      },
+      {
+       "id": "p-web-5-3",
+       "text": "Erros no Express e WebSockets · projeto Chat App",
+       "done": false
+      },
+      {
+       "id": "p-web-5-4",
+       "text": "Segurança, privacidade e autenticação · projeto Family Movie Watchlist API",
+       "done": false
+      },
+      {
+       "id": "p-web-5-5",
+       "text": "Exame da certificação Back End Development and APIs",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Full Stack e portfólio",
+     "hours": 20,
+     "steps": [
+      {
+       "id": "p-web-6-0",
+       "text": "Exame Certified Full Stack Developer (o freeCodeCamp ainda marca como “em breve”)",
+       "done": false
+      },
+      {
+       "id": "p-web-6-1",
+       "text": "Os projetos das certificações no GitHub, um repositório por projeto",
+       "done": false
+      },
+      {
+       "id": "p-web-6-2",
+       "text": "Página pessoal com os 3 melhores projetos",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-design",
+   "area": "design",
+   "name": "Designer",
+   "goal": "Projetar interfaces e identidades com intenção. Por enquanto, só aos sábados, como apoio à programação.",
+   "guide": null,
+   "status": "manutencao",
+   "phases": [
+    {
+     "name": "Fundamentos",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-design-0-0",
+       "text": "Hierarquia e contraste",
+       "done": false
+      },
+      {
+       "id": "p-design-0-1",
+       "text": "Grid e composição",
+       "done": false
+      },
+      {
+       "id": "p-design-0-2",
+       "text": "Tipografia: escala e pares",
+       "done": false
+      },
+      {
+       "id": "p-design-0-3",
+       "text": "10 composições de estudo",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Cor e interface",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-design-1-0",
+       "text": "Teoria da cor aplicada",
+       "done": false
+      },
+      {
+       "id": "p-design-1-1",
+       "text": "Figma: auto layout e componentes",
+       "done": false
+      },
+      {
+       "id": "p-design-1-2",
+       "text": "Redesenhar 3 telas de apps reais",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Sistemas",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-design-2-0",
+       "text": "Identidade visual de uma marca fictícia",
+       "done": false
+      },
+      {
+       "id": "p-design-2-1",
+       "text": "Mini design system",
+       "done": false
+      },
+      {
+       "id": "p-design-2-2",
+       "text": "Estudo de caso escrito",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Portfólio",
+     "hours": 25,
+     "steps": [
+      {
+       "id": "p-design-3-0",
+       "text": "3 estudos de caso completos",
+       "done": false
+      },
+      {
+       "id": "p-design-3-1",
+       "text": "Projetar e programar o mesmo projeto",
+       "done": false
+      },
+      {
+       "id": "p-design-3-2",
+       "text": "Revisão com outra pessoa",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-ilu",
+   "area": "ilu",
+   "name": "Ilustrador",
+   "goal": "Desenhar com construção sólida e terminar ilustrações completas. Pausado até o conto ficar pronto.",
+   "guide": null,
+   "status": "pausado",
+   "phases": [
+    {
+     "name": "Forma",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-ilu-0-0",
+       "text": "Drawabox: lição 1",
+       "done": false
+      },
+      {
+       "id": "p-ilu-0-1",
+       "text": "Drawabox: lição 2",
+       "done": false
+      },
+      {
+       "id": "p-ilu-0-2",
+       "text": "250 caixas, divididas em sessões",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Construção",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-ilu-1-0",
+       "text": "Perspectiva de 1, 2 e 3 pontos",
+       "done": false
+      },
+      {
+       "id": "p-ilu-1-1",
+       "text": "Drawabox: lições 3 e 4",
+       "done": false
+      },
+      {
+       "id": "p-ilu-1-2",
+       "text": "20 objetos do cotidiano construídos",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Figura",
+     "hours": 40,
+     "steps": [
+      {
+       "id": "p-ilu-2-0",
+       "text": "Gesto: 10 poses de 1 min por sessão",
+       "done": false
+      },
+      {
+       "id": "p-ilu-2-1",
+       "text": "Proporções do corpo",
+       "done": false
+      },
+      {
+       "id": "p-ilu-2-2",
+       "text": "Cabeça pelo método Loomis",
+       "done": false
+      },
+      {
+       "id": "p-ilu-2-3",
+       "text": "Mãos e pés",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Valor e cor",
+     "hours": 40,
+     "steps": [
+      {
+       "id": "p-ilu-3-0",
+       "text": "Valor em escala de cinza",
+       "done": false
+      },
+      {
+       "id": "p-ilu-3-1",
+       "text": "Luz e sombra em formas simples",
+       "done": false
+      },
+      {
+       "id": "p-ilu-3-2",
+       "text": "Pintura digital no Krita",
+       "done": false
+      },
+      {
+       "id": "p-ilu-3-3",
+       "text": "Ilustração final: capa do seu conto",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-esc",
+   "area": "esc",
+   "name": "Escritor",
+   "goal": "Em cerca de 8 meses, um conto revisado e pronto para envio, com as aulas da EFESC nas manhãs de quarta e sexta. O livro fica para o próximo ciclo.",
+   "guide": null,
+   "status": "prioridade",
+   "phases": [
+    {
+     "name": "Ofício",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-esc-0-0",
+       "text": "Diário de observação 3x por semana",
+       "done": false
+      },
+      {
+       "id": "p-esc-0-1",
+       "text": "Ler e analisar 10 contos",
+       "done": false
+      },
+      {
+       "id": "p-esc-0-2",
+       "text": "Exercícios da EFESC do mês",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Contos curtos",
+     "hours": 40,
+     "steps": [
+      {
+       "id": "p-esc-1-0",
+       "text": "3 contos de 1.000 a 2.000 palavras",
+       "done": false
+      },
+      {
+       "id": "p-esc-1-1",
+       "text": "Ficha de personagem: desejo, medo, contradição",
+       "done": false
+      },
+      {
+       "id": "p-esc-1-2",
+       "text": "Levar um conto para a turma da EFESC",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Conto principal",
+     "hours": 35,
+     "steps": [
+      {
+       "id": "p-esc-2-0",
+       "text": "Escolher a ideia e esboçar o arco",
+       "done": false
+      },
+      {
+       "id": "p-esc-2-1",
+       "text": "Primeiro rascunho completo, sem revisar no meio",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Revisão e envio",
+     "hours": 30,
+     "steps": [
+      {
+       "id": "p-esc-3-0",
+       "text": "Deixar o rascunho descansar uma semana",
+       "done": false
+      },
+      {
+       "id": "p-esc-3-1",
+       "text": "Reescrita estrutural",
+       "done": false
+      },
+      {
+       "id": "p-esc-3-2",
+       "text": "Leitura crítica na EFESC",
+       "done": false
+      },
+      {
+       "id": "p-esc-3-3",
+       "text": "Enviar a um concurso ou revista",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-en",
+   "area": "en",
+   "name": "Inglês",
+   "goal": "Manter o contato: 15 min em duas noites e 20 min no sábado. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
+   "guide": null,
+   "status": "manutencao",
+   "phases": [
+    {
+     "name": "A1",
+     "hours": 40,
+     "steps": [
+      {
+       "id": "p-en-0-0",
+       "text": "Teste de nível no Busuu",
+       "done": false
+      },
+      {
+       "id": "p-en-0-1",
+       "text": "Unidades do A1",
+       "done": false
+      },
+      {
+       "id": "p-en-0-2",
+       "text": "Teste de fim de nível",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "A2",
+     "hours": 60,
+     "steps": [
+      {
+       "id": "p-en-1-0",
+       "text": "Unidades do A2",
+       "done": false
+      },
+      {
+       "id": "p-en-1-1",
+       "text": "Exercícios corrigidos por nativos",
+       "done": false
+      },
+      {
+       "id": "p-en-1-2",
+       "text": "Teste de fim de nível",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "B1",
+     "hours": 120,
+     "steps": [
+      {
+       "id": "p-en-2-0",
+       "text": "Unidades do B1",
+       "done": false
+      },
+      {
+       "id": "p-en-2-1",
+       "text": "Ler documentação do MDN em inglês",
+       "done": false
+      },
+      {
+       "id": "p-en-2-2",
+       "text": "Teste de fim de nível",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "B2",
+     "hours": 160,
+     "steps": [
+      {
+       "id": "p-en-3-0",
+       "text": "Unidades do B2",
+       "done": false
+      },
+      {
+       "id": "p-en-3-1",
+       "text": "Assistir a uma série sem legenda",
+       "done": false
+      },
+      {
+       "id": "p-en-3-2",
+       "text": "Conversa de 10 min com um nativo",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-zh",
+   "area": "zh",
+   "name": "Chinês",
+   "goal": "Do pinyin ao HSK 3. Pausado por enquanto: retome quando a rotina tiver espaço.",
+   "guide": null,
+   "status": "pausado",
+   "phases": [
+    {
+     "name": "Pinyin",
+     "hours": 15,
+     "steps": [
+      {
+       "id": "p-zh-0-0",
+       "text": "Os 4 tons e pares de tons",
+       "done": false
+      },
+      {
+       "id": "p-zh-0-1",
+       "text": "Teclado pinyin no Linux (fcitx5)",
+       "done": false
+      },
+      {
+       "id": "p-zh-0-2",
+       "text": "Pleco instalado",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "HSK 1",
+     "hours": 60,
+     "steps": [
+      {
+       "id": "p-zh-1-0",
+       "text": "Unidades iniciais no Busuu",
+       "done": false
+      },
+      {
+       "id": "p-zh-1-1",
+       "text": "Vocabulário do HSK 1",
+       "done": false
+      },
+      {
+       "id": "p-zh-1-2",
+       "text": "Primeiros 100 caracteres à mão",
+       "done": false
+      },
+      {
+       "id": "p-zh-1-3",
+       "text": "Simulado do HSK 1",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "HSK 2",
+     "hours": 90,
+     "steps": [
+      {
+       "id": "p-zh-2-0",
+       "text": "Vocabulário do HSK 2",
+       "done": false
+      },
+      {
+       "id": "p-zh-2-1",
+       "text": "Gramática: 了, 过, 在 e comparações",
+       "done": false
+      },
+      {
+       "id": "p-zh-2-2",
+       "text": "Simulado do HSK 2",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "HSK 3",
+     "hours": 130,
+     "steps": [
+      {
+       "id": "p-zh-3-0",
+       "text": "Vocabulário do HSK 3",
+       "done": false
+      },
+      {
+       "id": "p-zh-3-1",
+       "text": "Mandarin Corner sem legenda em inglês",
+       "done": false
+      },
+      {
+       "id": "p-zh-3-2",
+       "text": "Simulado do HSK 3",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-es",
+   "area": "es",
+   "name": "Espanhol",
+   "goal": "Manter contato aos sábados, aproveitando a proximidade com o português.",
+   "guide": null,
+   "status": "manutencao",
+   "phases": [
+    {
+     "name": "A1",
+     "hours": 15,
+     "steps": [
+      {
+       "id": "p-es-0-0",
+       "text": "Teste de nível no Busuu",
+       "done": false
+      },
+      {
+       "id": "p-es-0-1",
+       "text": "Unidades do A1",
+       "done": false
+      },
+      {
+       "id": "p-es-0-2",
+       "text": "Falsos cognatos mais comuns",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "A2",
+     "hours": 25,
+     "steps": [
+      {
+       "id": "p-es-1-0",
+       "text": "Unidades do A2",
+       "done": false
+      },
+      {
+       "id": "p-es-1-1",
+       "text": "Exercícios corrigidos por nativos",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "B1",
+     "hours": 50,
+     "steps": [
+      {
+       "id": "p-es-2-0",
+       "text": "Unidades do B1",
+       "done": false
+      },
+      {
+       "id": "p-es-2-1",
+       "text": "Dreaming Spanish: 50 horas de input",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "B2",
+     "hours": 70,
+     "steps": [
+      {
+       "id": "p-es-3-0",
+       "text": "Unidades do B2",
+       "done": false
+      },
+      {
+       "id": "p-es-3-1",
+       "text": "Um livro inteiro em espanhol",
+       "done": false
+      },
+      {
+       "id": "p-es-3-2",
+       "text": "Conversa de 10 min com um nativo",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-body",
+   "area": "body",
+   "name": "Calistenia",
+   "goal": "1,75 m e 55 kg: ganhar força e massa aos poucos. Três treinos de 45 min de manhã (ter, qui, sáb), depois do café, e 10 min de mobilidade nos outros dias.",
+   "guide": [
+    [
+     "Aquecimento · 5 min",
+     [
+      "Punhos, ombros e quadril",
+      "1 série leve do primeiro exercício"
+     ]
+    ],
+    [
+     "Treino A · 40 min",
+     [
+      "Barra fixa (ou negativas de 5 s) + Dips com apoio: 3×5–8 cada",
+      "Agachamento búlgaro + Remada australiana: 3×8–12 cada",
+      "Flexão + Hollow hold: 3×8–12 e 3×20 s"
+     ]
+    ],
+    [
+     "Treino B · 40 min",
+     [
+      "Remada australiana + Pike push-up: 3×8–12 e 3×5–8",
+      "Agachamento (rumo ao pistol) + Ponte de glúteo com uma perna: 3×10 cada",
+      "Flexão inclinada + Prancha lateral: 3×8–12 e 3×30 s"
+     ]
+    ],
+    [
+     "Mobilidade · 10 min",
+     [
+      "Punhos, ombros e quadril",
+      "A partir da fase Base: 2×20 s de parada de mão na parede"
+     ]
+    ],
+    [
+     "Regras",
+     [
+      "Exercícios em pares (superséries): faz um, descansa 60 s, faz o outro",
+      "Fez todas as séries no topo da faixa com boa técnica? Avance a variação",
+      "Dor articular aguda: pare e troque o exercício",
+      "Coma bem: refeições regulares, com proteína em todas",
+      "Durma 7 a 9 horas: é na recuperação que a força cresce"
+     ]
+    ]
+   ],
+   "status": "base",
+   "phases": [
+    {
+     "name": "Adaptação · 4 sem",
+     "hours": 12,
+     "steps": [
+      {
+       "id": "p-body-0-0",
+       "text": "Aprender a técnica dos treinos A e B",
+       "done": false
+      },
+      {
+       "id": "p-body-0-1",
+       "text": "Flexão: 3×8 com corpo reto",
+       "done": false
+      },
+      {
+       "id": "p-body-0-2",
+       "text": "Remada australiana: 3×8",
+       "done": false
+      },
+      {
+       "id": "p-body-0-3",
+       "text": "Pendurar na barra: 3×20 s",
+       "done": false
+      },
+      {
+       "id": "p-body-0-4",
+       "text": "Pesar-se 1x por semana, mesmo horário",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Base · 12 sem",
+     "hours": 35,
+     "steps": [
+      {
+       "id": "p-body-1-0",
+       "text": "Primeira barra fixa",
+       "done": false
+      },
+      {
+       "id": "p-body-1-1",
+       "text": "Flexão: 3×12",
+       "done": false
+      },
+      {
+       "id": "p-body-1-2",
+       "text": "Dips com apoio: 3×8",
+       "done": false
+      },
+      {
+       "id": "p-body-1-3",
+       "text": "Agachamento búlgaro: 3×8 por perna",
+       "done": false
+      },
+      {
+       "id": "p-body-1-4",
+       "text": "Ganhar peso aos poucos (≈ 0,5 kg por mês)",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Força · 12 sem",
+     "hours": 35,
+     "steps": [
+      {
+       "id": "p-body-2-0",
+       "text": "5 barras seguidas",
+       "done": false
+      },
+      {
+       "id": "p-body-2-1",
+       "text": "20 flexões seguidas",
+       "done": false
+      },
+      {
+       "id": "p-body-2-2",
+       "text": "10 dips",
+       "done": false
+      },
+      {
+       "id": "p-body-2-3",
+       "text": "Pistol assistido: 5 por perna",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Habilidades · 16 sem",
+     "hours": 47,
+     "steps": [
+      {
+       "id": "p-body-3-0",
+       "text": "10 barras seguidas",
+       "done": false
+      },
+      {
+       "id": "p-body-3-1",
+       "text": "Parada de mão na parede: 30 s",
+       "done": false
+      },
+      {
+       "id": "p-body-3-2",
+       "text": "Tuck L-sit: 15 s",
+       "done": false
+      },
+      {
+       "id": "p-body-3-3",
+       "text": "Testar máximos e montar o próximo ciclo",
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p-linux",
+   "area": "linux",
+   "name": "Linux",
+   "goal": "Aprender usando: o terminal entra nas sessões de programação, sem horário próprio por enquanto.",
+   "guide": null,
+   "status": "manutencao",
+   "phases": [
+    {
+     "name": "Base",
+     "hours": 10,
+     "steps": [
+      {
+       "id": "p-linux-0-0",
+       "text": "Navegação, caminhos e permissões",
+       "done": false
+      },
+      {
+       "id": "p-linux-0-1",
+       "text": "Pipes e redirecionamento",
+       "done": false
+      },
+      {
+       "id": "p-linux-0-2",
+       "text": "grep, find e less",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Shell",
+     "hours": 15,
+     "steps": [
+      {
+       "id": "p-linux-1-0",
+       "text": "Variáveis, condicionais e laços em Bash",
+       "done": false
+      },
+      {
+       "id": "p-linux-1-1",
+       "text": "3 scripts úteis para o seu dia",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Administração",
+     "hours": 15,
+     "steps": [
+      {
+       "id": "p-linux-2-0",
+       "text": "systemd e journalctl",
+       "done": false
+      },
+      {
+       "id": "p-linux-2-1",
+       "text": "Processos e recursos",
+       "done": false
+      },
+      {
+       "id": "p-linux-2-2",
+       "text": "Rede e SSH com chaves",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Automação",
+     "hours": 10,
+     "steps": [
+      {
+       "id": "p-linux-3-0",
+       "text": "Backup com rsync e um timer do systemd",
+       "done": false
+      },
+      {
+       "id": "p-linux-3-1",
+       "text": "Dotfiles versionados no Git",
+       "done": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "perfil": {
+  "t": 1796411289849,
+  "inicio": "2026-10-06",
+  "textoSemana": "Trabalho das 8h às 18h: terço, café e um bloco de foco entre 5h e 6h40; um bloco curto à noite; o trajeto é só música. Sexta à noite livre para a sua mulher, sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
+  "conselho": {
+   "rotulo": "Idiomas",
+   "titulo": "Busuu como curso, Duolingo como hábito.",
+   "itens": [
+    "<b>Busuu</b> organiza o curso por níveis, do A1 ao B2. Trabalha gramática e permite que falantes nativos corrijam seus exercícios escritos e falados.",
+    "<b>Duolingo</b> é útil para criar hábito e manter contato diário. Fica como complemento gratuito, não como curso principal."
+   ]
+  },
+  "trilha": {
+   "temas": [
+    "Bach",
+    "Piano",
+    "Sinfonia",
+    "Concerto",
+    "Música sacra"
+   ],
+   "semanas": [
+    [
+     {
+      "c": "J. S. Bach",
+      "w": "Variações Goldberg",
+      "p": "Glenn Gould (1981)"
+     },
+     {
+      "c": "Chopin",
+      "w": "Noturnos",
+      "p": "Arthur Rubinstein"
+     },
+     {
+      "c": "Beethoven",
+      "w": "Sinfonias nº 5 e nº 7",
+      "p": "Carlos Kleiber, Filarmônica de Viena"
+     },
+     {
+      "c": "Vivaldi",
+      "w": "As Quatro Estações",
+      "p": "Fabio Biondi, Europa Galante"
+     },
+     {
+      "c": "Mozart",
+      "w": "Réquiem",
+      "p": "Karl Böhm, Filarmônica de Viena"
+     }
+    ],
+    [
+     {
+      "c": "J. S. Bach",
+      "w": "Suítes para violoncelo",
+      "p": "Yo-Yo Ma, \"Six Evolutions\""
+     },
+     {
+      "c": "Schubert",
+      "w": "Sonata para piano D. 960",
+      "p": "Alfred Brendel"
+     },
+     {
+      "c": "Brahms",
+      "w": "Sinfonia nº 4",
+      "p": "Carlos Kleiber, Filarmônica de Viena"
+     },
+     {
+      "c": "Rachmaninoff",
+      "w": "Concerto para piano nº 2",
+      "p": "Sviatoslav Richter"
+     },
+     {
+      "c": "Palestrina",
+      "w": "Missa Papae Marcelli",
+      "p": "The Tallis Scholars"
+     }
+    ],
+    [
+     {
+      "c": "J. S. Bach",
+      "w": "Concertos de Brandemburgo",
+      "p": "Trevor Pinnock, The English Concert"
+     },
+     {
+      "c": "Debussy",
+      "w": "Prelúdios",
+      "p": "Krystian Zimerman"
+     },
+     {
+      "c": "Tchaikovsky",
+      "w": "Sinfonia nº 6, \"Patética\"",
+      "p": "Evgeny Mravinsky, Filarmônica de Leningrado"
+     },
+     {
+      "c": "Beethoven",
+      "w": "Concerto para piano nº 5, \"Imperador\"",
+      "p": "Krystian Zimerman, Leonard Bernstein"
+     },
+     {
+      "c": "Fauré",
+      "w": "Réquiem",
+      "p": "Philippe Herreweghe"
+     }
+    ],
+    [
+     {
+      "c": "J. S. Bach",
+      "w": "Missa em si menor",
+      "p": "John Eliot Gardiner"
+     },
+     {
+      "c": "Satie",
+      "w": "Gymnopédies e Gnossiennes",
+      "p": "Pascal Rogé"
+     },
+     {
+      "c": "Dvořák",
+      "w": "Sinfonia nº 9, \"Do Novo Mundo\"",
+      "p": "István Kertész, Sinfônica de Londres"
+     },
+     {
+      "c": "Villa-Lobos",
+      "w": "Bachianas Brasileiras",
+      "p": "regidas pelo próprio Villa-Lobos"
+     },
+     {
+      "c": "Canto gregoriano",
+      "w": "Chant",
+      "p": "Monges de Santo Domingo de Silos"
+     }
+    ]
+   ],
+   "texto": "Seg Bach · ter piano · qua sinfonia · qui concerto · sex música sacra. Ouça na ida e repita na volta: a segunda escuta é quando a obra começa a abrir.",
+   "titulo": "Música no trajeto",
+   "etiqueta": "um álbum por dia útil · ciclo de 4 semanas",
+   "rotuloDia": "No trajeto"
+  },
+  "recursos": [
+   {
+    "area": "web",
+    "name": "freeCodeCamp",
+    "kind": "Curso principal",
+    "url": "https://www.freecodecamp.org/learn",
+    "desc": "Currículo Full Stack: seis certificações com projetos e exames."
+   },
+   {
+    "area": "web",
+    "name": "Kevin Powell",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Kevin%20Powell%20CSS",
+    "desc": "CSS, layout e front-end."
+   },
+   {
+    "area": "web",
+    "name": "Web Dev Simplified",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Web%20Dev%20Simplified",
+    "desc": "Desenvolvimento web prático."
+   },
+   {
+    "area": "web",
+    "name": "Fireship",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Fireship",
+    "desc": "Tecnologia em formato rápido."
+   },
+   {
+    "area": "design",
+    "name": "The Futur",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=The%20Futur",
+    "desc": "Design, negócio e direção criativa."
+   },
+   {
+    "area": "design",
+    "name": "Flux Academy",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Flux%20Academy",
+    "desc": "Web design e UI."
+   },
+   {
+    "area": "ilu",
+    "name": "Drawabox",
+    "kind": "Curso principal",
+    "url": "https://drawabox.com/",
+    "desc": "Fundamentos de desenho, gratuito."
+   },
+   {
+    "area": "ilu",
+    "name": "Proko",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Proko",
+    "desc": "Desenho e anatomia."
+   },
+   {
+    "area": "ilu",
+    "name": "Marc Brunet",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Marc%20Brunet",
+    "desc": "Arte digital e concept art."
+   },
+   {
+    "area": "esc",
+    "name": "EFESC",
+    "kind": "Curso principal",
+    "url": null,
+    "desc": "Literatura. A rotina reserva tempo para os exercícios."
+   },
+   {
+    "area": "en",
+    "name": "Busuu",
+    "kind": "Curso principal",
+    "url": "https://www.busuu.com/",
+    "desc": "Inglês, chinês e espanhol, do A1 ao B2."
+   },
+   {
+    "area": "en",
+    "name": "Rachel’s English",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Rachel's%20English",
+    "desc": "Pronúncia e inglês falado."
+   },
+   {
+    "area": "zh",
+    "name": "Mandarin Corner",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Mandarin%20Corner",
+    "desc": "Chinês real e compreensão auditiva."
+   },
+   {
+    "area": "es",
+    "name": "Dreaming Spanish",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Dreaming%20Spanish",
+    "desc": "Input compreensível."
+   },
+   {
+    "area": "body",
+    "name": "FitnessFAQs",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=FitnessFAQs",
+    "desc": "Força e calistenia."
+   },
+   {
+    "area": "linux",
+    "name": "Learn Linux TV",
+    "kind": "YouTube",
+    "url": "https://www.youtube.com/results?search_query=Learn%20Linux%20TV",
+    "desc": "Linux e administração de sistemas."
+   }
+  ],
+  "sugeridas": {
+   "web": {
+    "name": "Programação · freeCodeCamp",
+    "min": 45,
+    "days": [
+     1,
+     3
+    ],
+    "when": "noite"
+   },
+   "design": {
+    "name": "Estudo de design",
+    "min": 45,
+    "days": [
+     6
+    ]
+   },
+   "ilu": {
+    "name": "Estudo de desenho",
+    "min": 30,
+    "days": [
+     0
+    ],
+    "notes": {
+     "0": "Drawabox"
+    }
+   },
+   "esc": {
+    "name": "Escrita literária",
+    "min": 40,
+    "days": [
+     2,
+     4
+    ],
+    "when": "noite"
+   },
+   "en": {
+    "name": "Inglês · Busuu",
+    "min": 15,
+    "days": [
+     2,
+     4
+    ],
+    "when": "noite"
+   },
+   "zh": {
+    "name": "Chinês · Busuu",
+    "min": 20,
+    "days": [
+     6,
+     0
+    ]
+   },
+   "es": {
+    "name": "Espanhol · Busuu",
+    "min": 20,
+    "days": [
+     6
+    ]
+   },
+   "body": {
+    "name": "Calistenia · força",
+    "min": 45,
+    "days": [
+     2,
+     4,
+     6
+    ],
+    "when": "manha"
+   },
+   "linux": {
+    "name": "Linux no terminal",
+    "min": 30,
+    "days": [
+     6
+    ]
+   }
+  },
+  "areas": [
+   {
+    "id": "fe",
+    "name": "Oração",
+    "color": "#8a6a4f"
+   },
+   {
+    "id": "web",
+    "name": "Programação",
+    "color": "#2f6bed"
+   },
+   {
+    "id": "design",
+    "name": "Design",
+    "color": "#b07f1f"
+   },
+   {
+    "id": "ilu",
+    "name": "Ilustração",
+    "color": "#d24f8e"
+   },
+   {
+    "id": "esc",
+    "name": "Escrita",
+    "color": "#8650d8"
+   },
+   {
+    "id": "en",
+    "name": "Inglês",
+    "color": "#109c86"
+   },
+   {
+    "id": "zh",
+    "name": "Chinês",
+    "color": "#de4040"
+   },
+   {
+    "id": "es",
+    "name": "Espanhol",
+    "color": "#e2ac0a"
+   },
+   {
+    "id": "body",
+    "name": "Calistenia",
+    "color": "#22a75a"
+   },
+   {
+    "id": "linux",
+    "name": "Linux",
+    "color": "#5458d6"
+   }
+  ]
+ }
+}

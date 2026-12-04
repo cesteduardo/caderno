@@ -795,7 +795,7 @@ function planCard(plan){
       h('div', { class: 'steps-head' }, h('b', { text: ph.name }), h('span', { text: `${ph.steps.filter(s => s.done).length} de ${ph.steps.length}` })),
       steps, add),
     plan.guide ? h('details', { class: 'guide' },
-      h('summary', {}, h('b', { text: 'Guia de treino' }), h('span', { text: 'Treinos A e B, mobilidade e regras' })),
+      h('summary', {}, h('b', { text: plan.guideTitulo || 'Guia de treino' }), h('span', { text: plan.guideSub || 'Treinos A e B, mobilidade e regras' })),
       h('div', { class: 'guide-grid' }, plan.guide.map(([title, items]) =>
         h('div', { class: 'guide-block' }, h('h3', { text: title }), h('ul', {}, items.map(t => h('li', { text: t }))))))) : null);
 }
@@ -1036,6 +1036,7 @@ async function syncNow(){
       const antes = JSON.stringify(state);
       const merged = r ? mergeStates(state, r) : state;
       /* ajustes pessoais (js/ajustes.js): só depois de mesclar com o Gist */
+      if (typeof semearRotina === 'function') semearRotina(merged);
       if (typeof ajustesPessoais === 'function') ajustesPessoais(merged);
       const mStr = JSON.stringify(merged);
       if (mStr !== antes){ state = merged; saveLocal(); refreshView(); }

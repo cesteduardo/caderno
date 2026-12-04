@@ -139,6 +139,11 @@ estão.
   **Ajustes pessoais** (`js/ajustes.js`): mudanças de rotina pedidas pelo dono
   vêm no código e rodam uma vez, no primeiro aparelho que abrir o app (depois de
   mesclar com o Gist); a sincronização leva o resultado aos outros.
+  **Rotina do dono** (`data/rotina.json`): rotina, planos e perfil (áreas, textos,
+  recursos) do Caderno do site, com o plano Programador Web sobre o currículo Full
+  Stack do freeCodeCamp (v9). Entra sozinha num Caderno vazio; num que já tem
+  rotina, só troca o plano de programação (se nenhuma etapa dele foi marcada) e
+  põe o perfil se faltar. Roda uma vez (`state.semente`).
 
 Funciona offline (service worker). Dados ficam no aparelho; a sincronização entre PC e
 celular usa um Gist secreto (token em Rotina → Progresso). Os arquivos dos livros e o

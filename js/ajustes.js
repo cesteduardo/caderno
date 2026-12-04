@@ -50,6 +50,44 @@ function ajusteManha20261127(s){
   }
 }
 
+/* 04/12/2026: a rotina, os planos e o perfil do dono vivem no repositório,
+   em data/rotina.json (o export do Caderno do site, com o plano de
+   programação refeito sobre o currículo Full Stack do freeCodeCamp).
+   Num Caderno vazio, entra tudo, e o ajuste de 27/11 roda depois, por
+   cima. Num que já tem rotina, nada do que existe é trocado: só o plano
+   Programador Web passa para a versão do freeCodeCamp, se nenhuma etapa
+   dele foi marcada, e o perfil entra se faltar. Roda uma vez (state.semente). */
+const SEMENTE = '2026-12-04';
+let ROTINA_DADOS = null;
+async function carregarRotina(){
+  if (ROTINA_DADOS) return ROTINA_DADOS;
+  try {
+    const r = await fetch('data/rotina.json', { cache: 'no-cache' });
+    if (r.ok) ROTINA_DADOS = await r.json();
+  } catch (e) { /* sem rede e sem cache: tenta na próxima abertura */ }
+  return ROTINA_DADOS;
+}
+function semearRotina(s){
+  const d = ROTINA_DADOS;
+  if (!s || !d || s.semente === d.semente) return false;
+  const copia = o => JSON.parse(JSON.stringify(o));
+  if (!(s.routine || []).length && !(s.plans || []).length){
+    s.routine = copia(d.routine); s.plans = copia(d.plans);
+    if (d.inicio) s.inicio = d.inicio;
+  } else {
+    const novo = d.plans.find(p => p.id === 'p-web');
+    const i = (s.plans || []).findIndex(p => p.id === 'p-web' || (p.area === 'web' && /program/i.test(p.name || '')));
+    const velho = i >= 0 ? s.plans[i] : null;
+    const marcadas = velho ? (velho.phases || []).some(ph => (ph.steps || []).some(st => st.done)) : false;
+    if (novo && velho && velho.fcc !== novo.fcc && !marcadas) s.plans[i] = { ...copia(novo), id: velho.id, status: velho.status || novo.status };
+  }
+  if (!s.perfil && d.perfil) s.perfil = copia(d.perfil);
+  s.semente = d.semente;
+  s.configAt = Date.now();
+  if (typeof ensureRequired === 'function') ensureRequired(s);
+  return true;
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
 ];
