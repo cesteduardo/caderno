@@ -969,20 +969,14 @@ body[data-rdtheme="noite"] .toast button{color:#111}
    alinhadas, hovers num padrão só, rodapé no pé e trocas sem piscar
    ===================================================================== */
 
-/* ---- seções: título e texto no centro (como no iPiscinas), sem o
-   rótulo pequeno em cima que repetia o título ("Aulas / Aulas") ---- */
-.page-head{text-align:center}
-.page-head .lead{margin-left:auto;margin-right:auto;max-width:72ch}
-.view > .toolbar,#reviewHome > .toolbar,#notesHome > .toolbar{justify-content:center}
+/* ---- seções: título e texto à esquerda, como no Hoje (o centro foi
+   desfeito em 05/12 a pedido dele); sem o rótulo pequeno que repetia o
+   título ("Aulas / Aulas"); ações logo abaixo do texto ---- */
 .view > .toolbar .filters{margin-bottom:0}
 .notes-exp{margin-left:0}
-.empty.card{text-align:center}
-.empty.card p{margin-left:auto;margin-right:auto;margin-bottom:0}
-/* o Hoje continua como está: data à esquerda, dias à direita */
-#v-hoje .hero{text-align:left}
 
 /* ---- sub-abas da Rotina: uma só, parada no alto das quatro seções ---- */
-#rotinaSub{display:flex;width:max-content;max-width:100%;margin:calc(var(--barra) + clamp(32px,4vw,55px)) auto 0}
+#rotinaSub{display:flex;width:max-content;max-width:100%;margin:calc(var(--barra) + clamp(32px,4vw,55px)) 0 0}
 #rotinaSub ~ .view{transition:none}
 #rotinaSub:not([hidden]) ~ .view{padding-top:clamp(24px,3vw,34px)}
 @media (hover:hover) and (pointer:fine){
@@ -1083,15 +1077,6 @@ main.wrap > .view.on{margin-bottom:46px}
 .chip i,.alloc-legend i,.slot i{border-radius:2.5px}
 .status i{display:none}
 
-/* HOJE: um herói só. O "0%" cresce; os três números ficam como apoio */
-#v-hoje .dia{padding:22px 26px 24px}
-#v-hoje .dia-topo{align-items:flex-end}
-#v-hoje .dia-pct{gap:10px}
-#v-hoje .dia-pct b{font-size:clamp(46px,4.6vw,60px);line-height:.95;letter-spacing:-.045em;font-weight:650}
-#v-hoje .dia-pct span{font-size:16px}
-#v-hoje .dia-num{padding-bottom:4px}
-#v-hoje #todayList{margin-bottom:var(--gap)}
-
 /* atalhos do Hoje: são botões, então ganham a seta de "abrir" no canto */
 .st-tile{position:relative}
 .st-tile::after{content:"";position:absolute;top:15px;right:15px;width:16px;height:16px;background:var(--r3);opacity:.75;transition:transform .18s var(--ease),opacity .18s,background .18s;
@@ -1142,7 +1127,7 @@ main.wrap > .view.on{margin-bottom:46px}
 
 /* PLANOS: o filtro desce para uma linha própria, como nas outras seções;
    o status tem cara de seletor (tom suave da cor, seta), não de selo */
-#v-planos > .toolbar{flex-direction:column;gap:14px}
+#v-planos > .toolbar{flex-direction:column;align-items:flex-start;gap:14px}
 .status-select{box-shadow:none}
 .status-select.s-base{background-color:color-mix(in srgb,var(--green) 16%,transparent);color:color-mix(in srgb,var(--green) 72%,var(--tinta))}
 .status-select.s-prioridade{background-color:color-mix(in srgb,var(--acento) 15%,transparent);color:color-mix(in srgb,var(--acento) 75%,var(--tinta))}
