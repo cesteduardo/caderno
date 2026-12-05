@@ -81,13 +81,13 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
       </section>
     </header>
 
+    <div class="panel" id="todayList"></div>
+
     <section class="card agenda" id="agenda" aria-label="Agenda do dia" hidden></section>
 
     <div class="today-study" id="studyToday"></div>
 
     <section class="track" id="track" hidden></section>
-
-    <div class="panel" id="todayList"></div>
 
     <section class="card diary">
       <div class="card-head">
@@ -218,12 +218,13 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
         <span class="pill-muted">dia conta com ≥ 50% dos minutos</span>
       </div>
       <div class="squares" id="streakSquares"></div>
+      <p class="legend legend-pe"><i class="lg-v"></i>sem registro <i class="lg-p"></i>menos da metade <i class="lg-d"></i>conta na sequência <i class="lg-c"></i>hoje</p>
     </section>
 
     <section class="card">
       <div class="card-head">
         <h2>26 semanas</h2>
-        <span class="legend"><i class="lg-f"></i>futura <i class="lg-d"></i>feita <i class="lg-c"></i>atual</span>
+        <span class="legend"><i class="lg-v"></i>vazia <i class="lg-p"></i>parcial <i class="lg-d"></i>feita <i class="lg-f"></i>futura <i class="lg-c"></i>atual</span>
       </div>
       <div class="weeks" id="weeksMap"></div>
     </section>
@@ -248,6 +249,7 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
     <span>Constância por anos vale mais que intensidade por semanas.</span>
     <span class="foot-actions">
       <span class="sync-foot" id="syncFoot" data-state="off">Só neste aparelho</span>
+      <span class="backup-foot" id="backupFoot"></span>
       <button id="btnExport">Exportar dados</button>
       <button id="btnImport">Importar</button>
       <button id="btnAntigo" title="Leva a rotina, o progresso e os planos do Caderno de grbrands.com.br/caderno">Trazer do Caderno antigo</button>
@@ -288,5 +290,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
 <script src="js/notas.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/seletor.js" defer></script>
+<script src="js/dica.js" defer></script>
 </body>
 </html>

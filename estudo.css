@@ -1055,3 +1055,128 @@ main.wrap > .view.on{margin-bottom:46px}
   #rotinaSub{width:100%;margin-top:18px}
   #rotinaSub:not([hidden]) ~ .view{padding-top:22px}
 }
+
+/* =====================================================================
+   Revisão heurística (conselho de 05/12/2026)
+   Nada sai: só hierarquia, cantos, contraste e affordance.
+   ===================================================================== */
+
+/* contraste: o cinza terciário passa de 3:1 para ~4,6:1 sobre o cinza dos
+   cartões (claro) e ~5:1 no escuro; o azul dos botões cheios fica no tom
+   forte, para o texto branco passar de 4,5:1 nos dois temas */
+:root{--r3:#6e6e73}
+:root[data-tema="escuro"]{--r3:#94949a}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--r3:#94949a} }
+.btn:not(.ghost):not(.danger){background:var(--acento-forte)}
+@media (hover:hover) and (pointer:fine){ .btn:not(.ghost):not(.danger):not(:disabled):hover{background:color-mix(in srgb,var(--acento-forte) 86%,#000)} }
+:root[data-tema="escuro"] .btn:not(.ghost):not(.danger){background:#2468d6}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger){background:#2468d6} }
+@media (hover:hover) and (pointer:fine){
+  :root[data-tema="escuro"] .btn:not(.ghost):not(.danger):not(:disabled):hover{background:#2a72e6}
+  @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger):not(:disabled):hover{background:#2a72e6} }
+}
+/* peças que usavam o papel dentro de um cartão: no escuro viravam pretas */
+.track-links a,.card .btn.ghost,.chip{background:var(--cartao)}
+
+/* marcadores de área: quadradinho arredondado no lugar da bolinha
+   (a cor continua dizendo a área); o ponto decorativo do dia sai, o texto fica */
+.chip i,.alloc-legend i,.slot i{border-radius:2.5px}
+.status i{display:none}
+
+/* HOJE: um herói só. O "0%" cresce; os três números ficam como apoio */
+#v-hoje .dia{padding:22px 26px 24px}
+#v-hoje .dia-topo{align-items:flex-end}
+#v-hoje .dia-pct{gap:10px}
+#v-hoje .dia-pct b{font-size:clamp(46px,4.6vw,60px);line-height:.95;letter-spacing:-.045em;font-weight:650}
+#v-hoje .dia-pct span{font-size:16px}
+#v-hoje .dia-num{padding-bottom:4px}
+#v-hoje #todayList{margin-bottom:var(--gap)}
+
+/* atalhos do Hoje: são botões, então ganham a seta de "abrir" no canto */
+.st-tile{position:relative}
+.st-tile::after{content:"";position:absolute;top:15px;right:15px;width:16px;height:16px;background:var(--r3);opacity:.75;transition:transform .18s var(--ease),opacity .18s,background .18s;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center/contain no-repeat}
+.st-tile.hot::after{background:var(--acento)}
+@media (hover:hover) and (pointer:fine){ .st-tile:hover::after{opacity:1;background:var(--tinta);transform:translate(2px,-2px)} }
+
+/* AGENDA: a faixa de cor vira uma barra interna com cantos próprios
+   (antes acompanhava a curva do cartão e virava um arco torto); o Acordar
+   ganha o mesmo preenchimento neutro dos outros; horário legível no escuro */
+.ag-bloco{padding-left:20px}
+.ag-bloco::before{left:8px;top:12px;bottom:12px;width:3px;border-radius:3px}
+.ag-bloco.marco{background:var(--preench);box-shadow:none}
+.ag-hora{color:color-mix(in srgb,var(--c) 78%,var(--tinta))}
+.ag-bloco.marco .ag-hora{color:var(--r2)}
+.ag-barra{left:8px;right:8px;bottom:6px;border-radius:3px;overflow:hidden}
+
+/* celular: a Agenda numa coluna só, na ordem do relógio (antes o olho
+   ia em zigue-zague); cada bloco vira uma linha com hora, nome e duração */
+@media (max-width:560px){
+  .ag-blocos{grid-template-columns:1fr;gap:6px}
+  .ag-bloco,.ag-bloco.longo{grid-column:auto;min-height:0;display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:baseline;padding:11px 50px 11px 20px}
+  .ag-bloco .ag-hora{grid-row:1 / span 2}
+  .ag-bloco .ag-nome{padding-right:0;font-size:15px}
+  .ag-bloco .ag-dur{grid-column:2;margin-top:0}
+  .ag-play{top:50%;margin-top:-15px}
+  .ag-bloco.marco{padding-top:9px;padding-bottom:9px}
+  #v-hoje .hero-data{display:block;margin-left:0}
+}
+
+/* PROGRESSO: semana passada sem registro tem estado e legenda próprios
+   (antes pintava branco e parecia acesa); legenda também na Sequência */
+.wk.vazia{background:var(--preench);box-shadow:none}
+.squares i:not(.on):not(.half){background:var(--preench);box-shadow:none}
+.squares i.today:not(.on):not(.half),.squares i.today{box-shadow:inset 0 0 0 2px var(--acento)}
+.legend{flex-wrap:wrap;row-gap:4px}
+.legend i{margin-left:9px}
+.legend i:first-child{margin-left:0}
+.lg-v{background:var(--preench)}
+.lg-p{background:#bfe5cd}
+.lg-f{background:transparent}
+.legend-pe{margin-top:16px;justify-content:flex-end}
+:root[data-tema="escuro"] :is(.wk[data-lv="1"],.squares i.half,.lg-p){background:#2c5a3c}
+:root[data-tema="escuro"] .wk[data-lv="2"]{background:#2f7d4c}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) :is(.wk[data-lv="1"],.squares i.half,.lg-p){background:#2c5a3c}
+  :root:not([data-tema="claro"]) .wk[data-lv="2"]{background:#2f7d4c} }
+
+/* PLANOS: o filtro desce para uma linha própria, como nas outras seções;
+   o status tem cara de seletor (tom suave da cor, seta), não de selo */
+#v-planos > .toolbar{flex-direction:column;gap:14px}
+.status-select{box-shadow:none}
+.status-select.s-base{background-color:color-mix(in srgb,var(--green) 16%,transparent);color:color-mix(in srgb,var(--green) 72%,var(--tinta))}
+.status-select.s-prioridade{background-color:color-mix(in srgb,var(--acento) 15%,transparent);color:color-mix(in srgb,var(--acento) 75%,var(--tinta))}
+.status-select.s-manutencao{background-color:var(--preench-2);color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){ .status-select:hover{filter:brightness(.97)} }
+
+/* fase atual: o selo deixa de ser branco sobre a cor cheia (contraste
+   baixo) e fica no tom suave da cor do plano, como o seletor de status */
+.phase .tag:not(.tag-done){background:color-mix(in srgb,var(--c,var(--acento)) 16%,transparent);color:color-mix(in srgb,var(--c,var(--acento)) 72%,var(--tinta))}
+
+/* RODAPÉ: quando foi o último backup; alerta depois de 7 dias ou nunca */
+.backup-foot{font-size:inherit;color:var(--r3)}
+.backup-foot[data-alerta="true"]{color:color-mix(in srgb,#e5484d 80%,var(--tinta))}
+
+/* DICA própria (js/dica.js): sai de baixo do elemento, deslizando */
+.dica{position:fixed;inset:auto;margin:0;z-index:2147483000;max-width:min(320px,calc(100vw - 16px));padding:7px 11px;border:0;border-radius:10px;
+  background:var(--cartao);color:var(--tinta);font:500 13px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.003em;white-space:pre-line;pointer-events:none;
+  box-shadow:var(--sombra-pop);animation:dica-baixo .16s var(--ease) both}
+.dica[data-lado="cima"]{animation-name:dica-cima}
+.dica.saindo{animation:dica-sai .12s ease both}
+@keyframes dica-baixo{from{opacity:0;transform:translateY(-5px)}}
+@keyframes dica-cima{from{opacity:0;transform:translateY(5px)}}
+@keyframes dica-sai{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .dica,.dica[data-lado="cima"]{animation:none} }
+
+/* celular: a linha da tarefa respira (o texto quebrava a cada duas palavras).
+   Hora e minutos menores, menos vão entre as peças; nada some */
+@media (max-width:560px){
+  #todayList .row.task{gap:10px;padding:13px 10px}
+  #todayList .task-at{min-width:40px;font-size:15px}
+  #todayList .task-sub{font-size:14px}
+  #todayList .task-min{font-size:13px;padding:2px 8px}
+  #todayList .task-play{width:30px;height:30px}
+  #todayList .req{font-size:12px;padding:1px 7px}
+}
+/* horário colorido das tarefas: a cor da área puxada para a tinta, legível nos dois temas */
+.task-at{color:color-mix(in srgb,var(--c,var(--tinta)) 78%,var(--tinta))}

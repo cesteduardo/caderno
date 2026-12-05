@@ -530,7 +530,9 @@ function renderWeek(){
 
   // barra de distribuição (como uma carteira de investimentos)
   const per = listaAreas().map(a => ({ a, m: weeklyMin(a.id) })).filter(x => x.m > 0);
-  $('#allocTotal').textContent = `${fmtH(total)} por semana`;
+  /* os dois números no mesmo formato do título, cada um dizendo o que mede */
+  const fora = state.routine.filter(t => t.area !== 'trabalho').reduce((s, t) => s + t.min * t.days.length, 0);
+  $('#allocTotal').textContent = fora < total ? `${fmtHM(total)} no total · ${fmtHM(fora)} fora do trabalho` : `${fmtHM(total)} por semana`;
   $('#allocBar').replaceChildren(...per.map(({ a, m }) =>
     h('span', { style: { ...tint(a.id), 'flex-grow': String(m) }, title: `${a.name}: ${fmtHM(m)}` })));
   $('#allocLegend').replaceChildren(...per.map(({ a, m }) =>
@@ -902,7 +904,7 @@ function renderProgress(){
     for (let d = 0; d < 7; d++){ const k = shift(m, d); if (k > tk) continue; const st = dayStats(k); p += st.planned; c += st.completed; }
     const r = p ? c / p : 0, future = m > mon;
     const lv = future || !r ? 0 : r >= 0.75 ? 3 : r >= 0.4 ? 2 : 1;
-    map.append(h('div', { class: 'wk' + (future ? ' future' : '') + (m === mon ? ' cur' : ''), 'data-lv': String(lv),
+    map.append(h('div', { class: 'wk' + (future ? ' future' : !r ? ' vazia' : '') + (m === mon ? ' cur' : ''), 'data-lv': String(lv),
       title: `Semana ${w + 1} · ${fromKey(m).toLocaleDateString('pt-BR')}` + (future ? '' : ` · ${Math.round(r * 100)}%`) }));
   }
 

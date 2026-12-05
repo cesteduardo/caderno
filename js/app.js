@@ -262,9 +262,22 @@ function somParar(){ try { SOM.src && SOM.src.stop(); SOM.ac && SOM.ac.close(); 
    Exporta rotina e estudo num arquivo. Importar mescla (não apaga nada):
    aceita o backup do Caderno antigo, o deste app e as aulas exportadas
    do Caderno Inteligente (tools/exportar-transcrito.py). */
+/* Rodapé: quando foi o último backup. Depois de 7 dias (ou nunca) o aviso
+   ganha o tom de alerta; "Só neste aparelho" continua ao lado. */
+function pintarBackup(){
+  const el = $('#backupFoot'); if (!el) return;
+  let t = 0; try { t = +localStorage.getItem('caderno-ultimo-backup') || 0; } catch (err) {}
+  const dias = t ? Math.floor((Date.now() - t) / 864e5) : null;
+  el.textContent = dias == null ? 'Nenhum backup ainda' : dias === 0 ? 'Último backup hoje' : dias === 1 ? 'Último backup ontem' : `Último backup há ${dias} dias`;
+  el.dataset.alerta = String(dias == null || dias > 7);
+  el.title = 'Exportar dados guarda um arquivo com a rotina e o estudo';
+}
+pintarBackup();
 $('#btnExport').addEventListener('click', () => {
   const data = { tipo: 'caderno', versao: 2, exportado: new Date().toISOString(), rotina: state, estudo: E };
   download(`caderno-${todayKey()}.json`, JSON.stringify(data), 'application/json');
+  try { localStorage.setItem('caderno-ultimo-backup', String(Date.now())); } catch (err) {}
+  pintarBackup();
   toast('Backup salvo. Os arquivos dos livros e o áudio das aulas não vão junto; ficam neste aparelho.');
 });
 $('#btnImport').addEventListener('click', () => $('#fileImport').click());
