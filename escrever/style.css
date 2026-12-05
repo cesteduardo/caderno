@@ -364,15 +364,19 @@ body[data-imersivo="1"]{ --pad-topo:calc(9 * var(--vh)); }
   display:grid; align-content:center; gap:7px; height:76px; padding:0 14px; border-radius:10px;
   background:var(--elev); box-shadow:0 0 0 .5px var(--fio), 0 1px 3px rgba(0,0,0,.07);
 }
-.mp-ilus b{ display:block; height:5px; border-radius:3px; background:var(--fraco); }
-.mp-ilus b:nth-child(1){ width:94%; } .mp-ilus b:nth-child(2){ width:100%; }
-.mp-ilus b:nth-child(3){ width:82%; } .mp-ilus b:nth-child(4){ width:58%; }
-.ilus-nenhum b{ background:var(--forte); }
-.ilus-frase b:nth-child(2){ background:linear-gradient(90deg, var(--fraco) 0 34%, var(--forte) 34% 86%, var(--fraco) 86%); }
-.ilus-paragrafo b:nth-child(1),.ilus-paragrafo b:nth-child(2){ background:var(--forte); }
-.ilus-paragrafo b:nth-child(3){ margin-top:3px; }
-.ilus-paragrafo{ gap:6px; }
-.ilus-linha b:nth-child(3){ background:var(--forte); }
+/* O exemplo é texto de verdade, na fonte do documento, como as páginas
+   em miniatura do Personalizar: o trecho em foco fica nítido e o resto
+   recua, igual acontece na folha. (Antes eram tracinhos cinza.) */
+.mp-ilus{ gap:0; padding:0 12px; align-content:center; overflow:hidden; text-align:left; }
+.mp-ilus .l{ display:block; overflow:hidden; white-space:nowrap; text-overflow:clip;
+  font-family:var(--doc); font-size:10px; line-height:1.55; font-weight:400; font-style:normal;
+  color:color-mix(in srgb, var(--tinta) 30%, var(--elev)); transition:color 150ms; }
+.mp-ilus .l s{ text-decoration:none; }
+.mp-ilus .l.p2{ margin-top:5px; }
+.ilus-nenhum .l,
+.ilus-frase .f2,
+.ilus-paragrafo .l:not(.p2),
+.ilus-linha .l2{ color:var(--forte); }
 .mp-faixa{ margin-top:12px; }
 
 /* uma linha que liga e desliga, com a chave do iOS à direita */

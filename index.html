@@ -47,6 +47,11 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
     <div class="topo-acoes"></div>
   </header>
 
+  <!-- sub-abas da Rotina: uma só para as quatro seções, fora delas, para
+       ficar parada enquanto o conteúdo troca (antes cada seção tinha a sua,
+       que piscava junto com a página) -->
+  <nav class="subnav" id="rotinaSub" aria-label="Rotina" hidden></nav>
+
   <!-- ============ HOJE ============ -->
   <section class="view" id="v-hoje">
     <!-- Cabeçalho do dia: a data como título, os dias numa navegação
@@ -96,7 +101,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
   <!-- ============ LER ============ -->
   <section class="view" id="v-ler">
     <header class="page-head">
-      <span class="eyebrow">Biblioteca</span>
       <h1>Ler<span class="sup" id="bookCount"></span></h1>
       <p class="lead">EPUB, PDF e TXT. O EPUB vira página que se ajusta à tela; o PDF abre como foi diagramado, página por página. Selecione um trecho para destacar, anotar ou virar cartão de revisão.</p>
     </header>
@@ -110,7 +114,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
   <!-- ============ AULAS ============ -->
   <section class="view" id="v-aulas">
     <header class="page-head">
-      <span class="eyebrow">Aulas</span>
       <h1>Aulas<span class="sup" id="lessonCount"></span></h1>
       <p class="lead">Grave a aula pelo microfone ou pelo áudio de uma aba e transcreva aqui mesmo. No fim sai a ficha: resumo, autores, obras, conceitos, destaques e perguntas de revisão.</p>
     </header>
@@ -126,7 +129,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
   <!-- ============ REVISAR ============ -->
   <section class="view" id="v-revisar">
     <header class="page-head">
-      <span class="eyebrow">Memorização</span>
       <h1>Revisar<span class="sup" id="dueCount"></span></h1>
       <p class="lead">Repetição espaçada: cada cartão volta pouco antes de você esquecer. Responda de memória antes de virar; é o esforço de lembrar que fixa.</p>
     </header>
@@ -136,7 +138,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
   <!-- ============ NOTAS ============ -->
   <section class="view" id="v-notas">
     <header class="page-head">
-      <span class="eyebrow">Anotações</span>
       <h1>Notas</h1>
       <p class="lead">Notas em Markdown que abrem no Escritor e se ligam umas às outras com [[colchetes duplos]], o diário de cada dia e tudo o que você marcou nos livros e nas aulas. Ctrl+O abre qualquer coisa pelo nome.</p>
     </header>
@@ -145,12 +146,11 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
 
   <!-- ============ ROTINA: SEMANA ============ -->
   <section class="view" id="v-semana">
-    <div class="subnav" data-sub></div>
     <header class="page-head">
-      <span class="eyebrow">Rotina</span>
       <h1>Semana<span class="sup" id="weekTotal"></span></h1>
       <p class="lead" id="semanaLead">A semana inteira num lugar: quanto tempo cada área recebe e o que cai em cada dia. Edite a rotina embaixo; o Hoje, os planos e o progresso acompanham.</p>
     </header>
+    <div class="toolbar"><button class="btn" id="addTask">+ Nova tarefa</button></div>
 
     <section class="card alloc">
       <div class="card-head">
@@ -166,7 +166,6 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
     <section class="card editor">
       <div class="card-head">
         <h2>Editar rotina</h2>
-        <button class="btn" id="addTask">+ Nova tarefa</button>
       </div>
       <div id="editorRows"></div>
     </section>
@@ -174,21 +173,17 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
 
   <!-- ============ ROTINA: PLANOS ============ -->
   <section class="view" id="v-planos">
-    <div class="subnav" data-sub></div>
     <header class="page-head">
-      <span class="eyebrow">Longo prazo</span>
       <h1>Planos<span class="sup" id="planCount"></span></h1>
       <p class="lead">Duas prioridades de cada vez; o resto em manutenção ou pausado. Cada fase tem horas estimadas, e a previsão usa o tempo que a rotina dá para cada área: se mudar a rotina, as datas mudam junto.</p>
     </header>
-    <div class="filters" id="planFilters" role="group" aria-label="Filtrar planos"></div>
+    <div class="toolbar"><button class="btn" id="novoPlano">+ Novo plano</button><div class="filters" id="planFilters" role="group" aria-label="Filtrar planos"></div></div>
     <div id="plans"></div>
   </section>
 
   <!-- ============ ROTINA: RECURSOS ============ -->
   <section class="view" id="v-recursos">
-    <div class="subnav" data-sub></div>
     <header class="page-head">
-      <span class="eyebrow">Biblioteca</span>
       <h1>Recursos</h1>
       <p class="lead" id="recursosLead">Cursos, canais e referências de cada área, num lugar só.</p>
     </header>
@@ -211,9 +206,7 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
 
   <!-- ============ ROTINA: PROGRESSO ============ -->
   <section class="view" id="v-progresso">
-    <div class="subnav" data-sub></div>
     <header class="page-head">
-      <span class="eyebrow">Continuidade</span>
       <h1>Progresso</h1>
     </header>
 

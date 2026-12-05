@@ -67,8 +67,7 @@ function notesPane(all, shown){
       tags.map(([tg, n]) => h('button', { type: 'button', class: 'chip' + (norm(tg) === norm(notesTag) ? ' on' : ''), onclick: () => { notesTag = norm(tg) === norm(notesTag) ? '' : tg; renderNotes(); } }, tg, h('span', { class: 'n', text: n })))) : null,
     !all.length ? h('div', { class: 'empty card' },
       h('h2', { text: 'Nenhuma nota ainda.' }),
-      h('p', { text: 'As notas abrem no Escritor: folha limpa, foco por frase, máquina de escrever, ortografia e revisão de estilo. Escreva [[ para ligar uma nota a outra, a um livro ou a uma aula; #etiquetas agrupam. Quem cita a nota aparece em Ligações.' }),
-      h('button', { class: 'btn', type: 'button', text: 'Escrever a primeira nota', onclick: () => newNote('') })) :
+      h('p', { text: 'As notas abrem no Escritor: folha limpa, foco por frase, máquina de escrever, ortografia e revisão de estilo. Escreva [[ para ligar uma nota a outra, a um livro ou a uma aula; #etiquetas agrupam. Quem cita a nota aparece em Ligações.' })) :
     !sorted.length ? h('p', { class: 'empty', text: 'Nenhuma nota com esse filtro.' }) :
     h('div', { class: 'note-grid' }, sorted.map(noteCard)));
 }

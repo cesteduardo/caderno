@@ -642,11 +642,14 @@ function renderEditor(){
       h('i', { class: 'erow-dot' }), name, area, h('label', { class: 'at-field' }, at), h('label', { class: 'min-field' }, min, h('span', { text: 'min' })), days, mover, remove));
   });
 }
+/* "+ Nova tarefa" fica no alto da Semana: cria a linha no fim do editor,
+   desce até ela e já deixa o nome selecionado para escrever */
 $('#addTask').addEventListener('click', () => {
   state.routine.push({ id: uid(), area: 'web', name: 'Nova tarefa', min: 30, days: [1,2,3,4,5], notes: {} });
   save(); renderWeek();
   const inputs = document.querySelectorAll('#editorRows input[type=text]');
-  inputs[inputs.length - 1]?.select();
+  const ult = inputs[inputs.length - 1];
+  if (ult){ ult.closest('.erow')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); ult.focus({ preventScroll: true }); ult.select(); }
 });
 
 /* ---------- PLANOS ---------- */
@@ -668,12 +671,13 @@ function renderPlans(){
   const wrap = $('#plans');
   const prev = barsOf(wrap);
   wrap.replaceChildren(...(list.length ? list.map(planCard) : [h('p', { class: 'empty', text: state.plans.length ? 'Nenhum plano aqui.' : 'Nenhum plano ainda. Um plano é um objetivo longo dividido em fases com horas estimadas; a previsão sai do tempo que a rotina dá para a área.' })]),
-    h('div', { class: 'plan-novo' }, h('button', { class: 'btn', type: 'button', text: '+ Novo plano', onclick: novoPlano })));
+);
   settleBars(wrap, prev);
 }
 
 /* Novo plano: nome, área, objetivo e a primeira fase (as etapas entram
    no próprio cartão, no campo "adicionar etapa") */
+$('#novoPlano').addEventListener('click', () => novoPlano());
 function novoPlano(){
   const nome = h('input', { type: 'text', placeholder: 'Ex.: Ler os clássicos russos', maxlength: 80 });
   const area = h('select', {}, listaAreas().map(a => h('option', { value: a.id, text: a.name })));
@@ -700,7 +704,7 @@ function boasVindas(){
     h('h2', { text: 'Seu Caderno começa vazio.' }),
     h('p', { text: 'Tudo o que você puser aqui fica só neste aparelho (e, se quiser, no seu GitHub, pela sincronização). Comece pela rotina da semana, ou traga o que já tem.' }),
     h('div', { class: 'row-btns' },
-      h('button', { class: 'btn', type: 'button', text: 'Montar a rotina', onclick: () => { go('semana'); setTimeout(() => $('#addTask')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); } }),
+      h('button', { class: 'btn', type: 'button', text: 'Montar a rotina', onclick: () => { go('semana'); setTimeout(() => $('#addTask')?.click(), 200); } }),
       h('button', { class: 'btn ghost', type: 'button', text: 'Importar um backup', onclick: () => $('#fileImport').click() }),
       h('button', { class: 'btn ghost', type: 'button', text: 'Ligar a sincronização', onclick: () => go('progresso') })));
 }
@@ -751,11 +755,14 @@ function planCard(plan){
       type: 'button', role: 'tab', class: `phase ${status}` + (i === shown ? ' open' : ''), 'aria-selected': String(i === shown),
       onclick: () => { openPhase[plan.id] = i; refreshPlan(plan); },
     },
-      h('span', { class: 'phase-num', text: String(i + 1).padStart(2, '0') }),
+      /* número e selo na mesma linha; horas e barra presas ao pé do cartão,
+         para as barras de todas as fases ficarem na mesma altura */
+      h('span', { class: 'phase-top' },
+        h('span', { class: 'phase-num', text: String(i + 1).padStart(2, '0') }),
+        status === 'current' ? h('span', { class: 'tag', text: 'Fase atual' }) : status === 'done' ? h('span', { class: 'tag tag-done', text: 'Concluída' }) : null),
       h('span', { class: 'phase-name', text: ph.name }),
       h('span', { class: 'phase-meta', text: `${ph.hours} h · ${Number.isFinite(eta.weeks) ? fmtSpan(eta.weeks) : 'sem ritmo'}` }),
-      h('span', { class: 'mini' }, barFill(phaseRatio(ph), 'ph' + i)),
-      status === 'current' ? h('span', { class: 'tag', text: 'Fase atual' }) : status === 'done' ? h('span', { class: 'tag tag-done', text: 'Concluída' }) : null);
+      h('span', { class: 'mini' }, barFill(phaseRatio(ph), 'ph' + i)));
   }));
 
   // etapas da fase aberta
@@ -929,20 +936,37 @@ addEventListener('resize', () => moveNavInd(false));
 document.fonts?.ready.then(() => moveNavInd(false));
 
 let currentView = null;
+/* Troca de seção sem piscar. Antes: display trocado de uma vez e a seção
+   nova subindo 11 px a partir do transparente em meio segundo, com um
+   quadro em branco no meio (o "pisca forte"). Agora a antiga e a nova se
+   cruzam (View Transitions, ~200 ms), sem quadro vazio; a ilha e as
+   sub-abas ficam fora do cruzamento e só a pílula desliza. Sem a API,
+   a nova entra num esmaecer curto que não parte do zero. */
 function go(view, arg){
   if (!VIEWS[view]) view = 'hoje';
   const first = currentView === null;
+  const mesma = currentView === view;
   currentView = view;
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
+  const trocar = () => {
+    const nova = document.getElementById('v-' + view);
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s === nova));
+    if (typeof onViewChange === 'function') onViewChange(view);
+    VIEWS[view](arg);
+    window.scrollTo(0, 0);
+  };
   const nb = navFor(view);
   document.querySelectorAll('.nav-tabs button').forEach(b =>
     b === nb ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (typeof onViewChange === 'function') onViewChange(view);
-  moveNavInd(!first);
   const hash = '#' + view + (arg ? '/' + arg : '');
   if (location.hash !== hash) history.pushState(null, '', hash);
-  VIEWS[view](arg);
-  window.scrollTo(0, 0);
+  const calmo = first || mesma || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calmo && document.startViewTransition){
+    document.startViewTransition(trocar);
+  } else {
+    trocar();
+    if (!calmo){ const v = document.getElementById('v-' + view); v.classList.remove('entrando'); void v.offsetWidth; v.classList.add('entrando'); }
+  }
+  moveNavInd(!first);
 }
 document.querySelectorAll('.nav-tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 // Endereço com #aba (e o botão voltar do navegador) também troca de aba

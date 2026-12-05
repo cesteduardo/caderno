@@ -176,10 +176,12 @@ function renderReviewHome(){
   $('#dueCount').textContent = todayN || '';
   const box = $('#reviewHome');
   if (!cards.length){
-    box.replaceChildren(h('div', { class: 'empty card' },
-      h('h2', { text: 'Nenhum cartão ainda.' }),
-      h('p', { text: 'Cartões nascem do que você estuda: selecione um trecho num livro ou numa aula e toque em Cartão. As perguntas da ficha de cada aula também viram cartões com um toque.' }),
-      h('button', { class: 'btn', type: 'button', text: '+ Novo cartão', onclick: () => openCardEditor() })));
+    /* o botão de adicionar fica no alto, como em todas as seções */
+    box.replaceChildren(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn', type: 'button', text: '+ Novo cartão', onclick: () => openCardEditor() })),
+      h('div', { class: 'empty card' },
+        h('h2', { text: 'Nenhum cartão ainda.' }),
+        h('p', { text: 'Cartões nascem do que você estuda: selecione um trecho num livro ou numa aula e toque em Cartão. As perguntas da ficha de cada aula também viram cartões com um toque.' })));
     return;
   }
   const rows = decks().map(d => {
@@ -192,15 +194,15 @@ function renderReviewHome(){
       h('button', { class: 'btn small' + (dd || nn ? '' : ' ghost'), type: 'button', text: 'Revisar', onclick: () => startReview(d) }));
   });
   box.replaceChildren(
+    h('div', { class: 'toolbar' },
+      h('button', { class: 'btn', type: 'button', disabled: !todayN, text: todayN ? `Começar revisão · ${todayN}` : 'Tudo revisado por hoje', onclick: () => startReview() }),
+      h('button', { class: 'btn ghost', type: 'button', text: '+ Novo cartão', onclick: () => openCardEditor() }),
+      !todayN && cards.length ? h('button', { class: 'btn ghost', type: 'button', text: 'Revisar adiantado', onclick: () => startReview(null, true) }) : null),
     h('div', { class: 'stats rv-stats' },
       h('div', { class: 'stat' }, h('span', { text: 'para revisar' }), h('b', { text: due.length })),
       h('div', { class: 'stat' }, h('span', { text: 'novos hoje' }), h('b', { text: Math.min(newLeft, fresh.length) })),
       h('div', { class: 'stat' }, h('span', { text: 'cartões' }), h('b', { text: cards.length })),
       h('div', { class: 'stat' }, h('span', { text: 'dias seguidos' }), h('b', { text: reviewStreak() }))),
-    h('div', { class: 'toolbar' },
-      h('button', { class: 'btn', type: 'button', disabled: !todayN, text: todayN ? `Começar revisão · ${todayN}` : 'Tudo revisado por hoje', onclick: () => startReview() }),
-      h('button', { class: 'btn ghost', type: 'button', text: '+ Novo cartão', onclick: () => openCardEditor() }),
-      !todayN && cards.length ? h('button', { class: 'btn ghost', type: 'button', text: 'Revisar adiantado', onclick: () => startReview(null, true) }) : null),
     h('section', { class: 'card' },
       h('div', { class: 'card-head' }, h('h2', { text: 'Baralhos' }), h('span', { class: 'pill-muted', text: 'revisar · novos' })),
       h('div', { class: 'decks' }, rows)),

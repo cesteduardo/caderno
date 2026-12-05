@@ -12,10 +12,13 @@ Object.assign(VIEWS, { ler: renderBooks, aulas: renderLessons, aula: renderLesso
 const ROTINA = [['semana', 'Semana'], ['planos', 'Planos'], ['recursos', 'Recursos'], ['progresso', 'Progresso']];
 function onViewChange(view){
   selbar.hide();
-  if (ROTINA.some(r => r[0] === view)){
-    document.querySelectorAll(`#v-${view} [data-sub]`).forEach(box => box.replaceChildren(...ROTINA.map(([k, l]) =>
-      h('button', { type: 'button', class: k === view ? 'on' : '', 'aria-current': k === view ? 'page' : null, text: l, onclick: () => go(k) }))));
-  }
+  /* sub-abas da Rotina: os botões nascem uma vez e só trocam de marca,
+     assim a pílula desliza de uma para a outra sem a barra piscar */
+  const sub = $('#rotinaSub'), naRotina = ROTINA.some(r => r[0] === view);
+  if (naRotina && !sub.children.length) sub.replaceChildren(...ROTINA.map(([k, l]) =>
+    h('button', { type: 'button', 'data-k': k, text: l, onclick: () => go(k) })));
+  sub.hidden = !naRotina;
+  sub.querySelectorAll('button').forEach(b => { const on = b.dataset.k === view; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   if (view !== 'aula') player.on && player.a && player.a.pause();
 }
 
