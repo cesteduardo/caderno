@@ -586,9 +586,11 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .heat i{aspect-ratio:1;border-radius:4.5px;background:var(--cartao);box-shadow:inset 0 0 0 1px var(--line)}
 .heat i.lv1{background:#cdeedb;box-shadow:none}.heat i.lv2{background:#8fd6ab;box-shadow:none}.heat i.lv3{background:#45b874;box-shadow:none}.heat i.lv4{background:#1f8a4c;box-shadow:none}
 .clist{display:grid}
-.clist button{display:grid;gap:2px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--r-md)}
-.clist li+li button{box-shadow:0 -1px 0 var(--line)}
+.clist button{position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--r-md)}
+/* fio reto (a sombra seguia o canto arredondado e entortava, como nas etapas) */
+.clist li+li button::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--line);pointer-events:none;transition:opacity .15s}
 .clist button:hover{background:var(--preench)}
+.clist li:hover button::before,.clist li:hover+li button::before{opacity:0}
 .cl-front{font-size:17px;color:var(--ink)}
 .cl-meta{font-size:14px;color:var(--muted)}
 .card-ed{display:grid;gap:18px}

@@ -138,8 +138,10 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .check:active{transform:scale(.92)}
 
 /* linha de lista, no estilo do índice do portfólio */
-.row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:11px;transition:background .15s}
-.row+.row{box-shadow:0 -1px 0 var(--line)}
+.row{position:relative;display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:11px;transition:background .15s}
+/* fio entre linhas: reto e recolhido nas pontas. Era box-shadow, que segue
+   o border-radius da linha e entortava nos cantos ("contornos estranhos") */
+.row+.row::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--line);pointer-events:none;transition:opacity .15s}
 .x{width:32px;height:32px;border-radius:50%;color:var(--r3);font-size:21px;line-height:1;flex:none;transition:background .15s,color .15s}
 
 input[type=text],input[type=number],input[type=password],input[type=time],select{height:var(--ctl);background:var(--papel);border:1px solid var(--fio);border-radius:var(--r-sm);padding:0 13px;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -591,7 +593,7 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
   .btn-text:hover{text-decoration:underline;text-underline-offset:3px}
   .round:hover{background:var(--preench);color:var(--tinta)}
   .row:hover{background:var(--preench);box-shadow:none}
-  .row:hover+.row{box-shadow:none}
+  .row:hover::before,.row:hover+.row::before{opacity:0}
   .x:hover{background:var(--preench-2);color:var(--tinta)}
   .nav button:not([aria-current]):hover{color:var(--tinta)}
   .nav-tabs button:not([aria-current]):hover,.nav-extra button:hover{background:var(--preench)}
