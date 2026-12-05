@@ -1165,3 +1165,13 @@ main.wrap > .view.on{margin-bottom:46px}
 }
 /* horário colorido das tarefas: a cor da área puxada para a tinta, legível nos dois temas */
 .task-at{color:color-mix(in srgb,var(--c,var(--tinta)) 78%,var(--tinta))}
+
+/* Horas por área: a barra tem a mesma pílula da etiqueta ao lado
+   (altura, canto, fundo e fio iguais); o preenchimento é o tom da área.
+   Cresce pela largura, não por scaleX, para o canto redondo não achatar */
+.hrow .chip{height:30px;box-sizing:border-box}
+.hrow .bar{height:30px;border-radius:999px;background:var(--cartao);box-shadow:inset 0 0 0 .5px var(--fio);padding:3px}
+.hrow .bar i{transform:none;will-change:auto;width:calc(var(--p,0) * 100%);min-width:0;border-radius:999px;
+  background:color-mix(in srgb,var(--c,var(--acento)) 32%,var(--cartao));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c,var(--acento)) 45%,transparent);transition:width .7s var(--ease)}
+.hrow .bar i[data-p="0"]{box-shadow:none}
+@media (max-width:560px){ .hrow .bar{height:24px} }
