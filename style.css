@@ -673,3 +673,32 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
 
 /* iPhone: campos com 18px não dão zoom ao tocar */
 @media (max-width:760px){input[type=text],input[type=number],input[type=password],input[type=time],select,textarea{font-size:18px}}
+
+/* =====================================================================
+   Seletor próprio (js/seletor.js): a lista sai de baixo do botão
+   ===================================================================== */
+select.sel-aberto{border-color:var(--acento,var(--caret))}
+.sel-lista{position:fixed;inset:auto;margin:0;z-index:2147483000;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:1px;max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;
+  padding:5px;border:0;border-radius:14px;background:var(--papel,#fff);color:var(--tinta,#1c1c1e);
+  box-shadow:var(--sombra-pop,0 0 0 .5px rgba(28,28,30,.14),0 11px 32px -9px rgba(0,0,0,.18),0 30px 80px -30px rgba(0,0,0,.3));
+  font:500 15px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;scrollbar-width:thin;
+  animation:sel-sai .2s cubic-bezier(.2,.8,.2,1) both}
+.sel-lista[data-lado="cima"]{animation-name:sel-sobe}
+.sel-lista.saindo{animation:sel-volta .14s ease-in both}
+.sel-lista[data-lado="cima"].saindo{animation-name:sel-volta-cima}
+/* nasce escondida atrás da borda de baixo do botão e desliza para fora */
+@keyframes sel-sai{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-6px)}to{clip-path:inset(-20px -20px -40px -20px);transform:none}}
+@keyframes sel-sobe{from{clip-path:inset(100% 0 0 0 round 14px);transform:translateY(6px)}to{clip-path:inset(-40px -20px -20px -20px);transform:none}}
+@keyframes sel-volta{to{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-6px)}}
+@keyframes sel-volta-cima{to{clip-path:inset(100% 0 0 0 round 14px);transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sel-lista,.sel-lista.saindo{animation:none}}
+.sel-grupo{padding:9px 11px 4px;font-size:12px;font-weight:600;color:var(--r3,#8e8e93);letter-spacing:0}
+.sel-item{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:38px;padding:0 10px 0 12px;
+  border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.sel-item svg.ic{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.sel-item.on{color:var(--acento,var(--caret,#2b7fff));font-weight:600}
+.sel-item.on svg.ic{opacity:1}
+.sel-item.foco{background:var(--preench,rgba(120,120,128,.12))}
+.sel-item:disabled{opacity:.4;cursor:default}
+@media (pointer:coarse){.sel-item{min-height:44px;font-size:16px}}
