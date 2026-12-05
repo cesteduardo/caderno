@@ -40,6 +40,13 @@ try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t ===
 
 <main class="wrap">
 
+  <!-- celular: a ilha desce para baixo e Ir para, Foco e Tema sobem para
+       esta barra (js/app.js move o .nav-extra para .topo-acoes) -->
+  <header class="topo-cel" id="topoCel">
+    <span class="nav-brand">Caderno</span>
+    <div class="topo-acoes"></div>
+  </header>
+
   <!-- ============ HOJE ============ -->
   <section class="view" id="v-hoje">
     <!-- Cabeçalho do dia: a data como título, os dias numa navegação

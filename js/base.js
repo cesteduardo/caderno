@@ -134,16 +134,24 @@ function pushLayer(close){
 }
 function popLayer(){ if (layers.length) history.back(); }
 /* Navegar de dentro de uma janela: espera ela sair do histórico, senão o
-   history.back() do fechamento desfaz a navegação recém-feita. */
+   history.back() do fechamento desfaz a navegação recém-feita.
+   Cada espera guarda até que profundidade a pilha precisa descer (d):
+   whenClosed espera só a janela de cima sair (antes esperava TODAS, e uma
+   escolha feita numa janela aberta sobre o Escritor ou o leitor nunca
+   acontecia); closeAll espera a pilha esvaziar (d = 0). */
 const afterPop = [];
-function whenClosed(fn){ if (layers.length) afterPop.push(fn); else fn(); }
+function whenClosed(fn){ if (layers.length) afterPop.push({ fn, d: layers.length - 1 }); else fn(); }
 addEventListener('popstate', e => {
   const d = (e.state && e.state.layer) || 0;
   let closed = false;
   while (layers.length > d){ layers.pop()(); closed = true; }
   if (closed){
     e.stopImmediatePropagation();
-    if (!layers.length && afterPop.length){ const f = afterPop.splice(0); setTimeout(() => f.forEach(x => x()), 0); }
+    const prontas = afterPop.filter(x => layers.length <= x.d);
+    if (prontas.length){
+      for (const x of prontas) afterPop.splice(afterPop.indexOf(x), 1);
+      setTimeout(() => prontas.forEach(x => x.fn()), 0);
+    }
   }
 }, true);
 

@@ -347,6 +347,16 @@ refreshView = function(){ if (currentView === 'aula'){ renderLesson(curLesson, t
 /* ---------- Barra do topo ----------
    Ir para (Ctrl+O) e Foco à direita; o fio de baixo só aparece depois
    de rolar, como no Escritor. */
+/* No celular a ilha fica embaixo, só com as seções; Ir para, Foco e Tema
+   sobem para a barra do alto (#topoCel). Os botões são os mesmos: só mudam
+   de lugar, e voltam para a ilha quando a tela alarga. */
+(() => {
+  const extra = $('.nav-extra'), nav = $('.nav'), topo = $('#topoCel .topo-acoes');
+  const mq = matchMedia('(max-width: 760px)');
+  const lugar = () => { const alvo = mq.matches ? topo : nav; if (extra.parentElement !== alvo) alvo.append(extra); };
+  mq.addEventListener('change', lugar);
+  lugar();
+})();
 $('#navIr').addEventListener('click', () => { if ($('#modal').hidden) quickSwitch(); });
 $('#navFoco').addEventListener('click', () => focusSetup());
 const marcaRolagem = () => document.body.classList.toggle('rolou', scrollY > 4);

@@ -50,6 +50,15 @@ if (PONTE) (() => {
   liga.innerHTML = SVG_LIGA + '<span class="rot">Ligações</span>';
   liga.onclick = () => PONTE.painel();
   $('.grupo--app').prepend(liga);
+  /* No celular a barra do Caderno tem dois botões a mais que a do Escritor
+     (Voltar e Ligações) e estourava a tela: abaixo de 440px as Ligações
+     saem da barra e entram no ⋯, em Arquivo. */
+  const ligaTile = document.createElement('button');
+  ligaTile.className = 'mp-tile so-estreito';
+  ligaTile.setAttribute('role', 'menuitem');
+  ligaTile.innerHTML = '<i class="mp-ti">' + SVG_LIGA + '</i><span class="mp-txt"><span>Ligações</span><small>Quem cita esta nota, o que ela cita, marcações da fonte</small></span>';
+  ligaTile.onclick = () => PONTE.painel();   // o clique já fecha o ⋯ (app.js)
+  $('#btnNotasMenu').after(ligaTile);
   window.ponteLigacoes = (on) => liga.setAttribute('aria-pressed', String(!!on));
   // com as Ligações abertas, o Esc digitado aqui dentro fecha o pop-up lá fora
   document.addEventListener('keydown', (e) => {

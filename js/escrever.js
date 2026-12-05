@@ -196,7 +196,7 @@ addEventListener('pagehide', () => { if (WR.doc) try { frameWin()?.ponteFlush?.(
 /* Fecha todas as camadas (leitor, editor, janelas) e depois faz fn */
 function closeAll(fn){
   if (!layers.length){ fn(); return; }
-  afterPop.push(fn);
+  afterPop.push({ fn, d: 0 });
   history.go(-layers.length);
 }
 
@@ -237,6 +237,7 @@ window.CadernoPonte = {
   ir: name => followLink(name),
   etiqueta: tag => closeAll(() => { notesTab = 'notas'; notesTag = tag; go('notas'); }),
   trocar: () => quickSwitch(),
+  notas: () => quickSwitch({ so: 'notas' }),
   /* Ligações: pop-up no meio da tela, sobre um véu que fecha ao clicar */
   painel: () => {
     WR.panelOn = !WR.panelOn;
@@ -322,21 +323,27 @@ function paintWrPanel(){
 }
 
 /* ---------- Ir para (Ctrl+O) ---------- */
-function quickSwitch(){
-  const inp = h('input', { type: 'search', placeholder: 'Nota, livro, aula ou dia…', 'aria-label': 'Ir para', autofocus: true });
+/* quickSwitch({ so: 'notas' }) é a lista do ícone de Notas do Escritor:
+   só as notas (todas, fixadas primeiro), com busca e Nova nota. */
+function quickSwitch(opc = {}){
+  const soNotas = opc.so === 'notas';
+  const inp = h('input', { type: 'search', placeholder: soNotas ? 'Procurar nas notas…' : 'Nota, livro, aula ou dia…', 'aria-label': soNotas ? 'Procurar nas notas' : 'Ir para', autofocus: true });
   const out = h('ol', { class: 'qs-list' });
   let items = [], sel = 0;
   const run = it => { whenClosed(() => it.go()); popLayer(); };
   const paint = () => {
     const q = norm(inp.value.trim());
-    const all = [
-      ...notesLive().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.u || 0) - (a.u || 0)).map(n => ({ t: noteTitle(n), sub: 'nota', hay: noteTitle(n) + ' ' + noteMd(n), go: () => openNote(n.id) })),
+    const cur = WR.doc && WR.doc.k === 'nota' ? WR.doc.id : null;
+    const notas = notesLive().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.u || 0) - (a.u || 0))
+      .map(n => ({ t: noteTitle(n), sub: n.id === cur ? 'aberta' : (n.pin ? 'fixada' : fmtDay(n.u || Date.now())), hay: noteTitle(n) + ' ' + noteMd(n), go: () => openNote(n.id) }));
+    const all = soNotas ? notas : [
+      ...notas.map(x => ({ ...x, sub: 'nota' })),
       ...booksSorted().map(b => ({ t: b.title, sub: 'livro', hay: b.title + ' ' + (b.author || ''), go: () => openBook(b.id) })),
       ...lessonsSorted().map(l => ({ t: l.name, sub: 'aula', hay: l.name + ' ' + (l.course || ''), go: () => go('aula', l.id) })),
       ...diaryDays().slice(0, 60).map(d => ({ t: diaryTitle(d), sub: 'diário', hay: d + ' ' + diaryTitle(d) + ' ' + state.log[d].diary, go: () => openDiary(d) })),
     ];
-    items = (q ? all.filter(x => norm(x.t).includes(q)).concat(all.filter(x => !norm(x.t).includes(q) && norm(x.hay).includes(q))) : all).slice(0, 12);
-    items.push({ t: 'Nota do dia', sub: fmtDay(Date.now()), go: () => openDiary() });
+    items = (q ? all.filter(x => norm(x.t).includes(q)).concat(all.filter(x => !norm(x.t).includes(q) && norm(x.hay).includes(q))) : all).slice(0, soNotas ? 200 : 12);
+    if (!soNotas) items.push({ t: 'Nota do dia', sub: fmtDay(Date.now()), go: () => openDiary() });
     if (inp.value.trim()) items.push({ t: `Nova nota “${clip(inp.value.trim(), 50)}”`, sub: 'criar', go: () => newNote(`# ${inp.value.trim()}\n\n`) });
     else items.push({ t: 'Nova nota', sub: 'criar', go: () => newNote('') });
     sel = Math.min(sel, items.length - 1);
@@ -348,7 +355,8 @@ function quickSwitch(){
     else if (e.key === 'Enter'){ e.preventDefault(); items[sel] && run(items[sel]); }
   });
   paint();
-  modal('Ir para', h('div', { class: 'qs' }, inp, out, h('p', { class: 'muted small', text: '↑ ↓ para escolher, Enter para abrir. Ctrl+O em qualquer lugar.' })), [], { wide: true });
+  const n = notesLive().length;
+  modal(soNotas ? `Notas · ${n}` : 'Ir para', h('div', { class: 'qs' }, inp, out, h('p', { class: 'muted small', text: soNotas ? 'Toque numa nota para abrir. ↑ ↓ e Enter no teclado.' : '↑ ↓ para escolher, Enter para abrir. Ctrl+O em qualquer lugar.' })), [], { wide: true });
 }
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'o'){

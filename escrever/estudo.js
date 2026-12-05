@@ -421,8 +421,14 @@ dNotas.addEventListener('click', (e) => { if (e.target === dNotas && dNotas._for
 /* Fora do Caderno: a barra ganha "Notas", e os comandos de arquivo
    passam a trabalhar com notas em vez de jogar o texto fora. */
 if (PONTE){
-  $('#btnNotas').hidden = true;
-  $('#btnNotasMenu').onclick = () => PONTE.trocar();
+  /* No Caderno o ícone de Notas abre a lista das notas do Caderno (antes
+     ficava à vista sem fazer nada: o .tog anulava o hidden). */
+  const listaNotas = () => { if (typeof ponteFlush === 'function') ponteFlush(); (PONTE.notas || PONTE.trocar)(); };
+  $('#btnNotas').onclick = listaNotas;
+  $('#btnNotas').title = 'Notas: todas as notas do Caderno';
+  $('#btnNotasMenu').onclick = listaNotas;
+  $('#btnNotasMenu').querySelector('.mp-txt small').textContent = 'Todas as notas do Caderno, para abrir';
+  $('#btnNotasMenu').querySelector('kbd')?.remove();
 } else {
   $('#btnNotas').onclick = abrirNotas;
   $('#btnNotasMenu').onclick = abrirNotas;

@@ -179,6 +179,7 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
 .nav-brand::before{content:"";width:19px;height:19px;border-radius:5px;background:var(--tinta);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E") center/19px no-repeat;
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E") center/19px no-repeat}
+.topo-cel{display:none}
 .nav-tabs{position:relative;display:flex;align-items:center;gap:2px;isolation:isolate}
 .nav-extra{position:relative;display:flex;align-items:center;gap:2px;margin-left:5px;padding-left:7px}
 .nav-extra::before{content:"";position:absolute;left:0;top:50%;height:22px;margin-top:-11px;width:1px;background:var(--fio)}
@@ -424,31 +425,50 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
   /* no celular a barra vira a barra de abas do iOS: embaixo, ícone sobre o nome */
   /* no celular a ilha desce: a mesma pílula, embaixo, com ícone sobre o nome */
   .nav{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:460px;height:auto;padding:5px}
-  .nav-brand,.nav-extra{display:none}
+  .nav .nav-brand{display:none}
+  /* Ir para, Foco e Tema: no alto, numa pílula de vidro ao lado da marca */
+  .topo-cel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(14px + env(safe-area-inset-top))}
+  .topo-cel .nav-brand{padding:0 0 0 2px;font-size:17px}
+  .topo-acoes .nav-extra{margin:0;padding:4px;gap:2px;border-radius:999px;background:var(--preench)}
+  .topo-acoes .nav-extra::before{display:none}
+  .topo-acoes .nav-extra button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:38px;border-radius:999px;color:var(--r2)}
+  .topo-acoes .nav-extra button svg.ic{width:20px;height:20px}
   .nav-tabs{flex:1;justify-content:space-between}
   .nav-tabs button{flex:1;flex-direction:column;gap:2px;height:52px;padding:0 2px;font-size:11px;font-weight:500;letter-spacing:0}
   .nav-tabs button svg.ic{display:block;width:22px;height:22px}
   .nav-tabs .nav-ind{height:52px}
-  .view{padding-top:27px}
-  .foot{padding-bottom:125px}
+  .view{padding-top:18px}
+  /* rodapé centralizado: a frase, as ações em pílulas que não quebram e o crédito */
+  .foot{flex-direction:column;justify-content:center;text-align:center;gap:16px;padding-bottom:125px}
+  .foot-actions{flex-wrap:wrap;justify-content:center;gap:8px}
+  .foot-actions button,.foot-actions .sync-foot{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;background:var(--preench);font-size:14px;white-space:nowrap}
+  .foot-actions .sync-foot{flex-basis:100%;justify-content:center;height:auto;padding:0;background:none}
+  .credito{align-self:stretch;margin-top:4px}
+
+  /* Hoje: a data embaixo do "Hoje" e os dias ao lado, numa linha só */
+  .hero-linha{flex-wrap:nowrap;align-items:flex-end}
+  .hero h1{font-size:30px}
+  .hero-data{display:block;margin-left:0}
 
   .row{padding:16px 14px}
 
   .week{grid-template-columns:1fr}
   .day-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 
-  .erow{grid-template-columns:9px minmax(0,1fr) 105px 32px;row-gap:9px}
+  /* o nome ganha a linha toda (antes cortava em "Espanhol · B");
+     embaixo a área, depois horário e minutos lado a lado, depois os dias */
+  .erow{grid-template-columns:9px minmax(0,1fr) minmax(0,1fr) 32px;row-gap:9px}
   .erow .erow-dot{grid-column:1;grid-row:1}
-  .erow>input[type=text]{grid-column:2;grid-row:1}
-  .erow .min-field{grid-column:3;grid-row:1}
-  .erow select{grid-column:2;grid-row:2}
-  .erow .at-field{grid-column:3;grid-row:2}
+  .erow>input[type=text]{grid-column:2/4;grid-row:1}
+  .erow select{grid-column:2/4;grid-row:2}
+  .erow .at-field{grid-column:2;grid-row:3}
+  .erow .min-field{grid-column:3;grid-row:3}
   /* setas empilhadas na largura de um botão; o × vai para a segunda linha */
   .erow .erow-mover{grid-column:4;grid-row:1;flex-direction:column;gap:2px}
   .erow .erow-mover button{width:32px;height:19px;border-radius:6px}
   .erow .erow-mover button svg.ic{width:15px;height:15px}
   .erow>.x,.erow>.lock{grid-column:4;grid-row:2;justify-self:center}
-  .erow .days{grid-column:2/-1;grid-row:3}
+  .erow .days{grid-column:2/-1;grid-row:4}
   .days button{flex:1;height:41px}
 
   .plan-head{grid-template-columns:1fr}

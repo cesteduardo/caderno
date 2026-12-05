@@ -2580,3 +2580,19 @@ body:is([data-theme="escuro"],[data-theme="noite"],[data-theme="grafite"],[data-
   .aj-meu-x{ top:-8px; right:-8px; width:26px; height:26px; font-size:17px; }
   .aj-meu-x::before{ content:""; position:absolute; inset:-9px; }
 }
+
+/* ── Dentro do Caderno, no celular ─────────────────────────
+   A barra tem Voltar e Notas no começo e Ligações no fim: com os botões
+   de 42px ela passava da tela e o ⋯ sumia. Os botões encolhem até 34px
+   e, abaixo de 440px, as Ligações vão para o ⋯ (Arquivo). */
+.mp-tile.so-estreito{ display:none; }
+@media (max-width:720px){
+  html.embutido .bar-inner{ padding-left:.3rem; padding-right:.3rem; }
+  html.embutido .ico,html.embutido .tog,html.embutido .menu-btn{ min-width:34px; }
+  html.embutido .tog.com-ico,html.embutido .menu-btn.com-ico{ padding:0 .3rem; }
+  html.embutido #btnVoltar{ padding:0 .3rem; }
+}
+@media (max-width:440px){
+  html.embutido #btnLigacoes{ display:none; }
+  html.embutido .mp-tile.so-estreito{ display:flex; }
+}
