@@ -88,8 +88,63 @@ function semearRotina(s){
   return true;
 }
 
+/* 06/12/2026: a rotina passa a ser exatamente esta, mais o Trabalho (pedido
+   do dono). Saem os blocos da manhã de 27/11 (Bíblia, Literatura, Espresso,
+   Escrever, saída e caminhada) e tudo o que não está na lista. Cada tarefa
+   que já existe (pelo id, ou pelo nome com os mesmos dias) mantém id, notas e
+   horário, para o histórico continuar; a que falta é criada. O Trabalho fica
+   como está (10h30, 11 h, segunda a sexta), ou é criado assim. */
+const ROTINA_20261206 = [
+  ['terco', 'fe',     'Rezar o terço',              25, AJ_TODOS, { required: true, when: 'manha', at: '05:40' }],
+  ['r1',    'esc',    'Escrita literária',          40, [1],       { when: 'manha' }],
+  ['r2',    'body',   'Calistenia · força',         45, [2, 4, 6], { when: 'manha' }],
+  ['r3',    'esc',    'Aula da EFESC',              40, [3, 5],    { when: 'manha' }],
+  ['r4',    'body',   'Mobilidade',                 10, [1, 3, 5, 0], { when: 'manha' }],
+  ['r5',    'web',    'Programação · freeCodeCamp', 45, [1, 3],    { when: 'noite' }],
+  ['r6',    'esc',    'Escrita literária',          40, [2, 4],    { when: 'noite' }],
+  ['r7',    'en',     'Inglês · Busuu',             15, [2, 4],    { when: 'noite' }],
+  ['r8',    'web',    'Programação · sessão longa', 90, [6],       {}],
+  ['r9',    'design', 'Estudo de design',           45, [6],       {}],
+  ['r10',   'en',     'Inglês · Busuu',             20, [6],       {}],
+  ['r11',   'es',     'Espanhol · Busuu',           20, [6],       {}],
+  ['r12',   'esc',    'Leitura de um conto',        30, [0],       {}],
+];
+function ajusteRotina20261206(s){
+  const lista = s.perfil && Array.isArray(s.perfil.areas) && s.perfil.areas.length ? s.perfil.areas : AREAS_PADRAO;
+  if (!lista.some(a => a.id === 'trabalho')){
+    if (!(s.perfil && Array.isArray(s.perfil.areas) && s.perfil.areas.length)) s.perfil = { ...(s.perfil || {}), areas: JSON.parse(JSON.stringify(AREAS_PADRAO)) };
+    s.perfil.areas.push({ id: 'trabalho', name: 'Trabalho', color: '#6b7280' });
+    s.perfil.t = Date.now();
+  }
+  const temArea = id => (s.perfil && s.perfil.areas || AREAS_PADRAO).some(a => a.id === id);
+  const mesmosDias = (a, b) => Array.isArray(a) && a.length === b.length && b.every(d => a.includes(d));
+  const norm = x => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const velhas = s.routine.slice(), usadas = new Set(), nova = [];
+  for (const [id, area, nome, min, dias, extra] of ROTINA_20261206){
+    let t = velhas.find(x => !usadas.has(x) && x.id === id)
+         || velhas.find(x => !usadas.has(x) && norm(x.name) === norm(nome) && mesmosDias(x.days, dias))
+         || (id === 'terco' && velhas.find(x => !usadas.has(x) && /ter[çc]o/i.test(x.name || '')));
+    if (t){
+      usadas.add(t);
+      t = { ...t, name: nome, min, days: [...dias] };
+      if (temArea(area)) t.area = area;
+      for (const k of ['required', 'when']) if (extra[k] !== undefined) t[k] = extra[k];
+      if (extra.at && !t.at) t.at = extra.at;
+    } else {
+      t = { id: velhas.some(x => x.id === id) ? uid() : id, area: temArea(area) ? area : lista[0].id, name: nome, min, days: [...dias], notes: {}, ...extra };
+    }
+    nova.push(t);
+  }
+  let trab = velhas.find(x => !usadas.has(x) && (x.area === 'trabalho' && /^\s*trabalho\b/i.test(x.name || '')))
+          || velhas.find(x => !usadas.has(x) && /^\s*trabalho\b/i.test(x.name || ''));
+  if (!trab) trab = { id: uid(), area: 'trabalho', name: 'Trabalho', min: 660, days: [...AJ_UTEIS], at: '10:30', notes: {} };
+  nova.push(trab);
+  s.routine = nova;
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
+  ['rotina-2026-12-06', ajusteRotina20261206],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

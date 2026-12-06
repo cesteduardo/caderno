@@ -30,8 +30,9 @@ estão.
 - **Agenda** (no topo do Hoje): os horários das tarefas da rotina (editáveis em
   Rotina → Editar rotina), mais os marcos que não são tarefa (Acordar, 5h30). Sem
   nenhuma tarefa com horário, vale `state.perfil.agenda` ou a lista `AGENDA` de
-  `js/agenda.js`. Manhã igual todos os dias; de segunda a sexta entram a saída, a
-  caminhada e o Trabalho (10h30 às 21h30). O bloco da hora atual fica em azul com "Agora" e os que já passaram
+  `js/agenda.js`. Desde 06/12/2026 a rotina é a do ajuste `rotina-2026-12-06`
+  (`js/ajustes.js`): terço todo dia, os estudos da semana e o Trabalho de segunda
+  a sexta (10h30 às 21h30). O bloco da hora atual fica em azul com "Agora" e os que já passaram
   ficam apagados; o destaque anda sozinho a cada minuto.
 - **Copiar e citar** (no leitor): o texto sai como se lê, com parágrafos
   separados, linhas emendadas e palavra partida no fim da linha inteira, pelo
