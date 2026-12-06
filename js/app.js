@@ -164,6 +164,8 @@ function paintFocus(){
 function focoPausa(){
   if (FC.plano.id === 'cronometro'){ if (FC.inicio){ FC.left = Date.now() - FC.inicio; FC.inicio = 0; } else { FC.inicio = Date.now() - FC.left; FC.left = 0; } }
   else if (FC.end){ FC.left = FC.end - Date.now(); FC.end = 0; } else { FC.end = Date.now() + FC.left; FC.left = 0; }
+  if (SOM.src) somCtx();
+  somVolume(.4);
   paintFocus();
 }
 function focusTick(){
@@ -199,7 +201,7 @@ function endFocus(done){
     else if (FC.fase === 'foco') focoRegistra(Math.round((FC.total - Math.max(0, restante())) / 60e3));
   }
   const task = FC.task, feitos = FC.feitos;
-  Object.assign(FC, { end: 0, left: 0, inicio: 0, task: null, plano: null });
+  Object.assign(FC, { end: 0, left: 0, inicio: 0, task: null, plano: null, mudo: false });
   document.title = 'Caderno';
   somParar();
   try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
@@ -224,7 +226,7 @@ document.addEventListener('keydown', e => {
 /* Sino: duas notas suaves (não precisa de arquivo de áudio) */
 function sino(){
   try {
-    const ac = new AudioContext();
+    const ac = somCtx();
     [[660, 0], [880, .18]].forEach(([f, t0]) => {
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = 'sine'; o.frequency.value = f;
@@ -232,31 +234,78 @@ function sino(){
       g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t0 + 1.6);
       o.connect(g).connect(ac.destination); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + 1.7);
     });
-    setTimeout(() => ac.close(), 2200);
   } catch (e) {}
 }
-/* Som ambiente: ruído gerado num buffer de 4 s que se repete */
-const SOM = { ac: null, src: null, g: null, tipo: '' };
+/* Som ambiente: ruído gerado aqui mesmo, num trecho de 12 s que se repete.
+   O fim do trecho se funde com o começo, então a emenda não estala; o
+   ruído marrom é tirado da média para não ter desvio. Um só AudioContext
+   para o app todo (o navegador limita quantos podem existir), retomado se
+   o sistema o suspendeu; volume, entrada e saída com rampa, sem estalo.
+   A amostra (ao escolher o som) toca 2,5 s, e só a última vale. Na pausa
+   do foco o som baixa, e volta ao continuar. */
+const SOM = { ac: null, src: null, g: null, tipo: '', bufs: {}, amostra: 0 };
+function somCtx(){
+  if (!SOM.ac || SOM.ac.state === 'closed') SOM.ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (SOM.ac.state === 'suspended') SOM.ac.resume().catch(() => {});
+  return SOM.ac;
+}
+function somBuffer(ac, tipo){
+  const k = tipo + ac.sampleRate;
+  if (SOM.bufs[k]) return SOM.bufs[k];
+  const sr = ac.sampleRate, n = sr * 12, x = Math.round(sr * 1.5), tmp = new Float32Array(n + x);
+  let ult = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < n + x; i++){
+    const w = Math.random() * 2 - 1;
+    if (tipo === 'branco') tmp[i] = w * .5;
+    else if (tipo === 'marrom'){ ult = (ult + .02 * w) / 1.02; tmp[i] = ult * 3.2; }
+    else { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; tmp[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
+  }
+  let media = 0; for (let i = 0; i < tmp.length; i++) media += tmp[i]; media /= tmp.length;
+  const buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  /* o começo do trecho recebe, em fusão de potência igual, o que viria depois do fim */
+  for (let i = 0; i < n; i++){
+    if (i < x){ const t = i / x; d[i] = (tmp[i] - media) * Math.sin(t * Math.PI / 2) + (tmp[n + i] - media) * Math.cos(t * Math.PI / 2); }
+    else d[i] = tmp[i] - media;
+  }
+  let pico = 0; for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(d[i]));
+  if (pico > .95) for (let i = 0; i < n; i++) d[i] *= .95 / pico;
+  return SOM.bufs[k] = buf;
+}
+const somAlvo = () => FC.mudo || (FC.plano && !(FC.plano.id === 'cronometro' ? FC.inicio : FC.end)) ? 0 : FP.volume * FP.volume;
 function somTocar(tipo, amostra){
   somParar();
+  const vez = ++SOM.amostra;
   if (!tipo) return;
   try {
-    const ac = SOM.ac = new AudioContext(), n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-    let ult = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < n; i++){
-      const w = Math.random() * 2 - 1;
-      if (tipo === 'branco') d[i] = w * .5;
-      else if (tipo === 'marrom'){ ult = (ult + .02 * w) / 1.02; d[i] = ult * 3.2; }
-      else { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
-    }
-    SOM.src = ac.createBufferSource(); SOM.src.buffer = buf; SOM.src.loop = true;
-    SOM.g = ac.createGain(); SOM.tipo = tipo; somVolume();
-    SOM.src.connect(SOM.g).connect(ac.destination); SOM.src.start();
-    if (amostra) setTimeout(() => { if (!focoAtivo()) somParar(); }, 2500);
+    const ac = somCtx();
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = somBuffer(ac, tipo); src.loop = true;
+    g.gain.setValueAtTime(0, ac.currentTime);
+    src.connect(g).connect(ac.destination); src.start();
+    Object.assign(SOM, { src, g, tipo });
+    somVolume(.4);
+    if (amostra) setTimeout(() => { if (vez === SOM.amostra && !focoAtivo()) somParar(); }, 2500);
   } catch (e) {}
 }
-function somVolume(){ if (SOM.g) SOM.g.gain.value = FC.mudo ? 0 : FP.volume * FP.volume; }
-function somParar(){ try { SOM.src && SOM.src.stop(); SOM.ac && SOM.ac.close(); } catch (e) {} Object.assign(SOM, { ac: null, src: null, g: null, tipo: '' }); }
+function somVolume(tempo){
+  if (!SOM.g || !SOM.ac) return;
+  const t = SOM.ac.currentTime;
+  SOM.g.gain.cancelScheduledValues(t);
+  SOM.g.gain.setValueAtTime(SOM.g.gain.value, t);
+  SOM.g.gain.setTargetAtTime(somAlvo(), t, (tempo || .12) / 3);
+}
+function somParar(){
+  const { src, g, ac } = SOM;
+  Object.assign(SOM, { src: null, g: null, tipo: '' });
+  if (!src || !ac) return;
+  try {
+    const t = ac.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, .06);
+    src.stop(t + .3);
+    src.onended = () => { try { src.disconnect(); g.disconnect(); } catch (e) {} };
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SOM.src) somCtx(); });
 
 /* ---------- Backup ----------
    Exporta rotina e estudo num arquivo. Importar mescla (não apaga nada):
