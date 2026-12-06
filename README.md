@@ -32,7 +32,8 @@ estão.
   nenhuma tarefa com horário, vale `state.perfil.agenda` ou a lista `AGENDA` de
   `js/agenda.js`. Desde 06/12/2026 a rotina é a do ajuste `rotina-2026-12-06`
   (`js/ajustes.js`): terço todo dia, os estudos da semana e o Trabalho de segunda
-  a sexta (10h30 às 21h30). O bloco da hora atual fica em azul com "Agora" e os que já passaram
+  a sexta (10h30 às 21h30). Com `horarios-2026-12-06`, tudo tem horário: acorda
+  às 5h30, estuda até as 8h45 e sai de casa às 10h. O bloco da hora atual fica em azul com "Agora" e os que já passaram
   ficam apagados; o destaque anda sozinho a cada minuto.
 - **Copiar e citar** (no leitor): o texto sai como se lê, com parágrafos
   separados, linhas emendadas e palavra partida no fim da linha inteira, pelo

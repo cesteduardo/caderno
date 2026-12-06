@@ -142,9 +142,51 @@ function ajusteRotina20261206(s){
   s.routine = nova;
 }
 
+/* 06/12/2026, à tarde: tudo com horário (pedido do dono). Acorda às 5h30 e
+   só sai de casa às 10h, para o Trabalho das 10h30 às 21h30; por isso os
+   blocos que eram da noite vieram para a manhã. Cada tarefa tem um horário
+   só, que vale em todos os dias dela:
+     05:40 Terço (todo dia)
+     06:05 Mobilidade (seg, qua, sex, dom) · Calistenia (ter, qui, sáb)
+     07:00 Escrita (seg) · Escrita (ter, qui) · Aula da EFESC (qua, sex)
+           · Sessão longa de programação (sáb) · Leitura de um conto (dom)
+     08:00 freeCodeCamp (seg, qua) · Inglês (ter, qui)
+     08:45 Estudo de design (sáb) · 09:30 Inglês (sáb) · 09:50 Espanhol (sáb)
+     10:30 Trabalho (seg a sex) */
+const HORARIOS_20261206 = [
+  ['terco', /ter[çc]o/i,              null,         '05:40'],
+  ['r4',    /mobilidade/i,            [0, 1, 3, 5], '06:05'],
+  ['r2',    /calistenia/i,            [2, 4, 6],    '06:05'],
+  ['r1',    /escrita/i,               [1],          '07:00'],
+  ['r6',    /escrita/i,               [2, 4],       '07:00'],
+  ['r3',    /efe?sc/i,                [3, 5],       '07:00'],
+  ['r8',    /sess[ãa]o longa/i,       [6],          '07:00'],
+  ['r12',   /conto/i,                 [0],          '07:00'],
+  ['r5',    /freecodecamp/i,          [1, 3],       '08:00'],
+  ['r7',    /ingl[êe]s/i,             [2, 4],       '08:00'],
+  ['r9',    /design/i,                [6],          '08:45'],
+  ['r10',   /ingl[êe]s/i,             [6],          '09:30'],
+  ['r11',   /espanhol/i,              [6],          '09:50'],
+];
+function ajusteHorarios20261206(s){
+  const mesmosDias = (a, b) => Array.isArray(a) && a.length === b.length && b.every(d => a.includes(d));
+  const usadas = new Set();
+  for (const [id, re, dias, at] of HORARIOS_20261206){
+    const t = s.routine.find(x => !usadas.has(x) && x.id === id && re.test(x.name || ''))
+           || s.routine.find(x => !usadas.has(x) && re.test(x.name || '') && (!dias || mesmosDias(x.days, dias)));
+    if (!t) continue;
+    usadas.add(t);
+    t.at = at;
+    if (t.area !== 'trabalho') t.when = 'manha';
+  }
+  const trab = s.routine.find(x => /^\s*trabalho\b/i.test(x.name || ''));
+  if (trab && !trab.at) trab.at = '10:30';
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
+  ['horarios-2026-12-06', ajusteHorarios20261206],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */
