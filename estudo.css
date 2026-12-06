@@ -913,7 +913,7 @@ body[data-rdtheme="noite"] .toast button{color:#111}
 /* ---------- agenda do dia (horários fixos) ---------- */
 .agenda{margin-top:0;margin-bottom:var(--gap)}
 .agenda[hidden]{display:none}
-.ag-blocos{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.ag-blocos{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px}
 .ag-bloco{--c:var(--r3);position:relative;display:flex;flex-direction:column;gap:3px;min-height:88px;padding:12px 14px 13px 16px;border-radius:12px;overflow:hidden;
   background:color-mix(in srgb,var(--c) 8%,var(--papel));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 22%,transparent)}
 .ag-bloco::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
