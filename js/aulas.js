@@ -703,6 +703,11 @@ const player = {
     this.stop();
     this.l = l.id;
     this.keys = (await DB.keys(`aud:${l.id}:`)).map(k => +k.split(':')[2]).sort((a, b) => a - b);
+    if (!this.keys.length && l.hasAudio && typeof NUVEM !== 'undefined' && NUVEM.ativo()){
+      toast('Baixando o áudio da aula…');
+      try { if (await NUVEM.baixaAula(l)) this.keys = (await DB.keys(`aud:${l.id}:`)).map(k => +k.split(':')[2]).sort((a, b) => a - b); }
+      catch (e) { toast('Não consegui baixar o áudio (' + e.message + ').'); }
+    }
   },
   async playAt(l, ms){
     await this.load(l);

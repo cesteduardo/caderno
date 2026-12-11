@@ -665,6 +665,15 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
 .sync-state b{display:block;font-weight:600}
 .sync-state span{font-size:15px;color:var(--muted)}
 .sync-actions{display:flex;align-items:center;gap:21px;flex-wrap:wrap;margin-top:16px}
+.sync-actions .btn-text{margin-top:0}
+.sync-msg{min-height:1.4em;margin-top:9px;color:var(--ink-2);font-size:15px}
+.sync-msg:empty{min-height:0;margin:0}
+.sync-arq{display:block;color:var(--ink-2);font-size:14px;margin-top:2px}
+.sync-convite{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--ink-2);max-width:62ch}
+.sync-senha{margin-top:16px}
+.sync-senha .sync-steps{margin-top:0}
+.sync-campos{display:grid;gap:9px;max-width:520px}
+#syncCard .sync-form{max-width:560px;margin-top:16px}
 .sync-foot{display:inline-flex;align-items:center;gap:8px}
 .sync-foot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--borda-check)}
 .sync-foot[data-state="ok"]::before{background:var(--green)}

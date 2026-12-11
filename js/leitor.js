@@ -47,7 +47,7 @@ async function renderBooks(){
   if (!list.length){
     box.replaceChildren(h('div', { class: 'empty card' },
       h('h2', { text: 'Nenhum livro ainda.' }),
-      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui, funcionam sem internet e não vão para o GitHub; o que sincroniza entre PC e celular são a posição de leitura, os destaques e as notas.' })));
+      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização por senha (Rotina → Progresso), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, os destaques e as notas.' })));
   } else {
     const cur = list.find(b => b.last && haveFile.has(b.id));
     box.replaceChildren(
@@ -73,7 +73,7 @@ function bookTile(b){
       h('span', { text: b.author || ' ' }),
       h('span', { class: 'book-line' },
         h('i', { class: 'tag', text: b.type }),
-        has ? `${Math.round((b.pct || 0) * 100)}%` : 'arquivo noutro aparelho',
+        has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'arquivo noutro aparelho',
         n ? ` · ${n} ✎` : '')),
     h('button', { class: 'x book-more', type: 'button', 'aria-label': 'Opções', text: '⋯', onclick: e => bookMenu(b, e.currentTarget) }));
 }
@@ -202,6 +202,11 @@ async function openBook(id){
   const b = getI('books', id);
   if (!b) return;
   if (!haveFile.has(id)) await refreshHave();
+  if (!haveFile.has(id) && typeof NUVEM !== 'undefined' && NUVEM.ativo()){
+    toast(`Baixando “${clip(b.title, 40)}”…`);
+    try { if (await NUVEM.baixaLivro(b)) await refreshHave(); }
+    catch (e) { toast('Não consegui baixar o livro (' + e.message + ').'); }
+  }
   if (!haveFile.has(id)){
     modal('Arquivo noutro aparelho', h('p', { text: `“${b.title}” foi adicionado em outro aparelho. Os destaques e a posição já estão aqui; falta só o arquivo. Adicione o mesmo arquivo neste aparelho e ele se encaixa sozinho.` }),
       [{ label: 'Fechar' }, { label: 'Escolher arquivo', primary: true, onclick: () => $('#bookFile').click() }]);

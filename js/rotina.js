@@ -1075,8 +1075,9 @@ async function syncNow(){
         await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files }) });
       sync.lastAt = Date.now(); sync.error = null; saveSync();
       setSyncStatus('ok');
+      if (typeof NUVEM !== 'undefined') NUVEM.depois();     // livros e áudios (js/nuvem.js)
     } catch (e) {
-      sync.error = e.message === 'token' ? 'Token inválido ou sem permissão de Gist.' : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
+      sync.error = e.message === 'token' ? (sync.dados ? 'O GitHub recusou o token (pode ter vencido). Use “Trocar o token”.' : 'Token inválido ou sem permissão de Gist.') : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
       saveSync(); setSyncStatus('error');
     } finally {
       syncing = null;
@@ -1110,36 +1111,118 @@ function setSyncStatus(kind){
   if (currentView === 'progresso') renderSyncCard();
 }
 
+/* O cartão é redesenhado a cada mudança de estado; o formulário aberto
+   (senha, token) é o mesmo nó e passa de um desenho para o outro, para
+   não apagar o que está sendo digitado. */
+let syncForm = null;
+const SYNC_ERRO = {
+  senha: 'Senha errada.',
+  'sem-chave': 'A senha ainda não foi configurada. No aparelho que já sincroniza, use “Proteger com senha”.',
+  token: 'O GitHub recusou o token (vencido, errado ou sem as permissões).',
+  'sem-repo': 'Crie o repositório privado caderno-dados (passo 1) e inclua-o no token.',
+  'sem-gist': 'O token precisa da permissão Gists: leitura e escrita.',
+  'sem-app': 'O token precisa alcançar o repositório caderno (Contents: leitura e escrita), onde fica a chave cifrada.',
+};
+const syncErro = e => SYNC_ERRO[e && e.message] || (navigator.onLine === false ? 'Sem internet.' : 'Não consegui falar com o GitHub (' + (e && e.message || e) + ').');
+
+async function syncEntrar(senha){
+  const r = await NUVEM.entrar(senha);
+  sync = { token: r.token, dados: r.dados, gistId: sync.gistId }; saveSync();
+  await syncNow();
+  if (sync.error){ const m = sync.error; sync = {}; saveSync(); throw new Error(m); }
+  NUVEM.passe();
+}
+
+/* Formulário de senha. comToken: pede também um token novo (primeira
+   configuração, ou trocar o token); sem ele, recifra o token deste aparelho. */
+function syncFormSenha(comToken){
+  const tok = comToken ? h('input', { type: 'password', placeholder: 'Token do GitHub (github_pat_…)', autocomplete: 'off', 'aria-label': 'Token do GitHub' }) : null;
+  const s1 = h('input', { type: 'password', placeholder: 'Senha nova (uma frase longa)', autocomplete: 'new-password', 'aria-label': 'Senha nova' });
+  const s2 = h('input', { type: 'password', placeholder: 'Repita a senha', autocomplete: 'new-password', 'aria-label': 'Repita a senha' });
+  const msg = h('p', { class: 'sync-msg', role: 'status' });
+  const ok = h('button', { class: 'btn', type: 'submit', text: comToken ? 'Proteger e conectar' : 'Trocar a senha' });
+  const fecha = () => { syncForm = null; renderSyncCard(); };
+  const form = h('form', { class: 'sync-senha', onsubmit: async e => {
+    e.preventDefault();
+    const t = tok && tok.value.trim();
+    if (tok && !t){ tok.focus(); return; }
+    if (s1.value.length < 12){ msg.textContent = 'Use pelo menos 12 caracteres: a chave cifrada fica num arquivo público, e só a senha a protege.'; s1.focus(); return; }
+    if (s1.value !== s2.value){ msg.textContent = 'As duas senhas não são iguais.'; s2.focus(); return; }
+    ok.disabled = true; msg.textContent = 'Conferindo o token e cifrando…';
+    try {
+      const r = await NUVEM.configurar(s1.value, t);
+      sync = { ...sync, token: r.token, dados: r.dados, error: null }; saveSync();
+      syncForm = null;
+      await syncNow();
+      NUVEM.passe();
+      toast('Senha configurada. Nos outros aparelhos, basta entrar com ela.');
+      renderSyncCard();
+    } catch (err) { msg.textContent = syncErro(err); ok.disabled = false; }
+  } },
+    comToken ? h('ol', { class: 'sync-steps' },
+      h('li', {}, 'Crie o repositório privado ', h('b', { text: 'caderno-dados' }), ' (é onde ficam livros e áudios): ',
+        h('a', { href: 'https://github.com/new?name=caderno-dados&visibility=private', target: '_blank', rel: 'noopener', text: 'criar no GitHub ↗' })),
+      h('li', {}, 'Crie um token ', h('b', { text: 'fine-grained' }), ': ',
+        h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener', text: 'abrir no GitHub ↗' }),
+        '. Em Repository access, “Only select repositories”: ', h('b', { text: 'caderno' }), ' e ', h('b', { text: 'caderno-dados' }),
+        '. Em Repository permissions, ', h('b', { text: 'Contents: Read and write' }), '. Em Account permissions, ', h('b', { text: 'Gists: Read and write' }),
+        '. Validade: a mais longa que o GitHub deixar.'),
+      h('li', { text: 'Cole o token e escolha a senha. É a única vez que o token aparece; depois, em cada aparelho, só a senha.' })) : null,
+    h('div', { class: 'sync-campos' }, tok, s1, s2),
+    msg,
+    h('div', { class: 'sync-actions' }, ok, h('button', { class: 'btn-text', type: 'button', text: 'Cancelar', onclick: fecha })));
+  return form;
+}
+
 function renderSyncCard(){
   const box = $('#syncCard');
   if (!box) return;
   if (!sync.token){
-    const input = h('input', { type: 'password', placeholder: 'Cole aqui o token do GitHub', autocomplete: 'off', 'aria-label': 'Token do GitHub' });
-    const go_ = h('button', { class: 'btn', type: 'button', text: 'Conectar', onclick: async () => {
-      const token = input.value.trim();
-      if (!token) return input.focus();
-      sync = { token }; saveSync();
-      await syncNow();
-      if (sync.error){ toast(sync.error); sync = {}; saveSync(); }
-      else toast('Sincronização ativa neste aparelho.');
-      renderSyncCard(); setSyncStatus(sync.token ? 'ok' : 'off');
-    } });
+    let corpo = syncForm;
+    if (!corpo){
+      const senha = h('input', { type: 'password', placeholder: 'Senha do Caderno', autocomplete: 'current-password', 'aria-label': 'Senha do Caderno' });
+      const msg = h('p', { class: 'sync-msg', role: 'status' });
+      const go_ = h('button', { class: 'btn', type: 'submit', text: 'Entrar' });
+      corpo = h('div', {},
+        h('form', { class: 'sync-form', onsubmit: async e => {
+          e.preventDefault();
+          if (!senha.value) return senha.focus();
+          go_.disabled = true; msg.textContent = 'Abrindo…';
+          try { await syncEntrar(senha.value); syncForm = null; toast('Sincronização ativa neste aparelho.'); renderSyncCard(); }
+          catch (err) { msg.textContent = err.message && err.message.length > 20 ? err.message : syncErro(err); go_.disabled = false; senha.select(); }
+        } }, senha, go_),
+        msg,
+        h('div', { class: 'sync-actions' },
+          h('button', { class: 'btn-text', type: 'button', text: 'Primeira vez: configurar a senha', onclick: () => { syncForm = syncFormSenha(true); syncForm.dataset.config = '1'; renderSyncCard(); } })));
+      corpo.dataset.entrar = '1';
+      syncForm = corpo;
+    }
     box.replaceChildren(
-      h('p', { class: 'sync-lead', text: 'Para ver o mesmo progresso no PC e no celular. Os dados ficam num Gist secreto da sua conta do GitHub; o token fica só neste navegador.' }),
-      h('ol', { class: 'sync-steps' },
-        h('li', {}, 'Crie um token clássico só com a permissão ', h('b', { text: 'gist' }), ': ',
-          h('a', { href: 'https://github.com/settings/tokens/new?scopes=gist&description=Caderno', target: '_blank', rel: 'noopener', text: 'abrir no GitHub ↗' })),
-        h('li', { text: 'Cole o token abaixo e conecte. Repita em cada aparelho, com o mesmo token.' })),
-      h('div', { class: 'sync-form' }, input, go_));
+      h('p', { class: 'sync-lead', text: 'Os mesmos dados no PC e no celular: rotina, diário, notas, livros com as marcações e as aulas com o áudio. Tudo fica na sua conta do GitHub; em cada aparelho, só a senha.' }),
+      corpo);
     return;
   }
+  if (syncForm && syncForm.dataset.entrar) syncForm = null;
   const t = sync.lastAt ? new Date(sync.lastAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const n = NUVEM.est;
+  const arquivos = !sync.dados ? null
+    : n.fila ? `Arquivos: enviando ${Math.min(n.feito + 1, n.fila)} de ${n.fila}…`
+    : n.erro ? 'Arquivos: ' + n.erro
+    : n.ultimo ? `Arquivos em dia (${plural(n.total, 'arquivo', 'arquivos')} na nuvem)` + (n.grandes.length ? `; grande demais para enviar: ${n.grandes.join(', ')}` : '')
+    : 'Arquivos: conferindo…';
   box.replaceChildren(
-    h('div', { class: 'sync-state' + (sync.error ? ' is-error' : '') },
+    h('div', { class: 'sync-state' + (sync.error || n.erro ? ' is-error' : '') },
       h('i'), h('div', {}, h('b', { text: sync.error ? 'Erro na sincronização' : 'Sincronização ativa' }),
-        h('span', { text: sync.error || `Última sincronização: ${t}` }))),
-    h('div', { class: 'sync-actions' },
-      h('button', { class: 'btn', type: 'button', text: 'Sincronizar agora', onclick: () => syncNow() }),
+        h('span', { text: sync.error || `Última sincronização: ${t}` }),
+        arquivos ? h('span', { class: 'sync-arq', text: arquivos }) : null)),
+    !sync.dados && !syncForm ? h('div', { class: 'sync-convite' },
+      h('p', { text: 'Este aparelho ainda usa o token antigo, e os livros e áudios ficam só nele. Proteja com uma senha: os arquivos passam a ir junto, e os outros aparelhos entram só com a senha.' }),
+      h('button', { class: 'btn', type: 'button', text: 'Proteger com senha', onclick: () => { syncForm = syncFormSenha(true); renderSyncCard(); } })) : null,
+    syncForm,
+    syncForm ? null : h('div', { class: 'sync-actions' },
+      h('button', { class: 'btn', type: 'button', text: 'Sincronizar agora', onclick: async () => { await syncNow(); if (sync.dados) NUVEM.passe(); } }),
+      sync.dados ? h('button', { class: 'btn-text', type: 'button', text: 'Trocar a senha', onclick: () => { syncForm = syncFormSenha(false); renderSyncCard(); } }) : null,
+      sync.dados ? h('button', { class: 'btn-text', type: 'button', text: 'Trocar o token', onclick: () => { syncForm = syncFormSenha(true); renderSyncCard(); } }) : null,
       h('button', { class: 'btn-text', type: 'button', text: 'Desconectar este aparelho', onclick: () => {
         if (!confirm('Desconectar este aparelho? Os dados continuam aqui e no GitHub; só para de sincronizar.')) return;
         sync = {}; saveSync(); setSyncStatus('off'); renderSyncCard();

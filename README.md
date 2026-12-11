@@ -23,7 +23,8 @@ do GitHub Pages), mas isso não impede guardar coisas pessoais: rotina, planos,
 estado (`state.perfil`, no aparelho, no Gist da sincronização e no backup), e
 quem trabalha no app (inclusive o Claude) pode ler e alterar esses dados, o
 Gist incluído, sem pedir licença por privacidade. Segredos continuam fora do
-código: token do GitHub, senhas e chaves nunca entram no repositório. O convite
+código: token do GitHub, senhas e chaves nunca entram no repositório (a exceção é o
+token cifrado pela senha em `data/chave.json`, ver a sincronização abaixo). O convite
 "Seu Caderno começa vazio" e as áreas genéricas (`AREAS_PADRAO`) ficam como
 estão.
 
@@ -147,9 +148,25 @@ estão.
   rotina, só troca o plano de programação (se nenhuma etapa dele foi marcada) e
   põe o perfil se faltar. Roda uma vez (`state.semente`).
 
-Funciona offline (service worker). Dados ficam no aparelho; a sincronização entre PC e
-celular usa um Gist secreto (token em Rotina → Progresso). Os arquivos dos livros e o
-áudio das aulas não sincronizam.
+Funciona offline (service worker). Dados ficam no aparelho e sincronizam entre PC e
+celular **com uma senha** (Rotina → Progresso, `js/nuvem.js`):
+
+- **Rotina e estudo** (diário, notas, marcações, cartões, aulas) vão num Gist secreto,
+  como antes (`js/rotina.js`).
+- **Arquivos**: livros (EPUB, PDF…), livros do leitor antigo e o áudio das aulas vão
+  para o repositório privado `caderno-dados` (`livros/<id>.<ext>`,
+  `livros/<id>.cont.json`, `aulas/<aula>/<ms>.<ext>`). Sobem em segundo plano depois
+  de cada sincronização (até 45 MB por arquivo) e descem quando o livro ou o áudio é
+  aberto num aparelho que não os tem. Livro ou aula apagados saem de lá também.
+- **Senha**: o token do GitHub (fine-grained: repositórios `caderno` e `caderno-dados`
+  com Contents de leitura e escrita, e Gists de leitura e escrita) fica cifrado em
+  `data/chave.json` (AES-GCM, chave por PBKDF2-SHA256 com 600 mil voltas). É a única
+  exceção à regra de segredos fora do código: o arquivo é público, mas sem a senha não
+  serve para nada, e por isso ela tem no mínimo 12 caracteres. Num aparelho novo, só
+  a senha; no que já sincroniza, "Trocar a senha" recifra o mesmo token e "Trocar o
+  token" grava um token novo (quando o antigo vencer).
+- Aparelho que ainda usa o token antigo (só Gist) continua funcionando e mostra
+  "Proteger com senha", que migra sem perder nada.
 
 O Escritor roda num iframe da mesma origem e fala com o Caderno por
 `window.CadernoPonte` (`js/escrever.js` ↔ `escrever/ponte.js`). Aberto sozinho
