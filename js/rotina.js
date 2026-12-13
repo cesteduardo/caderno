@@ -1077,7 +1077,7 @@ async function syncNow(){
       setSyncStatus('ok');
       if (typeof NUVEM !== 'undefined') NUVEM.depois();     // livros e áudios (js/nuvem.js)
     } catch (e) {
-      sync.error = e.message === 'token' ? (sync.dados ? 'O GitHub recusou o token (pode ter vencido). Use “Trocar o token”.' : 'Token inválido ou sem permissão de Gist.') : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
+      sync.error = e.message === 'token' ? (sync.dados ? 'O GitHub recusou o token (pode ter vencido). Use “Trocar o token”.' : 'Token inválido ou sem permissão de Gist.') : e.message === 'http 403' ? 'O GitHub não deixou gravar no Gist: o token precisa de Gists em “Read and write” (não só leitura). Dá para corrigir no próprio token, sem trocar nada aqui.' : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
       saveSync(); setSyncStatus('error');
     } finally {
       syncing = null;
@@ -1120,7 +1120,7 @@ const SYNC_ERRO = {
   'sem-chave': 'A senha ainda não foi configurada. No aparelho que já sincroniza, use “Proteger com senha”.',
   token: 'O GitHub recusou o token (vencido, errado ou sem as permissões).',
   'sem-repo': 'Crie o repositório privado caderno-dados (passo 1) e inclua-o no token.',
-  'sem-gist': 'O token precisa da permissão Gists: leitura e escrita.',
+  'sem-gist': 'O token precisa de Gists em “Read and write” (não só leitura).',
   'sem-app': 'O token precisa alcançar o repositório caderno (Contents: leitura e escrita), onde fica a chave cifrada.',
 };
 const syncErro = e => SYNC_ERRO[e && e.message] || (navigator.onLine === false ? 'Sem internet.' : 'Não consegui falar com o GitHub (' + (e && e.message || e) + ').');

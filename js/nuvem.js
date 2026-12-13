@@ -104,6 +104,11 @@ const NUVEM = (() => {
       catch (e2) { throw new Error('sem-repo'); }
     }
     try { await api('/gists?per_page=1', { token }); } catch (e) { throw new Error(e.message === 'token' ? 'token' : 'sem-gist'); }
+    /* gravar no Gist: uma edição que não muda nada (a mesma descrição) */
+    if (sync.gistId){
+      try { await api('/gists/' + sync.gistId, { token, method: 'PATCH', body: { description: GIST_DESC } }); }
+      catch (e) { if (e.status === 403) throw new Error('sem-gist'); }
+    }
     try { await gravarChave(token, await cifra(senha, { token, dados })); }
     catch (e) { throw new Error(e.message === 'token' ? 'token' : 'sem-app'); }
     return { token, dados };
