@@ -1,0 +1,9 @@
+{
+ "v": 1,
+ "kdf": "PBKDF2-SHA256",
+ "iter": 600000,
+ "salt": "WRxP5Giku4FI7TNMs5bdDw==",
+ "iv": "/tGNPkldymI4bdQT",
+ "ct": "XA3lMnOEiGIscnCrLvD7GAwx7Vnsx/Uvbkr/LJjlz9WM/eFlwJJs3g78DmYCJQi7cVlTGxlYzGYfe5SY0jT8xbDPEq/YAieLA8EjAnBjPp+nGIyYZRi2yN7FI5SOp1lG/21GNQfyR7CxjSnHCkygItqaAPnl8+mTZR6j97AOCzi9zt+uimlau2uRWzX+iNasoD8XhwLo99+BHJa4DQ==",
+ "t": "2026-12-13"
+}
