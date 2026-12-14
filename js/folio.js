@@ -234,7 +234,7 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
   onClick(e, doc, index){
     const s = doc.getSelection();
     if (s && !s.isCollapsed) return;
-    if (rdSobreposto()) return;
+    if (rdSobreposto()){ rdFechaPop(); return; }                      // toque no texto fecha o pop-up aberto
     if (e.target.closest && e.target.closest('a[href]')) return;      // o foliate cuida dos links
     const c = this.view.renderer.getContents().find(x => x.doc === doc);
     if (c && c.overlayer){

@@ -18,6 +18,8 @@ try { Object.assign(RS, JSON.parse(localStorage.getItem(RS_KEY) || '{}')); } cat
 /* v2 da moldura: a tradução abre ao lado do texto (solta continua opção)
    e a barra lateral lembra a aba em que ficou. */
 if (!RS.moldura2){ RS.moldura2 = 1; RS.trDock = true; RS.lado = ''; }
+/* painéis em pop-up por padrão; o alfinete fixa ao lado (como Vivaldi, Zen, Arc) */
+if (!RS.moldura3){ RS.moldura3 = 1; RS.trDock = false; RS.ladoFixo = false; RS.lado = ''; }
 /* v3: o tema Auto acompanha o modo claro/escuro do Caderno */
 if (!RS.moldura3){ RS.moldura3 = 1; if (RS.theme === 'papel') RS.theme = 'auto'; }
 const saveRS = () => { try { localStorage.setItem(RS_KEY, JSON.stringify(RS)); } catch (e) {} };
@@ -239,7 +241,7 @@ async function openBook(id){
   }
   if (RS.awake) wantAwake(true);
   showChrome(true);
-  if (RS.lado && RS.lado !== 'busca' && !estreito()) lado(RS.lado, true);
+  if (RS.ladoFixo && RS.lado && RS.lado !== 'busca' && !estreito()) lado(RS.lado, true);
 }
 function closeReader(){
   try { RD.eng && RD.eng.close(); } catch (e) {}
@@ -329,9 +331,25 @@ function flash(){
    escurecem nada, o texto se ajusta ao espaço que sobra. No celular
    (ou janela estreita) viram folhas sobre o texto e entram na pilha do
    Voltar. */
-const estreito = () => innerWidth < 760;
+const estreito = () => innerWidth <= 760;  /* o mesmo corte do CSS (max-width:760px) */
 const LADO_ABAS = [['toc', 'Sumário'], ['hl', 'Marcações'], ['busca', 'Buscar']];
 const LADO_FN = () => ({ toc: panelToc, hl: panelHl, busca: panelSearch });
+const LADO_BTN = { toc: 'rdBtoc', hl: 'rdBhl', busca: 'rdBbusca' };
+/* em tela larga, sem alfinete, a lateral é um pop-up que desce do botão */
+const ladoFlutua = () => !estreito() && !RS.ladoFixo;
+/* o alfinete: o mesmo nos dois painéis que podem ficar ao lado do texto */
+function alfinete(fixo, alterna, onde){
+  return h('button', { class: 'rd-x rd-pin' + (fixo ? ' on' : ''), type: 'button', 'aria-pressed': String(fixo),
+    title: fixo ? 'Soltar: volta a abrir em pop-up' : 'Fixar ' + onde + ': fica aberto e empurra o texto',
+    'aria-label': fixo ? 'Soltar o painel' : 'Fixar o painel', onclick: alterna }, ico(fixo ? 'pin-off' : 'pin'));
+}
+function ladoPoe(p, tab){
+  const b = document.getElementById(LADO_BTN[tab]), topo = RD.el.querySelector('.rd-top');
+  const w = Math.min(380, innerWidth - 16);
+  const r = b ? b.getBoundingClientRect() : { left: 8, right: 8 + w };
+  p.style.top = ((topo ? topo.getBoundingClientRect().bottom : 56) + 6) + 'px';
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left - 10)) + 'px';
+}
 
 function lado(tab, quieto){
   const p = $('#rdLado'); if (!p) return;
@@ -339,9 +357,10 @@ function lado(tab, quieto){
   const antes = RD.lado, novo = !antes;
   voltaAnimado(p);
   RD.lado = tab;
-  if (!estreito()){ RS.lado = tab; saveRS(); }
+  const flutua = ladoFlutua(), modo = flutua ? 'pop' : 'fixo';
+  if (RS.ladoFixo && !estreito()){ RS.lado = tab; saveRS(); }
   const corpo = h('div', { class: 'rl-body' }, LADO_FN()[tab]());
-  const abasVelhas = !novo && !p.hidden && p.querySelector('.rl-abas');
+  const abasVelhas = !novo && !p.hidden && p.dataset.modo === modo && p.querySelector('.rl-abas');
   if (abasVelhas){
     /* painel já aberto: as abas ficam (a pílula desliza até a nova) e só o
        conteúdo troca, entrando do lado da aba escolhida */
@@ -356,10 +375,14 @@ function lado(tab, quieto){
       h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), class: k === tab ? 'on' : '', text: l, onclick: () => { if (k !== RD.lado) lado(k); } })));
     p.replaceChildren(
       h('div', { class: 'rl-head' }, abas,
-        h('button', { class: 'rd-x', type: 'button', 'aria-label': 'Fechar a barra lateral', title: 'Fechar (Esc)', onclick: () => ladoFechar() }, ico('x'))),
+        alfinete(!!RS.ladoFixo, () => { RS.ladoFixo = !RS.ladoFixo; RS.lado = RS.ladoFixo ? RD.lado : ''; saveRS(); lado(RD.lado, true); }, 'ao lado do texto'),
+        h('button', { class: 'rd-x', type: 'button', 'aria-label': 'Fechar o painel', title: 'Fechar (Esc)', onclick: () => ladoFechar() }, ico('x'))),
       corpo);
   }
-  p.hidden = false; p.dataset.tab = tab;
+  p.hidden = false; p.dataset.tab = tab; p.dataset.modo = modo;
+  p.classList.toggle('flutua', flutua);
+  if (flutua){ if (novo || antes !== tab || p.style.top === '') ladoPoe(p, tab); }
+  else { p.style.top = ''; p.style.left = ''; }
   if (estreito()){ if (novo){ RD.folha = 'lado'; folhaAbrir(() => ladoFechar(true)); } }
   rdLayout();
   if (tab === 'toc') requestAnimationFrame(() => p.querySelector('.toc li.on')?.scrollIntoView({ block: 'center' }));
@@ -369,13 +392,13 @@ function ladoFechar(doVoltar){
   if (RD.folha === 'lado' && !doVoltar){ popLayer(); return; }
   RD.lado = '';
   if (RD.folha === 'lado') folhaFechar();
-  if (!estreito()){ RS.lado = ''; saveRS(); }
+  if (RS.ladoFixo && !estreito()){ RS.lado = ''; saveRS(); }
   /* sai deslizando; o texto só ocupa o espaço depois que o painel saiu */
   saiAnimado(p, 200, rdLayout);
 }
 /* Depois de pular para um trecho: no celular a folha sai; na tela larga
    a lateral fica, para o próximo pulo. */
-function rdNavegou(){ if (RD.folha === 'lado') popLayer(); }
+function rdNavegou(){ if (RD.folha === 'lado') popLayer(); else if (RD.lado && ladoFlutua()) ladoFechar(); }
 /* Redesenha uma aba aberta (marcação nova, nota editada, página virada) */
 function rdRefresh(tab){
   if (tab === 'tr'){
@@ -400,8 +423,7 @@ function traducao(refazer){
   const head = h('div', { class: 'rt-head' },
     h('b', { text: 'Tradução' }),
     h('div', { class: 'rt-acts' },
-      h('button', { class: 'rd-ferr', type: 'button', title: solta ? 'Pôr ao lado do texto' : 'Soltar numa janela que se arrasta', 'aria-label': solta ? 'Ao lado' : 'Soltar',
-        onclick: () => { RS.trDock = !RS.trDock; saveRS(); traducao(true); } }, ico(solta ? 'columns-2' : 'picture-in-picture-2'), h('span', { class: 'rot', text: solta ? 'Ao lado' : 'Soltar' })),
+      alfinete(!solta, () => { RS.trDock = !RS.trDock; saveRS(); traducao(true); }, estreito() ? 'embaixo do texto' : 'ao lado do texto'),
       h('button', { class: 'rd-x', type: 'button', 'aria-label': 'Fechar a tradução', title: 'Fechar', onclick: () => trFechar() }, ico('x'))));
   p.replaceChildren(head, h('div', { class: 'rt-body' }, panelTr()));
   p.hidden = false;
@@ -424,7 +446,7 @@ function trFechar(){
 function rdLayout(){
   const el = RD.el; if (!el) return;
   const larga = !estreito();
-  el.classList.toggle('com-lado', !!RD.lado && larga);
+  el.classList.toggle('com-lado', !!RD.lado && larga && !!RS.ladoFixo);
   el.classList.toggle('com-tr', RD.tr && !!RS.trDock);
   el.classList.toggle('dividido', RD.tr && !!RS.trDock);
   for (const [id, on] of [['rdBtoc', RD.lado === 'toc'], ['rdBhl', RD.lado === 'hl'], ['rdBbusca', RD.lado === 'busca'], ['rdBtr', RD.tr], ['rdBaa', RD.aa]]){
@@ -432,7 +454,7 @@ function rdLayout(){
   }
   /* os motores refazem as páginas sozinhos (ResizeObserver no palco);
      o texto some por um instante enquanto isso, em vez de pular à vista */
-  const assin = (RD.lado && larga ? 'L' : '') + (RD.tr && RS.trDock ? 'T' : '');
+  const assin = (RD.lado && larga && RS.ladoFixo ? 'L' : '') + (RD.tr && RS.trDock ? 'T' : '');
   /* só o leitor antigo repagina aos saltos; PDF e foliate ajustam no lugar */
   if (RD.eng === FlowEngine && rdLayout.ultima !== undefined && rdLayout.ultima !== assin){
     const st = $('#rdStage');
@@ -494,8 +516,16 @@ document.addEventListener('pointerdown', e => {
   e.preventDefault(); e.stopPropagation();
   popLayer();
 }, true);
+document.addEventListener('pointerdown', e => {
+  if (!RD.lado || RD.aa || !ladoFlutua()) return;
+  if (e.target.closest('#rdLado,#rdBtoc,#rdBhl,#rdBbusca,#modal,.toast,.selbar,.sel-lista')) return;
+  e.preventDefault(); e.stopPropagation();
+  ladoFechar();
+}, true);
+/* o toque dentro do iframe do EPUB não chega ao documento: o motor chama isto */
+function rdFechaPop(){ if (RD.aa && !estreito()) popLayer(); else if (RD.lado && ladoFlutua()) ladoFechar(); }
 /* algo cobre o texto? então cliques e setas não viram a página */
-const rdSobreposto = () => RD.aa || !!RD.folha;
+const rdSobreposto = () => RD.aa || !!RD.folha || (!!RD.lado && ladoFlutua());
 
 /* Arrastar uma janela pelo cabeçalho (mouse, dedo ou caneta) */
 function arrastavel(el, alca, aoSoltar){

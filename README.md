@@ -98,11 +98,13 @@ estão.
     (fica só no aparelho): o trecho vai com o parágrafo em volta e o título do
     livro, e o Claude resolve quem fala, gênero e a quem pertence o quê
     (`js/claude.mjs`, SDK oficial em `vendor/`).
-  - **Moldura do leitor**: Sumário, Marcações e Buscar (Ctrl+F) abrem numa barra
-    lateral que empurra o texto em vez de cobri-lo, e ela continua aberta quando
-    você pula para um trecho (marcar, conferir e seguir lendo sem fechar nada). A
-    tradução da página fica do outro lado (**Ao lado**) ou numa janela de vidro
-    que se arrasta (**Soltar**), mostrando a tradução em destaque e o original
+  - **Moldura do leitor** (pop-up com alfinete, como Vivaldi, Zen e Arc):
+    Sumário, Marcações e Buscar (Ctrl+F) abrem num pop-up que desce do botão,
+    sobre o texto, e fecha ao tocar fora, com Esc ou depois de pular para um
+    trecho. O **alfinete** fixa o painel ao lado: ele empurra o texto, continua
+    aberto entre um pulo e outro e volta fixo quando o livro reabre. A tradução
+    usa o mesmo alfinete: solta, é uma janela de vidro que se arrasta; fixa,
+    fica do outro lado do texto, mostrando a tradução em destaque e o original
     embaixo; acompanha a página quando você vira. O **Aa** desce do próprio botão,
     com os temas em amostras. No celular, lateral e Aa viram folhas que sobem de
     baixo e fecham no Voltar. Esc fecha o que estiver aberto.

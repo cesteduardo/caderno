@@ -1254,3 +1254,18 @@ main.wrap > .view.on{margin-bottom:46px}
   .book-more{position:static;align-self:start;width:26px;height:26px;margin:-3px -6px 0 0;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;color:var(--muted)}
   .lib-busca{flex-basis:100%;max-width:none;margin-left:0}
 }
+
+/* =====================================================================
+   Painéis do leitor em pop-up, com alfinete para fixar ao lado
+   (Sumário, Marcações e Buscar; a Tradução usa o mesmo alfinete)
+   ===================================================================== */
+@media (min-width:761px){
+  .rd-lado.flutua{position:fixed;z-index:8;bottom:auto;width:min(380px,calc(100vw - 16px));height:auto;max-height:min(72vh,680px);
+    border-radius:16px;background:var(--rd-elev);box-shadow:var(--rd-sombra);transform-origin:top left;animation:aa-desce .2s var(--ease) both}
+  .rd-lado.flutua.saindo{animation:aa-sobe .17s var(--ease) both}
+  .rd-lado.flutua .rl-body{padding-bottom:12px}
+}
+.rd-pin{background:transparent}
+.rd-pin svg.ic{width:16px;height:16px;stroke-width:2}
+.rd-pin.on{color:var(--acento);background:color-mix(in srgb,var(--acento) 14%,transparent)}
+@media (max-width:760px){ .rd-lado .rd-pin{display:none} }
