@@ -1317,3 +1317,24 @@ main.wrap > .view.on{margin-bottom:46px}
   .st-grid{grid-template-columns:1fr;gap:8px}
   .st-tile{min-height:0;padding:13px 16px;gap:2px}
 }
+
+/* =====================================================================
+   Pílula que desliza, no escuro: um degrau claro acima do trilho
+   (antes #2a2a2d sobre ~#2c2c2e: a escolha sumia). Vale para todo
+   segmentado, sub-abas, filtros e abas do leitor.
+   ===================================================================== */
+:root[data-tema="escuro"] .com-pilula{--pilula-bg:#3d3d42}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .com-pilula{--pilula-bg:#3d3d42} }
+:root[data-tema="escuro"] .pilula{box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .pilula{box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.5)} }
+/* o escolhido em tinta plena; os outros um tom abaixo */
+:root[data-tema="escuro"] .com-pilula > :is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){color:var(--tinta)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .com-pilula > :is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){color:var(--tinta)} }
+/* passar o mouse numa opção não escolhida: um véu leve, para o gesto ter resposta */
+@media (hover:hover) and (pointer:fine){
+  :root[data-tema="escuro"] .com-pilula > button:not(.on):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-current="page"]):hover{background:rgba(255,255,255,.06)}
+  @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .com-pilula > button:not(.on):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-current="page"]):hover{background:rgba(255,255,255,.06)} }
+}
+/* leitor no tema Noite (e no Auto com o app escuro): o mesmo degrau, na paleta do leitor */
+.reader[data-theme="noite"] .com-pilula{--pilula-bg:color-mix(in srgb,var(--rd-ink) 21%,var(--rd-elev))}
+.reader[data-theme="noite"] .com-pilula > :is(.on,[aria-selected="true"]){color:var(--rd-ink)}
