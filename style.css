@@ -780,44 +780,35 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
 @media (pointer:coarse){.sel-item{min-height:44px;font-size:16px}}
 
 /* =====================================================================
-   Aparência (botão de tema): tema, cor de destaque, tom do fundo
+   Aparência (botão de tema): tema, cor de destaque, tom do fundo.
+   Um vocabulário só: rótulo à esquerda e valor à direita, controle
+   embaixo, seções separadas por fio fino.
    ===================================================================== */
-.apar{position:fixed;z-index:2147482000;width:min(340px,calc(100vw - 20px));padding:16px 16px 14px;border-radius:18px;
-  background:var(--papel);color:var(--tinta);box-shadow:var(--sombra-pop);display:flex;flex-direction:column;gap:16px;
+.apar{position:fixed;z-index:2147482000;width:min(316px,calc(100vw - 20px));padding:4px 14px;border-radius:18px;
+  background:var(--papel);color:var(--tinta);box-shadow:var(--sombra-pop);
   animation:apar-sai .22s var(--ease) both;transform-origin:top right}
 .apar[hidden]{display:none}
 @keyframes apar-sai{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.apar{animation:none}}
-.apar-tit{font-size:17px;font-weight:600;letter-spacing:-.015em}
-.apar-sec{display:flex;flex-direction:column;gap:9px}
-.apar-rot{font-size:13px;font-weight:500;color:var(--r3)}
-.apar-rot b{font-weight:600;color:var(--acento);margin-left:2px}
+.apar-sec{display:flex;flex-direction:column;gap:10px;padding:13px 0 14px}
+.apar-sec + .apar-sec{border-top:1px solid var(--fio)}
+.apar-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;font-weight:500;color:var(--r2)}
+.apar-cab b{font-weight:600;color:var(--acento)}
 .apar .seg{display:flex;flex-wrap:nowrap}
-.apar .seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 6px;font-size:14px}
-.apar .seg button svg.ic{width:15px;height:15px}
-.apar-cores{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
-.apar-cor{position:relative;width:28px;height:28px;border-radius:50%;background:var(--c);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s var(--ease)}
-.apar-cor::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--c);opacity:0;transform:scale(.85);
-  transition:opacity .2s,transform .25s var(--ease)}
-.apar-cor.on::after{opacity:1;transform:none}
-.apar-cor.on::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
-.apar-cor:active{transform:scale(.9)}
-.apar-fundos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.apar-fundo{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 6px 7px;border-radius:12px;font-size:13.5px;font-weight:500;
-  color:var(--r2);transition:background .2s,color .2s,box-shadow .2s}
-.apar-fundo i{display:block;width:100%;height:30px;border-radius:8px;background:var(--f);box-shadow:inset 0 0 0 1px var(--fio)}
-.apar-fundo.on{color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--acento)}
-.apar-nota{font-size:12.5px;line-height:1.4;color:var(--r3)}
-@media (hover:hover) and (pointer:fine){
-  .apar-cor:hover{transform:scale(1.1)}
-  .apar-fundo:not(.on):hover{background:var(--preench);color:var(--tinta)}
-}
-@media (max-width:380px){ .apar-cores{grid-template-columns:repeat(5,1fr);row-gap:10px} }
-@media (max-width:760px){ .apar{gap:13px;padding:14px 14px 12px} .apar-fundo i{height:24px} }
+.apar .seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:6px 4px;font-size:13.5px}
+.apar .seg button svg.ic{flex:none;width:15px;height:15px}
+.apar-tom{flex:none;width:12px;height:12px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 22%,transparent)}
+.apar-cores{display:flex;justify-content:space-between;padding:3px 3px}
+.apar-cor{position:relative;flex:none;width:24px;height:24px;border-radius:50%;background:var(--c);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:transform .15s var(--ease),box-shadow .2s}
+.apar-cor.on{box-shadow:0 0 0 2px var(--papel),0 0 0 4px var(--c)}
+.apar-cor:active{transform:scale(.88)}
+@media (hover:hover) and (pointer:fine){ .apar-cor:not(.on):hover{transform:scale(1.12)} }
 /* no escuro o painel sobe um degrau de cinza, para se soltar do preto */
 :root[data-tema="escuro"] .apar{background:var(--surface-2)}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar{background:var(--surface-2)} }
+:root[data-tema="escuro"] .apar-cor.on{box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--c)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar-cor.on{box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--c)} }
 
 /* =====================================================================
    Dock do celular: vidro denso, pílula tingida pela cor de destaque,
@@ -847,4 +838,12 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
   :root:not([data-tema="claro"]) .nav{background:color-mix(in srgb,var(--es-surface) 86%,transparent);border-color:rgba(255,255,255,.09);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 34px -8px rgba(0,0,0,.7)}
   :root:not([data-tema="claro"]) .nav .nav-tabs .nav-ind{background:color-mix(in srgb,var(--acento) 20%,transparent)}
+}
+/* dock só de ícones: o nome some da vista, mas segue para o leitor de tela */
+@media (max-width:760px){
+  .nav{border-radius:999px;padding:5px}
+  .nav-tabs button{height:48px;gap:0;border-radius:999px}
+  .nav-tabs button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .nav-tabs button svg.ic{width:24px;height:24px}
+  :root .nav .nav-tabs .nav-ind{height:48px;border-radius:999px}
 }

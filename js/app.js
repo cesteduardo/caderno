@@ -460,19 +460,19 @@ function temaPinta(){
 let aparEl = null;
 function aparMonta(){
   const esc = escuroAtivo(), tema = aparLe('tema'), cor = aparLe('cor'), fundo = aparLe('fundo');
-  const seg = (id, lista, atual, k) => h('div', { class: 'seg', id, role: 'radiogroup', 'aria-label': 'Tema' }, lista.map(([v, icone, rot]) =>
-    h('button', { type: 'button', class: v === atual ? 'on' : '', role: 'radio', 'aria-checked': String(v === atual), onclick: () => aparGrava(k, v) }, [ico(icone), rot])));
+  const nome = (lista, v) => (lista.find(x => x[0] === v) || lista[0]);
+  // um só controle para Tema e Fundo: segmentado, com um sinal antes do nome
+  const seg = (id, rot, lista, atual, k, sinal) => h('div', { class: 'seg', id, role: 'radiogroup', 'aria-label': rot }, lista.map(x =>
+    h('button', { type: 'button', class: x[0] === atual ? 'on' : '', role: 'radio', 'aria-checked': String(x[0] === atual), onclick: () => aparGrava(k, x[0]) }, [sinal(x), x[2]])));
+  const cab = (rot, valor) => h('div', { class: 'apar-cab' }, [h('span', { text: rot }), valor ? h('b', { text: valor }) : null]);
   aparEl.replaceChildren(
-    h('p', { class: 'apar-tit', text: 'Aparência' }),
-    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot', text: 'Tema' }), seg('aparTema', TEMAS, tema, 'tema')]),
-    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot' }, ['Cor de destaque ', h('b', { text: (CORES.find(c => c[0] === cor) || CORES[0])[1] })]),
-      h('div', { class: 'apar-cores', role: 'radiogroup', 'aria-label': 'Cor de destaque' }, CORES.map(([v, nome, cl, es]) =>
-        h('button', { type: 'button', class: 'apar-cor' + (v === cor ? ' on' : ''), style: { '--c': esc ? es : cl }, title: nome, 'aria-label': nome, role: 'radio', 'aria-checked': String(v === cor), onclick: () => aparGrava('cor', v) })))]),
-    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot', text: 'Tom do fundo' }),
-      h('div', { class: 'apar-fundos', role: 'radiogroup', 'aria-label': 'Tom do fundo' }, FUNDOS.map(([v, nome, cl, es]) =>
-        h('button', { type: 'button', class: 'apar-fundo' + (v === fundo ? ' on' : ''), role: 'radio', 'aria-checked': String(v === fundo), onclick: () => aparGrava('fundo', v) },
-          [h('i', { style: { '--f': esc ? es : cl } }), nome])))]),
-    h('p', { class: 'apar-nota', text: 'Fica gravado neste aparelho. As cores das áreas da rotina não mudam.' })
+    h('div', { class: 'apar-sec' }, [cab('Tema'),
+      seg('aparTema', 'Tema', TEMAS, tema, 'tema', x => ico(x[1]))]),
+    h('div', { class: 'apar-sec' }, [cab('Destaque', nome(CORES, cor)[1]),
+      h('div', { class: 'apar-cores', role: 'radiogroup', 'aria-label': 'Cor de destaque' }, CORES.map(([v, n, cl, es]) =>
+        h('button', { type: 'button', class: 'apar-cor' + (v === cor ? ' on' : ''), style: { '--c': esc ? es : cl }, title: n, 'aria-label': n, role: 'radio', 'aria-checked': String(v === cor), onclick: () => aparGrava('cor', v) })))]),
+    h('div', { class: 'apar-sec' }, [cab('Fundo'),
+      seg('aparFundo', 'Tom do fundo', FUNDOS.map(([v, n, cl, es]) => [v, esc ? es : cl, n]), fundo, 'fundo', x => h('i', { class: 'apar-tom', style: { '--f': x[1] } }))])
   );
 }
 function aparPoe(){
