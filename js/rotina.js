@@ -1047,20 +1047,72 @@ async function pullRemote(){
   return { rotina: await rd(g.files[GIST_FILE]), estudo: await rd(g.files[GIST_ESTUDO]) };
 }
 
-let syncing = null, again = false, pushTimer;
+/* Com a senha (sync.dados), rotina e estudo ficam no repositório privado
+   caderno-dados, em estado/caderno.json e estado/estudo.json: o mesmo
+   token dos livros, sem depender da permissão de Gist. O Gist fica só para
+   o aparelho com o token antigo, e é lido uma vez na migração. */
+const ESTADO = { rotina: 'estado/caderno.json', estudo: 'estado/estudo.json' };
+const utf8b64 = t => { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64utf8 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function repo(path, opts = {}, raw){
+  const r = await fetch(`https://api.github.com/repos/${sync.dados}/contents/${path}`, {
+    ...opts, cache: 'no-store',
+    headers: { Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', Authorization: 'Bearer ' + sync.token, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  if (r.status === 401) throw new Error('token');
+  if (r.status === 404) return null;
+  if (r.status === 409 || r.status === 422) throw new Error('conflito');
+  if (!r.ok) throw new Error('http ' + r.status);
+  return raw ? r.text() : r.json();
+}
+const repoSha = {};
+async function pullRepo(){
+  const out = {};
+  for (const [k, p] of Object.entries(ESTADO)){
+    const f = await repo(p);
+    repoSha[k] = f ? f.sha : null;
+    out[k] = !f ? null : JSON.parse(f.content ? b64utf8(f.content) : await repo(p, {}, true));
+  }
+  return out;
+}
+async function pushRepo(k, texto){
+  const f = await repo(ESTADO[k], { method: 'PUT', body: JSON.stringify({ message: 'Caderno: ' + k, content: utf8b64(texto), ...(repoSha[k] ? { sha: repoSha[k] } : {}) }) });
+  repoSha[k] = f && f.content ? f.content.sha : null;
+}
+/* migração: o que estiver no Gist antigo entra uma vez (se o token alcançar) */
+async function gistAntigo(){
+  if (sync.gistVisto) return null;
+  let r = null;
+  try {
+    const list = await gh('/gists?per_page=100');
+    const g = list.find(x => x.description === GIST_DESC && x.files && x.files[GIST_FILE]);
+    if (g){ sync.gistId = g.id; r = await pullRemote(); }
+  } catch (e) {}
+  sync.gistVisto = 1; saveSync();
+  return r;
+}
+
+let syncing = null, again = false, pushTimer, tentativas = 0;
 async function syncNow(){
   if (!sync.token) return;
   if (syncing){ again = true; return syncing; }        // uma de cada vez
   setSyncStatus('busy');
   syncing = (async () => {
     try {
-      await ensureGist();
-      let remote = null;
-      try { remote = await pullRemote(); }
-      catch (e){ if (e.message !== '404') throw e; sync.gistId = null; await ensureGist(); }
+      let remote = null, velho = null;
+      if (sync.dados){
+        remote = await pullRepo();
+        velho = await gistAntigo();
+      } else {
+        await ensureGist();
+        try { remote = await pullRemote(); }
+        catch (e){ if (e.message !== '404') throw e; sync.gistId = null; await ensureGist(); }
+      }
       const r = remote && remote.rotina;
       const antes = JSON.stringify(state);
-      const merged = r ? mergeStates(state, r) : state;
+      let merged = r ? mergeStates(state, r) : state;
+      if (velho && velho.rotina) merged = mergeStates(merged, velho.rotina);
+      if (velho && velho.estudo && typeof estudoForSync === 'function') estudoForSync(velho.estudo);
       /* ajustes pessoais (js/ajustes.js): só depois de mesclar com o Gist */
       if (typeof semearRotina === 'function') semearRotina(merged);
       if (typeof ajustesPessoais === 'function') ajustesPessoais(merged);
@@ -1071,13 +1123,21 @@ async function syncNow(){
       // estudo (livros, destaques, notas, cartões e aulas) vai num segundo arquivo do mesmo Gist
       const es = typeof estudoForSync === 'function' ? estudoForSync(remote && remote.estudo) : null;
       if (es) files[GIST_ESTUDO] = { content: es };
-      if (Object.keys(files).length)
-        await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files }) });
+      if (Object.keys(files).length){
+        if (sync.dados){
+          if (files[GIST_FILE]) await pushRepo('rotina', files[GIST_FILE].content);
+          if (files[GIST_ESTUDO]) await pushRepo('estudo', files[GIST_ESTUDO].content);
+        } else await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files }) });
+      }
+      tentativas = 0;
       sync.lastAt = Date.now(); sync.error = null; saveSync();
       setSyncStatus('ok');
       if (typeof NUVEM !== 'undefined') NUVEM.depois();     // livros e áudios (js/nuvem.js)
     } catch (e) {
-      sync.error = e.message === 'token' ? (sync.dados ? 'O GitHub recusou o token (pode ter vencido). Use “Trocar o token”.' : 'Token inválido ou sem permissão de Gist.') : e.message === 'http 403' ? 'O GitHub não deixou gravar no Gist: o token precisa de Gists em “Read and write” (não só leitura). Dá para corrigir no próprio token, sem trocar nada aqui.' : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
+      /* outro aparelho gravou no meio: lê de novo, mescla e grava */
+      if (e.message === 'conflito' && tentativas++ < 3){ again = true; setSyncStatus('busy'); return; }
+      tentativas = 0;
+      sync.error = e.message === 'token' ? (sync.dados ? 'O GitHub recusou o token (pode ter vencido). Use “Trocar o token”.' : 'Token inválido ou sem permissão de Gist.') : e.message === 'http 403' && sync.dados ? 'O GitHub recusou: o token precisa de Contents em “Read and write” no caderno-dados.' : e.message === 'http 403' ? 'O GitHub não deixou gravar no Gist: o token precisa de Gists em “Read and write” (não só leitura). Dá para corrigir no próprio token, sem trocar nada aqui.' : navigator.onLine === false ? 'Sem internet. Tento de novo quando voltar.' : 'Não consegui falar com o GitHub (' + e.message + ').';
       saveSync(); setSyncStatus('error');
     } finally {
       syncing = null;
@@ -1120,7 +1180,6 @@ const SYNC_ERRO = {
   'sem-chave': 'A senha ainda não foi configurada. No aparelho que já sincroniza, use “Proteger com senha”.',
   token: 'O GitHub recusou o token (vencido, errado ou sem as permissões).',
   'sem-repo': 'Crie o repositório privado caderno-dados (passo 1) e inclua-o no token.',
-  'sem-gist': 'O token precisa de Gists em “Read and write” (não só leitura).',
   'sem-app': 'O token precisa alcançar o repositório caderno (Contents: leitura e escrita), onde fica a chave cifrada.',
 };
 const syncErro = e => SYNC_ERRO[e && e.message] || (navigator.onLine === false ? 'Sem internet.' : 'Não consegui falar com o GitHub (' + (e && e.message || e) + ').');
@@ -1165,7 +1224,7 @@ function syncFormSenha(comToken){
       h('li', {}, 'Crie um token ', h('b', { text: 'fine-grained' }), ': ',
         h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener', text: 'abrir no GitHub ↗' }),
         '. Em Repository access, “Only select repositories”: ', h('b', { text: 'caderno' }), ' e ', h('b', { text: 'caderno-dados' }),
-        '. Em Repository permissions, ', h('b', { text: 'Contents: Read and write' }), '. Em Account permissions, ', h('b', { text: 'Gists: Read and write' }),
+        '. Em Repository permissions, ', h('b', { text: 'Contents: Read and write' }),
         '. Validade: a mais longa que o GitHub deixar.'),
       h('li', { text: 'Cole o token e escolha a senha. É a única vez que o token aparece; depois, em cada aparelho, só a senha.' })) : null,
     h('div', { class: 'sync-campos' }, tok, s1, s2),
@@ -1198,7 +1257,7 @@ function renderSyncCard(){
       syncForm = corpo;
     }
     box.replaceChildren(
-      h('p', { class: 'sync-lead', text: 'Os mesmos dados no PC e no celular: rotina, diário, notas, livros com as marcações e as aulas com o áudio. Tudo fica na sua conta do GitHub; em cada aparelho, só a senha.' }),
+      h('p', { class: 'sync-lead', text: 'Os mesmos dados no PC e no celular: rotina, planos, diário, notas, livros com as marcações e as aulas com o áudio. Tudo fica num repositório privado da sua conta do GitHub; em cada aparelho, só a senha.' }),
       corpo);
     return;
   }

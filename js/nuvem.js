@@ -7,7 +7,8 @@
            e decifra o token: nada de colar token em cada aparelho. Sem a
            senha, o arquivo não serve para nada; por isso a senha precisa
            ser longa (uma frase).
-   DADOS   Rotina e estudo continuam no Gist (rotina.js), como antes.
+   DADOS   Rotina e estudo vão para o mesmo repositório, em estado/
+           (rotina.js); o Gist antigo é lido uma vez, na migração.
    ARQUIVOS Livros (arq:), livros do leitor antigo (cont:) e áudio das
            aulas (aud:) vão para um repositório privado, <dono>/caderno-dados:
              livros/<id>.<ext>        arquivo do livro
@@ -103,12 +104,6 @@ const NUVEM = (() => {
       try { await api('/user/repos', { token, method: 'POST', body: { name: 'caderno-dados', private: true, auto_init: true, description: 'Arquivos do Caderno (livros e áudio das aulas). Não apagar.' } }); }
       catch (e2) { throw new Error('sem-repo'); }
     }
-    try { await api('/gists?per_page=1', { token }); } catch (e) { throw new Error(e.message === 'token' ? 'token' : 'sem-gist'); }
-    /* gravar no Gist: uma edição que não muda nada (a mesma descrição) */
-    if (sync.gistId){
-      try { await api('/gists/' + sync.gistId, { token, method: 'PATCH', body: { description: GIST_DESC } }); }
-      catch (e) { if (e.status === 403) throw new Error('sem-gist'); }
-    }
     try { await gravarChave(token, await cifra(senha, { token, dados })); }
     catch (e) { throw new Error(e.message === 'token' ? 'token' : 'sem-app'); }
     return { token, dados };
@@ -191,7 +186,7 @@ const NUVEM = (() => {
           try { await api(`/repos/${sync.dados}/contents/${caminhoApi(p)}`, { method: 'DELETE', body: { message: 'Caderno: apaga ' + p, sha: remoto.get(p).sha } }); } catch (e) { if (e.status !== 404 && e.status !== 409) throw e; }
           remoto.delete(p); est.feito++; avisa();
         }
-        est.total = remoto.size; est.ultimo = Date.now();
+        est.total = [...remoto.keys()].filter(p => !p.startsWith('estado/')).length; est.ultimo = Date.now();
       } catch (e) {
         sujo = true;
         est.erro = e.message === 'token' ? 'O token não alcança o repositório de arquivos.' : e.status === 403 || e.status === 404 ? 'Sem permissão no repositório caderno-dados (o token precisa de Contents: leitura e escrita).' : navigator.onLine === false ? 'Sem internet.' : 'Falha ao enviar arquivos (' + e.message + ').';
