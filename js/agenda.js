@@ -122,9 +122,20 @@ function renderAgenda(){
   const todos = h('details', { class: 'ag-todos', open: aberta, ontoggle: e => { try { localStorage.setItem('caderno-agenda-aberta', e.currentTarget.open ? '1' : '0'); } catch (err) {} } },
     h('summary', {}, h('span', { text: `Todos os blocos · ${tarefas.length}` }), h('span', { class: 'ag-dica', text: 'arraste para reorganizar' }), ico('chevron-down')),
     lista);
+  /* retroceder e avançar as horas: de hora cheia em hora cheia; o centro
+     mostra a hora vista e, num toque, volta para agora */
+  const passo = dir => {
+    const base = ref != null ? ref : dIni;
+    const v = dir > 0 ? (Math.floor(base / 60) + 1) * 60 : (Math.ceil(base / 60) - 1) * 60;
+    AG.ver = Math.max(dIni, Math.min(dFim, v)); renderAgenda();
+  };
+  const passos = h('div', { class: 'ag-passo', role: 'group', 'aria-label': 'Mudar a hora da agenda' },
+    h('button', { class: 'round', type: 'button', title: 'Uma hora antes', 'aria-label': 'Uma hora antes', disabled: ref != null && ref <= dIni, onclick: () => passo(-1) }, ico('chevron-left')),
+    h('button', { class: 'ag-passo-hora' + (vendo ? ' vendo' : ''), type: 'button', title: vendo ? (hoje ? 'Voltar para agora' : 'Ver o dia todo') : 'A hora de agora',
+      onclick: () => { AG.ver = null; renderAgenda(); } }, vendo ? fmtMin(ref) : hoje ? 'Agora' : 'Dia todo'),
+    h('button', { class: 'round', type: 'button', title: 'Uma hora depois', 'aria-label': 'Uma hora depois', disabled: ref != null && ref >= dFim, onclick: () => passo(1) }, ico('chevron-right')));
   box.replaceChildren(
-    h('div', { class: 'card-head' }, h('h2', { text: 'Agenda' }),
-      h('span', { class: 'pill-muted', text: `${fmtHora(ini.hora)} às ${fmtHora(fim.fim || fim.hora)}` })),
+    h('div', { class: 'card-head' }, h('h2', { text: 'Agenda' }), passos),
     agoraEl, linha, horas, depois, todos);
   if (typeof tiqueTarefa === 'function') tiqueTarefa();   // relógio do cronômetro já preenchido
   arrastoAgenda(lista);

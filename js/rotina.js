@@ -406,6 +406,50 @@ function renderTrack(){
       h('a', { href: ytMusicBusca(q), target: '_blank', rel: 'noopener', text: 'YouTube Music ↗' })));
 }
 
+/* Pintura do dia: uma obra do acervo do Paints (grbrands.com.br/paints), em
+   domínio público ou licença aberta do Wikimedia Commons. A cópia compacta
+   fica em data/pinturas.json (tools/pinturas.py). A ordem é embaralhada uma
+   vez, com semente fixa: o mesmo dia dá a mesma obra em todo aparelho, dias
+   seguidos não repetem o pintor, e só volta a primeira depois de todas. */
+let PINTURAS = null;
+async function pinturaDoDia(k){
+  if (!PINTURAS){
+    try { PINTURAS = (await (await fetch('data/pinturas.json')).json()).pinturas || []; } catch (e) { PINTURAS = []; }
+  }
+  const n = PINTURAS.length; if (!n) return null;
+  if (!pinturaDoDia.ordem || pinturaDoDia.ordem.length !== n){
+    let x = 20260101; const rnd = () => { x |= 0; x = x + 0x6D2B79F5 | 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const o = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    pinturaDoDia.ordem = o;
+  }
+  const [y, m, d] = k.split('-').map(Number);
+  const dia = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5);
+  const i = ((dia % n) + n) % n;
+  return { ...PINTURAS[pinturaDoDia.ordem[i]], i, total: n };
+}
+async function renderPintura(){
+  const box = $('#pintura'); if (!box) return;
+  const dia = viewDay, q = await pinturaDoDia(dia);
+  if (dia !== viewDay) return;                       // trocou de dia enquanto carregava
+  box.hidden = !q; if (!q) return;
+  const img = h('img', { src: q.img, alt: `${q.t}, de ${q.a}`, loading: 'lazy', decoding: 'async', width: q.w || null, height: q.h || null,
+    onerror: () => fig.classList.add('sem-imagem') });
+  const fig = h('a', { class: 'pintura-fig', href: q.url, target: '_blank', rel: 'noopener', title: 'Ver a obra no Wikimedia Commons' }, img);
+  box.replaceChildren(fig,
+    h('div', { class: 'pintura-txt' },
+      h('span', { class: 'eyebrow', text: `Pintura do dia · ${q.i + 1} de ${q.total}` }),
+      h('h3', { text: q.t }),
+      h('p', { class: 'pintura-quem', text: [q.a, q.y].filter(Boolean).join(' · ') }),
+      q.m ? h('p', { class: 'pintura-onde', text: q.m }) : null,
+      q.n ? h('p', { class: 'pintura-nota', text: q.n }) : null,
+      q.ouvir ? h('p', { class: 'pintura-ouvir' }, h('span', { text: 'Para ouvir junto' }),
+        h('a', { href: q.ouvir.url, target: '_blank', rel: 'noopener', text: `${q.ouvir.t}${q.ouvir.c ? ', ' + q.ouvir.c : ''} ↗` })) : null,
+      h('div', { class: 'pintura-links' },
+        h('a', { href: 'https://grbrands.com.br/paints/', target: '_blank', rel: 'noopener', text: 'Abrir o Paints ↗' }),
+        h('a', { href: q.url, target: '_blank', rel: 'noopener', text: 'Commons ↗' }),
+        q.lic ? h('span', { class: 'pintura-lic', text: q.lic }) : null)));
+}
+
 /* ---------- HOJE ---------- */
 function renderToday(){
   if (typeof renderStudyToday === 'function') renderStudyToday();
@@ -424,6 +468,7 @@ function renderToday(){
   const st = paintTodayStats();
 
   renderTrack();
+  renderPintura();
   if (typeof renderAgenda === 'function') renderAgenda();
   const list = $('#todayList');
   list.replaceChildren();

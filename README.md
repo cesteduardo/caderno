@@ -212,3 +212,18 @@ e depois Ajustes → Backup → Importar backup.
 - **Dock só de ícones**: toque longo mostra o nome da aba (sem abri-la).
 - **Desempenho medido**: primeira pintura em 160–260 ms no celular com CPU 4× mais
   lenta; cerca de 173 KB de JS comprimido na primeira visita, depois do cache.
+
+## Hoje
+
+- **Cabeçalho** no desenho do Caderno original: "Hoje." grande, o anel do progresso do
+  dia e quatro blocos (minutos concluídos, planejados, restantes e tarefas).
+- **Álbum do dia** (`js/discoteca.js`) e **Pintura do dia**: uma obra do acervo do
+  [Paints](https://grbrands.com.br/paints/), em domínio público ou licença aberta do
+  Wikimedia Commons, com a música que o Paints põe junto. A cópia compacta fica em
+  `data/pinturas.json`; para atualizar quando o acervo crescer:
+  `python3 tools/pinturas.py`. A ordem é embaralhada uma vez (semente fixa): o mesmo
+  dia dá a mesma obra em todo aparelho, e só se repete depois de passar por todas.
+- **Agenda**: o que é agora, a linha do dia e o que vem depois. ‹ › no alto retrocedem
+  e avançam de hora em hora; arrastar na linha (ou as setas do teclado) escolhe
+  qualquer hora; Esc ou "Voltar para agora" volta. A grade que se arrasta para
+  reorganizar o dia fica em "Todos os blocos".
