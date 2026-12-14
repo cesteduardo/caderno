@@ -354,22 +354,55 @@ $('#navNuvem').addEventListener('click', () => go('ajustes', 'sync'));
 /* ---------- Ajustes: tudo o que se configura, num lugar só ----------
    Aparência, sincronização, backup, Caderno antigo, atalhos e versão.
    Ajustes do leitor continuam no Aa, onde fazem sentido. */
+/* atalhos: a ação à esquerda, as teclas à direita (como nos menus do sistema) */
 const ATALHOS = [
-  ['Em qualquer tela', [['Ctrl O', 'Ir para um livro, nota, aula ou ação'], ['Esc', 'Fecha o painel ou a janela aberta']]],
-  ['Lendo', [['→ · PgDn · Espaço', 'Próxima página'], ['← · PgUp', 'Página anterior'], ['Ctrl F', 'Buscar no livro'], ['Esc', 'Fecha o painel; sai da tela cheia']]],
-  ['Revisando', [['Espaço · Enter', 'Mostra a resposta'], ['1 · 2 · 3 · 4', 'De novo · Difícil · Bom · Fácil'], ['Espaço', 'Bom, depois da resposta']]],
-  ['Gravando uma aula', [['M', 'Marca o momento']]],
-  ['No Foco', [['Espaço', 'Pausa e retoma'], ['Esc', 'Sai do foco']]],
+  ['Em qualquer tela', [['Ir para um livro, nota, aula ou ação', 'Ctrl+O'], ['Fechar o painel ou a janela', 'Esc']]],
+  ['Lendo', [['Próxima página', '→ / PgDn / Espaço'], ['Página anterior', '← / PgUp'], ['Buscar no livro', 'Ctrl+F'], ['Fechar o painel; sair da tela cheia', 'Esc']]],
+  ['Revisando', [['Mostrar a resposta', 'Espaço / Enter'], ['Avaliar: de novo, difícil, bom, fácil', '1–4'], ['Avaliar como bom', 'Espaço']]],
+  ['Gravando uma aula', [['Marcar o momento', 'M']]],
+  ['No Foco', [['Pausar e retomar', 'Espaço'], ['Sair do foco', 'Esc']]],
 ];
+/* "Ctrl+O" vira [Ctrl][O]; "a / b" vira alternativas separadas por uma barra discreta */
+const teclas = t => t.split(' / ').flatMap((alt, i) => [i ? h('span', { class: 'aj-ou', text: 'ou' }) : null,
+  h('span', { class: 'aj-combo' }, ...alt.split('+').map(k => h('kbd', { text: k })))]);
+function pintaAtalhos(){
+  const box = $('#ajAtalhos'); if (box.childElementCount) return;
+  box.append(...ATALHOS.map(([grupo, itens]) => h('section', { class: 'aj-grupo' },
+    h('h3', { text: grupo }),
+    h('table', { class: 'aj-tab' }, h('tbody', {}, ...itens.map(([acao, k]) =>
+      h('tr', {}, h('th', { scope: 'row', text: acao }), h('td', {}, ...teclas(k)))))))));
+}
+/* Sobre: o estado do app neste aparelho, em linhas de fato */
+async function pintaSobre(){
+  const box = $('#ajSobre');
+  const linha = (nome, valor, extra) => h('div', { class: 'aj-linha' }, h('b', { text: nome }), h('span', { class: 'aj-valor' }, valor, extra || null));
+  let versao = '—';
+  try { const m = /caderno-v(\d+)/.exec(await (await fetch('sw.js', { cache: 'no-store' })).text()); if (m) versao = 'v' + m[1]; } catch (e) {}
+  const offline = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  let uso = null, protegido = null;
+  try { const e = await navigator.storage.estimate(); uso = e.usage; } catch (e) {}
+  try { protegido = await navigator.storage.persisted(); } catch (e) {}
+  const mb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(n < 1e8 ? 1 : 0).replace('.', ',') + ' MB';
+  const proteger = protegido === false ? h('button', { class: 'btn ghost small', type: 'button', text: 'Proteger', onclick: async () => {
+    const ok = await navigator.storage.persist().catch(() => false);
+    toast(ok ? 'Pronto: o navegador não apaga mais os livros e áudios deste aparelho por falta de espaço.' : 'O navegador não deixou agora. Instalar o Caderno como app costuma liberar a proteção.');
+    pintaSobre();
+  } }) : null;
+  box.replaceChildren(
+    linha('Versão', versao),
+    linha('Funciona sem internet', offline ? 'Sim, guardado neste aparelho' : 'Depois da primeira visita completa'),
+    linha('Onde ficam os dados', typeof sync !== 'undefined' && sync.dados ? 'Neste aparelho e no seu GitHub (privado)' : typeof sync !== 'undefined' && sync.token ? 'Neste aparelho e no seu Gist' : 'Só neste aparelho'),
+    uso != null ? linha('Espaço usado', mb(uso) + ' com livros, áudios e dados') : null,
+    protegido != null ? linha('Armazenamento protegido', protegido ? 'Sim: o navegador não apaga por falta de espaço' : 'Não: pode ser apagado se faltar espaço', proteger) : null,
+    linha('Código-fonte', h('a', { href: 'https://github.com/cesteduardo/caderno', target: '_blank', rel: 'noopener', text: 'github.com/cesteduardo/caderno ↗' })),
+    linha('Desenvolvido por', h('a', { href: 'https://grbrands.com.br', target: '_blank', rel: 'noopener', text: 'GR Brands ↗' })));
+}
 function renderAjustes(sec){
   aparMonta($('#ajAparencia'));
   renderSyncCard();
   pintarBackup();
-  const dl = $('#ajAtalhos');
-  if (!dl.childElementCount) dl.append(...ATALHOS.map(([grupo, itens]) => h('div', { class: 'aj-grupo' },
-    h('h3', { text: grupo }),
-    ...itens.map(([k, o]) => h('div', { class: 'aj-at' }, h('dt', {}, ...k.split(' · ').flatMap((x, i) => [i ? ' ou ' : null, h('kbd', { text: x })])), h('dd', { text: o }))))));
-  caches?.keys?.().then(ks => { const v = ks.find(k => k.startsWith('caderno-v')); if (v) $('#ajVersao').textContent = v.slice(8) + ' · guardada para funcionar sem internet'; }).catch(() => {});
+  pintaAtalhos();
+  pintaSobre();
   if (sec) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('aj-' + sec)?.scrollIntoView({ block: 'start', behavior: 'smooth' })));
 }
 VIEWS.ajustes = renderAjustes;
