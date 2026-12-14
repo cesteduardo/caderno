@@ -64,34 +64,39 @@ button{background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
 ::selection{background:rgba(43,127,255,.18)}
+/* no escuro, a seleção de texto é cinza (o azul some no preto) */
+:root[data-tema="escuro"] ::selection{background:rgba(255,255,255,.24)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) ::selection{background:rgba(255,255,255,.24)} }
 :focus-visible{outline:0;box-shadow:0 0 0 3px rgba(43,127,255,.45)}
 b,dd,.stat b{font-variant-numeric:tabular-nums}
-/* ── modo escuro: o papel escuro do Escritor ──────────────────
+/* ── modo escuro: preto de verdade ─────────────────────────
+   Fundo #000 (OLED), blocos em cinzas escuros que sobem um degrau
+   por camada (#161618 → #1f1f22 → #2a2a2d), seleção em cinza.
    Segue o sistema; o botão de tema na barra fixa claro ou escuro
    (data-tema no <html>, gravado neste aparelho). */
-:root[data-tema="escuro"]{--papel:#191a1c;--tinta:#e6e6e9;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a9a9ae;--r3:#7d7d83;--fio:#2d2e32;
-  --preench:rgba(255,255,255,.06);--preench-2:rgba(255,255,255,.1);
-  --material:rgba(38,39,42,.86);--cartao:#2b2c30;
+:root[data-tema="escuro"]{--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
+  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+  --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
+  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#212225;--surface-2:#2a2b2f;--ink-2:#cacace;--borda-check:#55565c;
+  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;}
-@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--papel:#191a1c;--tinta:#e6e6e9;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a9a9ae;--r3:#7d7d83;--fio:#2d2e32;
-  --preench:rgba(255,255,255,.06);--preench-2:rgba(255,255,255,.1);
-  --material:rgba(38,39,42,.86);--cartao:#2b2c30;
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
+  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+  --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
+  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#212225;--surface-2:#2a2b2f;--ink-2:#cacace;--borda-check:#55565c;
+  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;} }
 /* cartões que flutuam sobre o leitor no tema Noite também ficam escuros */
-body[data-rdtheme="noite"] :is(.selbar,.toast,.modal){--papel:#191a1c;--tinta:#e6e6e9;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a9a9ae;--r3:#7d7d83;--fio:#2d2e32;
-  --preench:rgba(255,255,255,.06);--preench-2:rgba(255,255,255,.1);
-  --material:rgba(38,39,42,.86);--cartao:#2b2c30;
+body[data-rdtheme="noite"] :is(.selbar,.toast,.modal){--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
+  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+  --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
+  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#212225;--surface-2:#2a2b2f;--ink-2:#cacace;--borda-check:#55565c;
+  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;}
 
@@ -403,15 +408,25 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
 .hrow-val b{color:var(--ink);font-weight:500}
 
 /* rodapé */
-.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:46px;padding:23px 0 41px;font-size:14px;color:var(--r3);box-shadow:0 -1px 0 var(--fio)}
 /* crédito: "Desenvolvido por [símbolo] GR Brands." em Inter, ponto vermelho */
-.credito{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:0;margin-top:14px;padding-top:18px;box-shadow:0 -1px 0 var(--fio);font-family:"Inter",sans-serif;font-size:14px;color:var(--r3);transition:color .15s}
+/* ── rodapé: um painel calmo, a frase à esquerda e as ações à direita ── */
+.foot{display:flex;flex-direction:column;gap:20px;margin-top:56px;padding:0 0 36px;font-size:14px;color:var(--r3)}
+.foot-painel{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;
+  background:var(--surface);border-radius:var(--r-xl);padding:20px 22px 20px 26px}
+.foot-frase{display:flex;flex-direction:column;gap:8px;min-width:0}
+.foot-frase p{font-size:15.5px;font-weight:500;color:var(--ink-2);letter-spacing:-.01em;text-wrap:balance}
+.foot-estado{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13.5px}
+.foot-actions{display:flex;gap:6px;flex-wrap:wrap}
+.foot-actions button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;
+  background:var(--cartao);box-shadow:var(--shadow);font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap;
+  transition:background .2s,color .2s,transform .12s var(--ease)}
+.foot-actions button svg.ic{width:16px;height:16px;color:var(--r3)}
+.foot-actions button:active{transform:scale(.97)}
+.credito{display:flex;align-items:center;justify-content:center;gap:0;font-family:"Inter",sans-serif;font-size:14px;color:var(--r3);transition:color .15s}
 .credito .gr-ico{width:1.5em;height:1.5em;margin:0 .35em 0 .4em;flex:none;color:var(--tinta)}
 .credito b{font-weight:700;color:var(--tinta);letter-spacing:-.01em}
 .credito-ponto{color:#E3362E}
 .credito:hover{color:var(--r2)}
-.foot-actions{display:flex;gap:18px}
-.foot-actions button{font-size:15px;color:var(--muted);transition:color .2s}
 
 /* =====================================================================
    Responsivo
@@ -440,12 +455,13 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
   .nav-tabs button svg.ic{display:block;width:22px;height:22px}
   .nav-tabs .nav-ind{height:52px}
   .view{padding-top:18px}
-  /* rodapé centralizado: a frase, as ações em pílulas que não quebram e o crédito */
-  .foot{flex-direction:column;justify-content:center;text-align:center;gap:16px;padding-bottom:125px}
-  .foot-actions{flex-wrap:wrap;justify-content:center;gap:8px}
-  .foot-actions button,.foot-actions .sync-foot{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;background:var(--preench);font-size:14px;white-space:nowrap}
-  .foot-actions .sync-foot{flex-basis:100%;justify-content:center;height:auto;padding:0;background:none}
-  .credito{align-self:stretch;margin-top:4px}
+  /* rodapé no celular: o painel empilhado; as pílulas crescem para dividir a linha
+     e, se não couberem, a última desce inteira — nunca vaza o texto */
+  .foot{margin-top:40px;padding-bottom:118px}
+  .foot-painel{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px 16px}
+  .foot-estado{justify-content:center}
+  .foot-actions{justify-content:center}
+  .foot-actions button{flex:1 1 auto;justify-content:center;padding:0 14px;font-size:13.5px;height:38px}
 
   /* Hoje: a data embaixo do "Hoje" e os dias ao lado, numa linha só */
   .hero-linha{flex-wrap:nowrap;align-items:flex-end}
@@ -481,8 +497,24 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
   .plan-facts dt{font-size:13px}
   .stepper{grid-template-columns:1fr 1fr}
   .steps .x{opacity:1}
-  .filters{display:grid;grid-template-columns:1fr 1fr;border-radius:25px}
-  .filters button{padding:10px 11px}
+  /* filtros numa linha só, que rola de lado se não couber (antes viravam duas) */
+  .filters{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:none;white-space:nowrap;padding:8px 13px}
+  /* planos: menos margem em cada camada, para o texto ganhar a largura */
+  .plan.card{padding:18px 16px}
+  .plan > .bar{margin:18px 0 16px}
+  .plan-facts{gap:7px;margin-bottom:16px}
+  .plan-facts div{padding:11px 12px}
+  .plan-facts dd{font-size:15px;white-space:nowrap}
+  .plan-facts dt{font-size:12.5px}
+  .stepper{gap:7px}
+  .phase{padding:13px 14px 15px}
+  .phase-name{font-size:16px}
+  .phase .tag{top:11px;right:11px;font-size:12px;padding:2px 8px}
+  .steps-box{padding:5px}
+  .steps-head{padding:10px 12px 4px}
+  .steps .row{padding:12px}
 
   .advice-grid{grid-template-columns:1fr}
   .idx{grid-template-columns:minmax(0,1fr) 41px}
@@ -602,7 +634,8 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
   .steps .row:hover{background:var(--surface);box-shadow:none}
   .steps .row:hover .x{opacity:1}
   a.idx:hover .arrow{background:var(--acento);color:#fff;transform:rotate(-45deg)}
-  .foot-actions button:hover{color:var(--tinta)}
+  .foot-actions button:hover{color:var(--tinta);background:var(--surface-2)}
+  .sync-foot:hover{color:var(--ink-2)}
   .toast button:hover{background:var(--preench-2)}
   .track-links a:hover{background:var(--surface-2)}
   .cycle-week a:hover b{text-decoration:underline;text-underline-offset:3px}
@@ -637,6 +670,12 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
 .nav-ind{position:absolute;top:0;height:40px;left:0;width:0;border-radius:999px;background:var(--tinta);z-index:-1;
   transition:transform .42s cubic-bezier(.34,1.16,.5,1),width .42s cubic-bezier(.34,1.16,.5,1)}
 .nav-ind.no-anim{transition:none}
+/* no escuro a pílula ativa é cinza, como as outras seleções (branca gritava no preto) */
+:root[data-tema="escuro"] .nav-ind{background:#3a3a3e}
+:root[data-tema="escuro"] .nav-tabs button[aria-current="page"]{color:var(--tinta)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .nav-ind{background:#3a3a3e}
+  :root:not([data-tema="claro"]) .nav-tabs button[aria-current="page"]{color:var(--tinta)} }
 .nav button{position:relative;transition:color .2s,background .15s,transform .12s var(--ease)}
 
 /* troca de aba: só opacidade e um deslocamento curto */
@@ -674,7 +713,7 @@ button,label,summary,.chip,.nav{-webkit-user-select:none;user-select:none}
 .sync-senha .sync-steps{margin-top:0}
 .sync-campos{display:grid;gap:9px;max-width:520px}
 #syncCard .sync-form{max-width:560px;margin-top:16px}
-.sync-foot{display:inline-flex;align-items:center;gap:8px}
+.sync-foot{display:inline-flex;align-items:center;gap:7px;font-size:inherit;color:var(--r2);cursor:pointer}
 .sync-foot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--borda-check)}
 .sync-foot[data-state="ok"]::before{background:var(--green)}
 .sync-foot[data-state="busy"]::before{background:#e2ac0a}
