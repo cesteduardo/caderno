@@ -142,6 +142,9 @@ estão.
   **Ajustes pessoais** (`js/ajustes.js`): mudanças de rotina pedidas pelo dono
   vêm no código e rodam uma vez, no primeiro aparelho que abrir o app (depois de
   mesclar com o Gist); a sincronização leva o resultado aos outros.
+  Em 14/12 entraram assim os **planos do Caderno do site** (grbrands.com.br/caderno,
+  em `data/rotina.json`): cada plano do site substitui o da mesma área, e as etapas
+  já marcadas continuam marcadas; planos de áreas que o site não tem ficam.
   **Rotina do dono** (`data/rotina.json`): rotina, planos e perfil (áreas, textos,
   recursos) do Caderno do site, com o plano Programador Web sobre o currículo Full
   Stack do freeCodeCamp (v9). Entra sozinha num Caderno vazio; num que já tem

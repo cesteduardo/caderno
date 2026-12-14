@@ -183,10 +183,45 @@ function ajusteHorarios20261206(s){
   if (trab && !trab.at) trab.at = '10:30';
 }
 
+/* 14/12/2026: os planos do Caderno do site (grbrands.com.br/caderno, em
+   data/rotina.json) passam a valer também num Caderno que já tinha rotina
+   (pedido do dono). Cada plano do site entra inteiro (nome, meta, status,
+   fases, guia); o que já existia na mesma área é substituído, mas as etapas
+   marcadas continuam marcadas (achadas pelo id ou pelo texto). Planos de
+   outras áreas, que o site não tem, ficam. As áreas que faltarem entram. */
+function ajustePlanos20261214(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const norm = x => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (d.perfil && Array.isArray(d.perfil.areas)){
+    if (!(s.perfil && Array.isArray(s.perfil.areas) && s.perfil.areas.length)) s.perfil = { ...(s.perfil || {}), areas: copia(AREAS_PADRAO) };
+    for (const a of d.perfil.areas) if (!s.perfil.areas.some(x => x.id === a.id)) s.perfil.areas.push(copia(a));
+    s.perfil.t = Date.now();
+  }
+  s.plans = Array.isArray(s.plans) ? s.plans : [];
+  for (const novo of d.plans){
+    const i = s.plans.findIndex(p => p.id === novo.id || p.area === novo.area);
+    const velho = i >= 0 ? s.plans[i] : null;
+    const p = copia(novo);
+    if (velho){
+      const feitas = new Map();
+      for (const ph of velho.phases || []) for (const st of ph.steps || []) if (st.done){ feitas.set(st.id, st); feitas.set(norm(st.text), st); }
+      for (const ph of p.phases || []) for (const st of ph.steps || []){
+        const v = feitas.get(st.id) || feitas.get(norm(st.text));
+        if (v) Object.assign(st, { ...v, id: st.id, text: st.text });
+      }
+      p.id = velho.id;
+      s.plans[i] = p;
+    } else s.plans.push(p);
+  }
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
   ['horarios-2026-12-06', ajusteHorarios20261206],
+  ['planos-2026-12-14', ajustePlanos20261214],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */
