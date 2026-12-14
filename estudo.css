@@ -428,20 +428,21 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .aa-tip{margin-top:9px}
 
 /* PDF */
-.rd-stage.pdf{overflow:hidden}
+.rd-stage.pdf{overflow:hidden;background:color-mix(in srgb,var(--rd-ink) 6%,var(--rd-bg))}  /* a folha se destaca da mesa */
 .pdf-scroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.pdf-pages{display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px 0 46px;min-width:min-content}
-.pdf-pg{position:relative;flex:none;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 11px 34px -21px rgba(0,0,0,.35)}
+.pdf-pages{display:flex;flex-direction:column;align-items:center;gap:36px;padding:18px 0 52px;min-width:min-content}
+.pdf-pg{position:relative;flex:none;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.1),0 8px 24px -14px rgba(0,0,0,.3)}
 /* PDF, uma página por vez: lado a lado, centrada, sem rolagem lateral solta */
 .rd-stage.pdf-uma .pdf-scroll{overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom}
-.rd-stage.pdf-uma .pdf-pages{flex-direction:row;align-items:center;gap:40px;width:max-content;min-height:100%;padding-top:10px;padding-bottom:22px;box-sizing:border-box}
-.rd-stage.pdf-uma .pdf-num{bottom:-4px}
+.rd-stage.pdf-uma .pdf-pages{flex-direction:row;align-items:center;gap:40px;width:max-content;min-height:100%;padding-top:10px;padding-bottom:38px;box-sizing:border-box}
 .rd-stage.pdf-uma .pdf-pg{opacity:.32;transition:opacity .3s var(--ease)}
 .rd-stage.pdf-uma .pdf-pg.atual{opacity:1}
 .reader[data-theme="noite"] .pdf-pg canvas{filter:invert(.9) hue-rotate(180deg)}
+.reader[data-theme="noite"] .rd-stage.pdf{background:#080808}  /* no Noite a mesa fica abaixo da página invertida */
 .reader[data-theme="sepia"] .pdf-pg canvas{filter:sepia(.35)}
 .pdf-pg canvas{position:absolute;top:0;left:0}
-.pdf-num{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);font-size:13px;color:var(--rd-mute)}
+/* número no meio do respiro entre as páginas (36 px): nem colado numa, nem na outra */
+.pdf-num{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:12px;line-height:12px;font-weight:500;letter-spacing:.02em;color:var(--rd-r3);font-variant-numeric:tabular-nums;pointer-events:none}
 .hl-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
 .hl-layer i{position:absolute;mix-blend-mode:multiply;border-radius:2px}
 .hl-layer i.s-marca{background:var(--hb)}
