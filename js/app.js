@@ -434,11 +434,12 @@ marcaRolagem();
    Tudo vira atributo no <html> (data-tema, data-cor, data-fundo) e fica
    gravado neste aparelho; o script no <head> do index.html aplica antes
    de pintar. O CSS faz o resto (camada de escolhas no topo do style.css). */
-const TEMAS = [['auto', 'sun-moon', 'Automático', 'Tema automático (segue o sistema)'], ['claro', 'sun', 'Claro', 'Tema claro'], ['escuro', 'moon', 'Escuro', 'Tema escuro']];
+const TEMAS = [['auto', 'sun-moon', 'Auto', 'Tema automático (segue o sistema)'], ['claro', 'sun', 'Claro', 'Tema claro'], ['escuro', 'moon', 'Escuro', 'Tema escuro']];
 const CORES = [['azul', 'Azul', '#2b7fff', '#4d9dff'], ['indigo', 'Índigo', '#5b5bd6', '#8583ff'], ['violeta', 'Violeta', '#8e4ad9', '#b98af5'],
   ['rosa', 'Rosa', '#e0367f', '#ff6fa8'], ['vermelho', 'Vermelho', '#e03a3a', '#ff6b66'], ['laranja', 'Laranja', '#d9640b', '#ff9f45'],
   ['verde', 'Verde', '#17914e', '#3fcf7f'], ['petroleo', 'Petróleo', '#0d8a8f', '#3cc8cc'], ['grafite', 'Grafite', '#55555c', '#a7a7ae']];
-const FUNDOS = [['neutro', 'Neutro', '#f5f5f7', '#161618'], ['quente', 'Quente', '#f5f1ea', '#1a1714'], ['frio', 'Frio', '#f1f4f9', '#13161b']];
+// a amostra diz a temperatura (no escuro os três tons são quase o mesmo preto)
+const FUNDOS = [['neutro', 'Neutro', '#a1a1a8', '#8e8e95'], ['quente', 'Quente', '#d2b48c', '#c8a77c'], ['frio', 'Frio', '#8fa9cc', '#7f9cc4']];
 const APAR = { tema: ['caderno-tema', 'auto'], cor: ['caderno-cor', 'azul'], fundo: ['caderno-fundo', 'neutro'] };
 const aparLe = k => { try { return localStorage.getItem(APAR[k][0]) || APAR[k][1]; } catch (e) { return APAR[k][1]; } };
 function aparGrava(k, v){
@@ -463,7 +464,7 @@ function aparMonta(){
   const nome = (lista, v) => (lista.find(x => x[0] === v) || lista[0]);
   // um só controle para Tema e Fundo: segmentado, com um sinal antes do nome
   const seg = (id, rot, lista, atual, k, sinal) => h('div', { class: 'seg', id, role: 'radiogroup', 'aria-label': rot }, lista.map(x =>
-    h('button', { type: 'button', class: x[0] === atual ? 'on' : '', role: 'radio', 'aria-checked': String(x[0] === atual), onclick: () => aparGrava(k, x[0]) }, [sinal(x), x[2]])));
+    h('button', { type: 'button', class: x[0] === atual ? 'on' : '', role: 'radio', 'aria-checked': String(x[0] === atual), title: x[3] || null, onclick: () => aparGrava(k, x[0]) }, [sinal(x), x[2]])));
   const cab = (rot, valor) => h('div', { class: 'apar-cab' }, [h('span', { text: rot }), valor ? h('b', { text: valor }) : null]);
   aparEl.replaceChildren(
     h('div', { class: 'apar-sec' }, [cab('Tema'),
