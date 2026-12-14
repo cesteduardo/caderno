@@ -1092,3 +1092,38 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
   .pintura-links a{flex:1;justify-content:center;white-space:nowrap}
   .pintura-lic{flex-basis:100%;order:3}
 }
+/* Pintura do dia, compacta: a moldura segue a proporção da obra (altura fixa,
+   largura livre até um limite), sem painel cinza em volta; o texto encosta nela */
+.pintura{grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,2.4vw,28px);align-items:center;padding:14px}
+.pintura-fig{display:block;min-height:0;max-height:none;background:none;border-radius:10px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 26px -14px rgba(0,0,0,.4)}
+.pintura-fig img{width:auto;height:clamp(200px,20vw,260px);max-height:none;max-width:min(44vw,440px);object-fit:cover}
+.pintura-txt{gap:4px;padding:4px 6px 4px 0}
+.pintura-txt h3{margin-top:4px;font-size:clamp(20px,2vw,24px)}
+.pintura-quem{font-size:15px}
+.pintura-onde{font-size:13.5px}
+.pintura-nota{margin-top:6px;font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pintura-ouvir{margin-top:8px;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14px}
+.pintura-links{margin-top:12px}
+.pintura-links a{height:34px;padding:0 13px;font-size:13.5px}
+@media (max-width:760px){
+  /* no celular: a obra em cima, centrada, numa altura contida */
+  .pintura{grid-template-columns:1fr;gap:14px;padding:12px 12px 16px}
+  .pintura-fig{justify-self:center;max-width:100%}
+  .pintura-fig img{height:auto;max-height:42vh;width:auto;max-width:100%}
+  .pintura-txt{padding:0 4px}
+}
+@media (max-width:760px){ .pintura-fig img{max-height:230px} .pintura-nota{-webkit-line-clamp:2} }
+.pintura-cab{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* celular: miniatura da obra ao lado da ficha; nota, música e ações embaixo, na largura toda */
+@media (max-width:760px){
+  .pintura{grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:10px;align-items:center;padding:12px 12px 14px}
+  .pintura-txt{display:contents}
+  .pintura-fig{grid-column:1;grid-row:1;justify-self:start}
+  .pintura-fig img{height:132px;max-height:none;width:auto;max-width:34vw;object-fit:cover}
+  .pintura-cab{grid-column:2;grid-row:1;padding-right:4px}
+  .pintura-cab h3{font-size:18.5px;line-height:1.2}
+  .pintura-quem{font-size:14px}
+  .pintura-onde{font-size:12.5px}
+  .pintura-nota,.pintura-ouvir,.pintura-links{grid-column:1 / -1;margin-top:0;padding:0 2px}
+}
