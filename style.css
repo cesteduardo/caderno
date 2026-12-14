@@ -880,24 +880,71 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
   .topo-cel .nav-brand{font-size:16px}
 }
 
-#v-ajustes{max-width:860px;margin-inline:auto}  /* página de leitura: centrada na tela larga */
-.aj-indice{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 6px}
-.aj-indice a{padding:6px 13px;border-radius:999px;background:var(--preench);font-size:14px;font-weight:500;color:var(--r2);transition:background .2s,color .2s}
-@media (hover:hover) and (pointer:fine){ .aj-indice a:hover{background:var(--preench-2);color:var(--tinta)} }
-#v-ajustes .card{scroll-margin-top:calc(var(--barra) + 20px)}
-@media (max-width:760px){ #v-ajustes .card{scroll-margin-top:16px} .aj-indice{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * var(--pad));padding-right:var(--pad)} .aj-indice a{flex:none} }
-.aj-txt{font-size:15.5px;line-height:1.55;color:var(--ink-2);max-width:64ch}
-.aj-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.aj-acoes .btn svg.ic,.aj-sub .btn svg.ic{width:17px;height:17px}
-.aj-sub{margin-top:24px;padding-top:20px;border-top:1px solid var(--fio)}
-.aj-sub h3{font-size:16px;font-weight:600;margin-bottom:6px}
-.aj-sub .btn{margin-top:14px}
+/* Ajustes: lateral fixa + conteúdo, centrados na tela larga */
+#v-ajustes{max-width:1060px;margin-inline:auto}
+#v-ajustes .page-head{margin-bottom:22px}
+.aj-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+.aj-indice{position:sticky;top:calc(var(--barra) + 26px);display:flex;flex-direction:column;gap:2px}
+.aj-indice a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:11px;font-size:15px;font-weight:500;color:var(--r2);transition:background .2s,color .2s}
+.aj-indice a svg.ic{width:18px;height:18px;flex:none;color:var(--r3);transition:color .2s}
+.aj-indice a[aria-current]{background:var(--surface);color:var(--tinta)}
+.aj-indice a[aria-current] svg.ic{color:var(--acento)}
+@media (hover:hover) and (pointer:fine){ .aj-indice a:not([aria-current]):hover{background:var(--preench);color:var(--tinta)} }
+.aj-conteudo{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.aj-conteudo .card{margin-top:0}
+#v-ajustes .aj-card{scroll-margin-top:calc(var(--barra) + 22px)}
+/* cabeçalho de cartão: ícone, título e para que serve */
+.aj-cab{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.aj-cab > div{flex:1;min-width:0}
+.aj-cab h2{font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.aj-cab p{margin-top:3px;font-size:14.5px;line-height:1.5;color:var(--r2);max-width:60ch}
+.aj-cab .pill-muted{flex:none;margin-top:2px}
+.aj-ico{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;
+  background:color-mix(in srgb,var(--acento) 13%,transparent);color:var(--acento)}
+.aj-ico svg.ic{width:19px;height:19px}
+/* linhas: texto à esquerda, ação à direita, separadas por fio fino */
+.aj-linhas{display:flex;flex-direction:column}
+.aj-linha{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0}
+.aj-linha + .aj-linha{border-top:1px solid var(--fio)}
+.aj-linha:first-child{padding-top:0}
+.aj-linha:last-child{padding-bottom:0}
+.aj-linha > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.aj-linha b{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.aj-linha span{font-size:14px;line-height:1.5;color:var(--r2);max-width:58ch}
+.aj-linha .btn{flex:none;min-width:118px}
+.aj-linha .btn svg.ic{width:17px;height:17px}
+/* a sincronização usa o próprio cartão: o texto de abertura dela já está no cabeçalho */
+#aj-sync .sync-lead{display:none}
+@media (max-width:900px){
+  .aj-layout{grid-template-columns:1fr;gap:14px}
+  /* a lateral vira uma faixa presa no alto, que rola de lado */
+  .aj-indice{top:calc(var(--barra) + 10px);z-index:5;flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;
+    margin:0 calc(-1 * var(--pad));padding:8px var(--pad);background:color-mix(in srgb,var(--papel) 88%,transparent);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .aj-indice::-webkit-scrollbar{display:none}
+  .aj-indice a{flex:none;padding:7px 13px;border-radius:999px;font-size:14px;background:var(--preench)}
+  .aj-indice a svg.ic{width:16px;height:16px}
+  .aj-indice a[aria-current]{background:var(--tinta);color:var(--papel)}
+  .aj-indice a[aria-current] svg.ic{color:var(--papel)}
+  #v-ajustes .aj-card{scroll-margin-top:calc(var(--barra) + 70px)}
+}
+@media (max-width:760px){
+  .aj-indice{top:0}
+  #v-ajustes .aj-card{scroll-margin-top:64px}
+  .aj-cab{gap:12px;margin-bottom:16px}
+  .aj-ico{width:34px;height:34px;border-radius:10px}
+  .aj-cab .pill-muted{display:none}
+  /* linhas empilham: texto em cima, o botão embaixo, na largura toda */
+  .aj-linha{flex-direction:column;align-items:stretch;gap:10px}
+  .aj-linha .btn{width:100%}
+}
 /* aparência embutida: o mesmo conteúdo do painel, sem ser pop-up */
-.apar.apar-embutido{position:static;width:auto;max-width:440px;padding:0;background:none;box-shadow:none;animation:none;border-radius:0}
+.apar.apar-embutido{position:static;width:auto;max-width:none;padding:0;background:none;box-shadow:none;animation:none;border-radius:0}
 :root[data-tema="escuro"] .apar.apar-embutido{background:none}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar.apar-embutido{background:none} }
 .apar-embutido .apar-linha:first-child{padding-top:0}
-.apar-embutido .apar-cores{padding-left:4px;padding-right:4px}
+.apar-embutido .apar-cores{flex-wrap:wrap;justify-content:flex-start;gap:12px 14px;padding-left:4px;padding-right:4px}
+.apar-embutido .apar-nome-l{justify-content:flex-start;gap:10px}
 /* atalhos */
 .aj-atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px 32px}
 .aj-grupo h3{font-size:13px;font-weight:600;color:var(--r3);margin-bottom:8px}
@@ -914,3 +961,5 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
 @media (hover:hover) and (pointer:fine){ .lead-ajuda:hover{background:var(--preench);color:var(--tinta)} }
 .page-head .lead[hidden]{display:none}
 .nav button,.nav-tabs button{-webkit-touch-callout:none}
+/* Ajustes no celular: as nove cores em 5 + 4, alinhadas (antes 7 + 2) */
+@media (max-width:760px){ .apar-embutido .apar-cores{display:grid;grid-template-columns:repeat(5,30px);justify-content:space-between;gap:14px 0;max-width:300px} }

@@ -244,49 +244,73 @@ try { const d = document.documentElement.dataset, l = localStorage;
     </section>
   </section>
 
-  <!-- ============ AJUSTES: tudo o que se configura, num lugar só ============ -->
+  <!-- ============ AJUSTES: tudo o que se configura, num lugar só ============
+       Tela larga: lateral fixa com as seções (acende a que está à vista) e o
+       conteúdo ao lado. Celular: a lateral vira uma faixa presa no alto.
+       Cada cartão tem a mesma gramática: ícone, título e uma linha que diz
+       para que serve; dentro, linhas com o texto à esquerda e a ação à direita. -->
   <section class="view" id="v-ajustes">
     <header class="page-head">
       <h1>Ajustes</h1>
     </header>
-    <nav class="aj-indice" aria-label="Seções dos ajustes">
-      <a href="#aj-aparencia">Aparência</a><a href="#aj-sync">Sincronização</a><a href="#aj-backup">Backup</a><a href="#aj-atalhos">Atalhos</a><a href="#aj-sobre">Sobre</a>
-    </nav>
+    <div class="aj-layout">
+      <nav class="aj-indice" aria-label="Seções dos ajustes">
+        <a href="#aj-aparencia" data-ic="sun-moon">Aparência</a>
+        <a href="#aj-sync" data-ic="cloud">Sincronização</a>
+        <a href="#aj-backup" data-ic="download">Backup</a>
+        <a href="#aj-atalhos" data-ic="keyboard">Atalhos</a>
+        <a href="#aj-sobre" data-ic="circle-help">Sobre</a>
+      </nav>
 
-    <section class="card" id="aj-aparencia">
-      <div class="card-head"><h2>Aparência</h2><span class="pill-muted">neste aparelho</span></div>
-      <div class="apar apar-embutido" id="ajAparencia"></div>
-    </section>
+      <div class="aj-conteudo">
+        <section class="card aj-card" id="aj-aparencia">
+          <header class="aj-cab"><span class="aj-ico" data-ic="sun-moon"></span>
+            <div><h2>Aparência</h2><p>Tema, cor de destaque e tom do fundo. Vale só para este aparelho.</p></div></header>
+          <div class="apar apar-embutido" id="ajAparencia"></div>
+        </section>
 
-    <section class="card sync" id="aj-sync">
-      <div class="card-head"><h2>Sincronização</h2><span class="pill-muted">PC e celular</span></div>
-      <div id="syncCard"></div>
-    </section>
+        <section class="card aj-card sync" id="aj-sync">
+          <header class="aj-cab"><span class="aj-ico" data-ic="cloud"></span>
+            <div><h2>Sincronização</h2><p>Rotina, planos, notas, livros e aulas iguais no PC e no celular, num repositório privado do seu GitHub. Em cada aparelho, só a senha.</p></div></header>
+          <div id="syncCard"></div>
+        </section>
 
-    <section class="card" id="aj-backup">
-      <div class="card-head"><h2>Backup</h2><span class="pill-muted" id="backupInfo"></span></div>
-      <p class="aj-txt">Um arquivo com a rotina, os planos, o diário, as notas, as marcações e as aulas transcritas. Importar mescla com o que já existe: nada é apagado. Os arquivos dos livros e o áudio das aulas não vão no backup (com a sincronização, vão para o GitHub).</p>
-      <div class="aj-acoes">
-        <button class="btn" id="btnExport" type="button" data-ic="download">Exportar backup</button>
-        <button class="btn ghost" id="btnImport" type="button" data-ic="upload">Importar backup</button>
-        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        <section class="card aj-card" id="aj-backup">
+          <header class="aj-cab"><span class="aj-ico" data-ic="download"></span>
+            <div><h2>Backup</h2><p>Uma cópia num arquivo, para guardar onde quiser.</p></div>
+            <span class="pill-muted" id="backupInfo"></span></header>
+          <div class="aj-linhas">
+            <div class="aj-linha">
+              <div><b>Exportar backup</b><span>Rotina, planos, diário, notas, marcações e aulas transcritas. Os arquivos dos livros e o áudio das aulas não vão junto.</span></div>
+              <button class="btn" id="btnExport" type="button" data-ic="download">Exportar</button>
+            </div>
+            <div class="aj-linha">
+              <div><b>Importar backup</b><span>Mescla com o que já existe: nada é apagado.</span></div>
+              <button class="btn ghost" id="btnImport" type="button" data-ic="upload">Importar</button>
+              <input type="file" id="fileImport" accept="application/json,.json" hidden>
+            </div>
+            <div class="aj-linha">
+              <div><b>Do Caderno antigo</b><span>Traz a rotina, os planos e o progresso do primeiro Caderno (grbrands.com.br/caderno), numa janela que manda os dados para cá.</span></div>
+              <button class="btn ghost" id="btnAntigo" type="button" data-ic="arrow-left-right">Importar</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card aj-card" id="aj-atalhos">
+          <header class="aj-cab"><span class="aj-ico" data-ic="keyboard"></span>
+            <div><h2>Atalhos de teclado</h2><p>No computador. Ctrl+O também executa ações: digite “backup”, “foco” ou “escuro”.</p></div></header>
+          <dl class="aj-atalhos" id="ajAtalhos"></dl>
+        </section>
+
+        <section class="card aj-card" id="aj-sobre">
+          <header class="aj-cab"><span class="aj-ico" data-ic="circle-help"></span>
+            <div><h2>Sobre</h2><p>Caderno de estudo e rotina. Funciona sem internet; os dados ficam no aparelho e, se você ligar a sincronização, num repositório privado do seu GitHub.</p></div></header>
+          <div class="aj-linhas">
+            <div class="aj-linha"><div><b>Versão</b><span id="ajVersao">—</span></div></div>
+          </div>
+        </section>
       </div>
-      <div class="aj-sub">
-        <h3>Do Caderno antigo</h3>
-        <p class="aj-txt">Traz a rotina, os planos e o progresso do primeiro Caderno (grbrands.com.br/caderno). Abre uma janela que manda os dados para cá e mescla, sem apagar nada.</p>
-        <button class="btn ghost" id="btnAntigo" type="button" data-ic="arrow-left-right">Importar do Caderno antigo</button>
-      </div>
-    </section>
-
-    <section class="card" id="aj-atalhos">
-      <div class="card-head"><h2>Atalhos de teclado</h2><span class="pill-muted">no computador</span></div>
-      <dl class="aj-atalhos" id="ajAtalhos"></dl>
-    </section>
-
-    <section class="card" id="aj-sobre">
-      <div class="card-head"><h2>Sobre</h2></div>
-      <p class="aj-txt">Caderno de estudo e rotina. Funciona sem internet; os dados ficam no aparelho e, se você ligar, num repositório privado do seu GitHub. <span id="ajVersao"></span></p>
-    </section>
+    </div>
   </section>
 
   <footer class="foot">

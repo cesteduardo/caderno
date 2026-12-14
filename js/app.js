@@ -369,7 +369,7 @@ function renderAjustes(sec){
   if (!dl.childElementCount) dl.append(...ATALHOS.map(([grupo, itens]) => h('div', { class: 'aj-grupo' },
     h('h3', { text: grupo }),
     ...itens.map(([k, o]) => h('div', { class: 'aj-at' }, h('dt', {}, ...k.split(' · ').flatMap((x, i) => [i ? ' ou ' : null, h('kbd', { text: x })])), h('dd', { text: o }))))));
-  caches?.keys?.().then(ks => { const v = ks.find(k => k.startsWith('caderno-v')); if (v) $('#ajVersao').textContent = 'Versão ' + v.slice(9) + '.'; }).catch(() => {});
+  caches?.keys?.().then(ks => { const v = ks.find(k => k.startsWith('caderno-v')); if (v) $('#ajVersao').textContent = v.slice(8) + ' · guardada para funcionar sem internet'; }).catch(() => {});
   if (sec) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('aj-' + sec)?.scrollIntoView({ block: 'start', behavior: 'smooth' })));
 }
 VIEWS.ajustes = renderAjustes;
@@ -377,6 +377,29 @@ VIEWS.ajustes = renderAjustes;
 document.querySelectorAll('.aj-indice a').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }));
+/* a lateral acende a seção que está à vista: a última cujo topo já passou de
+   um terço da tela (no fim da página, a última de todas). Clicar acende já. */
+(() => {
+  const links = [...document.querySelectorAll('.aj-indice a')];
+  const cards = () => [...document.querySelectorAll('#v-ajustes .aj-card')];
+  let travado = 0;
+  const marca = id => {
+    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id));
+    const on = links.find(a => a.hasAttribute('aria-current'));
+    if (on && innerWidth <= 900) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  };
+  const espia = () => {
+    if (currentView !== 'ajustes' || Date.now() < travado) return;
+    const cs = cards(), linha = innerHeight / 3;
+    const fim = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let atual = cs[0];
+    for (const c of cs) if (c.getBoundingClientRect().top <= linha) atual = c;
+    marca((fim ? cs[cs.length - 1] : atual).id);
+  };
+  addEventListener('scroll', () => requestAnimationFrame(espia), { passive: true });
+  links.forEach(a => a.addEventListener('click', () => { travado = Date.now() + 900; marca(a.getAttribute('href').slice(1)); }));
+  marca('aj-aparencia');
+})();
 $('#btnExport').addEventListener('click', () => {
   const data = { tipo: 'caderno', versao: 2, exportado: new Date().toISOString(), rotina: state, estudo: E };
   download(`caderno-${todayKey()}.json`, JSON.stringify(data), 'application/json');
