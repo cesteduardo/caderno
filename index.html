@@ -105,11 +105,12 @@ try { const d = document.documentElement.dataset, l = localStorage;
   <section class="view" id="v-ler">
     <header class="page-head">
       <h1>Ler<span class="sup" id="bookCount"></span></h1>
-      <p class="lead">EPUB, PDF e TXT. O EPUB vira página que se ajusta à tela; o PDF abre como foi diagramado, página por página. Selecione um trecho para destacar, anotar ou virar cartão de revisão.</p>
+      <p class="lead">EPUB, PDF e TXT, guardados no aparelho. Selecione um trecho para marcar, anotar ou virar cartão.</p>
     </header>
     <div class="toolbar">
       <label class="btn">+ Adicionar livros<input id="bookFile" type="file" multiple hidden></label>
       <button class="btn ghost" id="fromInk" hidden>Trazer livros do INK</button>
+      <input type="search" id="libBusca" class="lib-busca" placeholder="Buscar título ou autor" aria-label="Buscar na biblioteca" hidden>
     </div>
     <div id="library"></div>
   </section>

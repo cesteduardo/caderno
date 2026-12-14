@@ -784,7 +784,7 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
    Um vocabulário só: rótulo à esquerda e valor à direita, controle
    embaixo, seções separadas por fio fino.
    ===================================================================== */
-.apar{position:fixed;z-index:2147482000;width:min(316px,calc(100vw - 20px));padding:4px 14px;border-radius:18px;
+.apar{position:fixed;z-index:2147482000;width:min(300px,calc(100vw - 20px));padding:2px 16px 4px;border-radius:18px;
   background:var(--papel);color:var(--tinta);box-shadow:var(--sombra-pop);
   animation:apar-sai .22s var(--ease) both;transform-origin:top right}
 .apar[hidden]{display:none}
@@ -809,6 +809,18 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
 .apar-cor.on{box-shadow:0 0 0 2px var(--papel),0 0 0 4px var(--c)}
 .apar-cor:active{transform:scale(.88)}
 @media (hover:hover) and (pointer:fine){ .apar-cor:not(.on):hover{transform:scale(1.12)} }
+/* linhas de Tema e Fundo: nome/valor à esquerda, três botões à direita */
+.apar-linha{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.apar-linha + .apar-linha,.apar-linha + .apar-sec{border-top:1px solid var(--fio)}
+.apar-nome{display:flex;flex-direction:column;gap:1px;min-width:0}
+.apar-nome span{font-size:12.5px;font-weight:500;color:var(--r3)}
+.apar-nome b{font-size:15px;font-weight:600;color:var(--tinta);letter-spacing:-.01em}
+.apar-nome-l{flex-direction:row;align-items:baseline;justify-content:space-between}
+.apar-nome-l b{font-size:13.5px;color:var(--acento)}
+.apar .seg.apar-mini{flex:none;display:inline-flex}
+.apar .seg.apar-mini button{flex:none;width:44px;height:32px;padding:0}
+.apar .seg.apar-mini button svg.ic{width:17px;height:17px;opacity:1}
+.apar .apar-mini .apar-tom{width:13px;height:13px}
 /* no escuro o painel sobe um degrau de cinza, para se soltar do preto */
 :root[data-tema="escuro"] .apar{background:var(--surface-2)}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar{background:var(--surface-2)} }

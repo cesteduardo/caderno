@@ -41,15 +41,20 @@ const booksSorted = () => live('books').sort((a, b) => (b.last || b.added || 0) 
 
 async function renderBooks(){
   await refreshHave();
-  const list = booksSorted();
-  $('#bookCount').textContent = list.length || '';
+  const todos = booksSorted();
+  $('#bookCount').textContent = todos.length || '';
+  /* busca só aparece quando a estante passa de uma tela */
+  const busca = $('#libBusca'); busca.hidden = todos.length < 9;
+  const q = busca.hidden ? '' : semAcento(busca.value.trim());
+  const list = q ? todos.filter(b => semAcento(b.title + ' ' + (b.author || '')).includes(q)) : todos;
   const box = $('#library');
+  if (q && !list.length){ box.replaceChildren(h('p', { class: 'muted lib-nada', text: `Nada na biblioteca com “${busca.value.trim()}”.` })); return; }
   if (!list.length){
     box.replaceChildren(h('div', { class: 'empty card' },
       h('h2', { text: 'Nenhum livro ainda.' }),
       h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização por senha (Rotina → Progresso), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, os destaques e as notas.' })));
   } else {
-    const cur = list.find(b => b.last && haveFile.has(b.id));
+    const cur = q ? null : list.find(b => b.last && haveFile.has(b.id));
     box.replaceChildren(
       cur ? h('section', { class: 'card resume', onclick: () => openBook(cur.id) },
         coverEl(cur, 'cover big'),
@@ -63,6 +68,8 @@ async function renderBooks(){
   }
   inkCheck();
 }
+function semAcento(t){ return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+$('#libBusca').addEventListener('input', () => { clearTimeout(renderBooks.t); renderBooks.t = setTimeout(renderBooks, 120); });
 function bookTile(b){
   const has = haveFile.has(b.id);
   const n = hlOf(b.id).length;
@@ -73,7 +80,7 @@ function bookTile(b){
       h('span', { text: b.author || ' ' }),
       h('span', { class: 'book-line' },
         h('i', { class: 'tag', text: b.type }),
-        has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'arquivo noutro aparelho',
+        has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'noutro aparelho',
         n ? ` · ${n} ✎` : '')),
     h('button', { class: 'x book-more', type: 'button', 'aria-label': 'Opções', text: '⋯', onclick: e => bookMenu(b, e.currentTarget) }));
 }
@@ -449,9 +456,7 @@ function aaAbrir(refazer){
   const st = p.querySelector('.aa')?.scrollTop || 0;
   voltaAnimado(p);
   p.replaceChildren(panelAa());
-  const mod = p.querySelector('#aaModelos');
-  if (mod) import(new URL('js/bergamot.mjs', document.baseURI).href).then(m => m.guardado())
-    .then(n => { mod.textContent = n ? (n / 1048576).toFixed(n > 1e8 ? 0 : 1).replace('.', ',') + ' MB' : 'nenhum'; }).catch(() => { mod.textContent = '—'; });
+  if (aaAbertos.has('tr')) aaModelos(p);
   const novo = !RD.aa;
   RD.aa = true; p.hidden = false;
   p.querySelector('.aa').scrollTop = st;
@@ -474,13 +479,13 @@ function aaClaude(){
   lib().then(m => { const k = m.chave(); inp.value = k; st.textContent = k ? 'chave guardada neste aparelho' : 'sem chave'; });
   return h('div', { class: 'form aa-libre' },
     inp,
-    h('div', { class: 'aa-row' }, st,
+    h('div', { class: 'aa-linha' }, st,
       h('button', { type: 'button', class: 'btn ghost small', text: 'Guardar e testar', onclick: async () => {
         const m = await lib(); m.guardaChave(inp.value); st.textContent = 'testando…';
         try { const t = await m.testa(); st.textContent = 'funcionando: “Bom dia.” → “' + t + '”'; }
         catch (e) { st.textContent = e.status === 401 ? 'chave inválida' : 'não deu: ' + (e.message || e); }
       } })),
-    h('p', { class: 'muted small aa-tip', text: 'Tradução literária com contexto: o Claude (Opus 5.5) recebe o trecho com o parágrafo em volta e o título do livro, e resolve quem fala, gênero e a quem pertence o quê. O trecho sai do aparelho para a Anthropic e cada tradução custa uns centavos na sua conta da API (console.anthropic.com). A chave fica só neste navegador. Sem internet, ou se falhar, cai para o tradutor no aparelho.' }));
+    h('p', { class: 'aa-dica', text: 'Tradução literária com o parágrafo em volta e o título do livro. O trecho vai para a Anthropic e custa uns centavos na sua conta da API; a chave fica só neste navegador. Sem internet, cai para o tradutor no aparelho.' }));
 }
 /* clicar fora do Aa fecha (sem virar a página por engano) */
 document.addEventListener('pointerdown', e => {
@@ -534,7 +539,7 @@ function panelHl(){
   const count = c => all.filter(x => x.color === c).length;
   return h('div', {},
     h('div', { class: 'rp-actions' },
-      h('button', { class: 'btn small', type: 'button', text: '+ Nota do livro', onclick: () => bookNote() }),
+      h('button', { class: 'btn ghost small', type: 'button', text: '+ Nota do livro', onclick: () => bookNote() }),
       all.length ? h('button', { class: 'btn ghost small', type: 'button', text: 'Fichamento', title: 'Uma nota com todas as marcações, para escrever em cima', onclick: () => fichamento(b) }) : null,
       all.length ? h('button', { class: 'btn ghost small', type: 'button', text: 'Exportar .md', onclick: () => exportBookMd(b) }) : null),
     notes.length ? h('ol', { class: 'rp-list rp-notes' }, notes.map(n => h('li', {}, h('button', { type: 'button', onclick: () => openNote(n.id) },
@@ -643,70 +648,84 @@ function panelSearch(){
   return h('div', {}, h('div', { class: 'rp-search' }, inp), out);
 }
 
+/* Painel Aa, pensado por frequência de uso:
+   no alto, o que se mexe a cada leitura (tema, letra, página, tela);
+   embaixo, recolhido, o que se configura uma vez (OCR, tradução, nomes
+   das cores), com o estado atual à direita do título, para ver sem abrir.
+   Escolhas de liga/desliga são chaves; as explicações cabem numa linha. */
+const aaAbertos = new Set();
 function panelAa(){
-  const seg = (opts, cur, set) => h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { type: 'button', class: v === cur ? 'on' : '', text: l, onclick: () => { set(v); saveRS(); applyRS(); RD.eng.relayout(); panelSwap('aa'); } })));
+  const muda = (set, extra) => v => { set(v); saveRS(); applyRS(); if (extra) extra(v); RD.eng.relayout(); panelSwap('aa'); };
+  const seg = (rot, opts, cur, set) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': rot }, opts.map(([v, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === cur), class: v === cur ? 'on' : '', text: l, onclick: () => muda(set)(v) })));
+  const campo = (rot, controle) => h('div', { class: 'aa-campo' }, h('span', { class: 'aa-rot', text: rot }), controle);
+  const chave = (rot, dica, val, set, extra) => h('label', { class: 'aa-chave' },
+    h('span', {}, rot, dica ? h('small', { text: dica }) : null),
+    h('input', { type: 'checkbox', role: 'switch', checked: !!val, onchange: e => muda(set, extra)(e.target.checked) }));
+  const grupo = (id, titulo, resumo, ...corpo) => h('details', { class: 'aa-grupo', open: aaAbertos.has(id),
+    ontoggle: e => { e.currentTarget.open ? aaAbertos.add(id) : aaAbertos.delete(id); if (id === 'tr' && e.currentTarget.open) aaModelos(e.currentTarget); } },
+    h('summary', {}, h('span', { text: titulo }), h('b', { text: resumo }), ico('chevron-down')),
+    h('div', { class: 'aa-grupo-corpo' }, ...corpo));
+  const dica = t => h('p', { class: 'aa-dica', text: t });
   const pdf = RD.book.type === 'PDF';
+  const umaPorVez = pdf ? RS.pdfPagina === 'uma' : RS.layout !== 'rolar';
+  const ocrLangs = [['por+eng', 'Português e inglês'], ['por', 'Português'], ['eng', 'Inglês'], ['spa', 'Espanhol'], ['fra', 'Francês'], ['ita', 'Italiano'], ['deu', 'Alemão'], ['lat', 'Latim']];
+  const nomesCores = Object.keys((E.prefs && E.prefs.hlNames) || {}).length;
+  const motor = RS.trMotor === 'claude' ? 'Claude' : 'No aparelho';
   return h('div', { class: 'aa' },
-    /* temas como amostras: o papel e a tinta de cada um */
-    h('div', { class: 'aa-temas', role: 'radiogroup', 'aria-label': 'Tema' }, THEMES.map(t => h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.id === RS.theme), class: 'aa-tema tm-' + t.id + (t.id === RS.theme ? ' on' : ''),
+    /* 1. tema: amostras do papel e da tinta */
+    h('div', { class: 'aa-temas', role: 'radiogroup', 'aria-label': 'Tema do leitor' }, THEMES.map(t => h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.id === RS.theme), class: 'aa-tema tm-' + t.id + (t.id === RS.theme ? ' on' : ''),
       onclick: () => {
         RS.theme = t.id; saveRS(); applyRS(); RD.eng.relayout(); panelSwap('aa');
         if (t.id === 'sol' && !RS.solTip){ RS.solTip = 1; setTimeout(() => toast('Modo Sol: contraste máximo e letra mais grossa. Suba o brilho do celular no máximo; a tela não fica menos refletiva, mas o texto vence o reflexo.'), 400); }
       } }, h('i', { text: 'Aa' }), h('span', { text: t.name })))),
+    RS.theme === 'sol' || RS.theme === 'eink' ? dica('Ao sol: brilho no máximo. Sem cinza e com letra mais grossa, o texto vence o reflexo.') : null,
+    /* 2. tamanho da letra (EPUB e TXT) */
     pdf ? null : h('div', { class: 'aa-tam' },
       h('button', { type: 'button', class: 'aa-menor', 'aria-label': 'Letra menor', text: 'A', onclick: () => { RS.size = Math.max(13, RS.size - 1); saveRS(); applyRS(); RD.eng.relayout(); $('#aaTam').textContent = RS.size + ' px'; } }),
-      h('span', { id: 'aaTam', text: RS.size + ' px' }),
+      h('span', { id: 'aaTam', 'aria-live': 'polite', text: RS.size + ' px' }),
       h('button', { type: 'button', class: 'aa-maior', 'aria-label': 'Letra maior', text: 'A', onclick: () => { RS.size = Math.min(34, RS.size + 1); saveRS(); applyRS(); RD.eng.relayout(); $('#aaTam').textContent = RS.size + ' px'; } })),
-    pdf ? h('h3', { text: 'Página' }) : null,
-    pdf ? seg([['rolar', 'Rolagem contínua'], ['uma', 'Uma por vez']], RS.pdfPagina || 'rolar', v => { RS.pdfPagina = v; }) : null,
-    pdf && RS.pdfPagina === 'uma' ? h('h3', { text: 'Passagem das páginas' }) : null,
-    pdf && RS.pdfPagina === 'uma' ? seg([['deslizar', 'Deslizar'], ['esmaecer', 'Esmaecer'], ['direto', 'Direto']], passagem(), v => { RS.passagem = v; }) : null,
-    pdf && RS.pdfPagina === 'uma' ? h('p', { class: 'muted small aa-tip', text: 'Uma página inteira na tela; vira tocando nas laterais, arrastando para o lado ou com as setas do teclado.' }) : null,
-    pdf ? null : h('h3', { text: 'Letra' }),
-    pdf ? null : seg(RD.eng === FolioEngine ? [['livro', 'Do livro'], ['serif', 'Serifa'], ['sans', 'Inter']] : [['serif', 'Serifa'], ['sans', 'Inter']], RD.eng !== FolioEngine && RS.font === 'livro' ? 'serif' : RS.font, v => { RS.font = v; }),
-    pdf ? null : h('h3', { text: 'Entrelinha' }),
-    pdf ? null : seg([[1.4, 'Justa'], [1.6, 'Normal'], [1.85, 'Folgada']], RS.lh, v => { RS.lh = v; }),
-    pdf ? null : h('h3', { text: 'Margens' }),
-    pdf ? null : seg([['s', 'Estreitas'], ['m', 'Médias'], ['l', 'Largas']], RS.margin, v => { RS.margin = v; }),
-    pdf ? null : h('h3', { text: 'Alinhamento' }),
-    pdf ? null : seg([[true, 'Justificado'], [false, 'À esquerda']], RS.just, v => { RS.just = v; }),
-    pdf ? null : h('h3', { text: 'Página' }),
-    pdf ? null : seg([['pagina', 'Uma página'], ['dupla', 'Duas lado a lado'], ['rolar', 'Rolagem']], RS.layout, v => { RS.layout = v; }),
-    pdf ? null : RS.layout === 'dupla' ? h('p', { class: 'muted small aa-tip', text: 'Duas páginas só aparecem em tela larga (a partir de uns 900 px). No celular continua uma.' }) : null,
-    !pdf && RS.layout !== 'rolar' ? h('h3', { text: 'Passagem das páginas' }) : null,
-    !pdf && RS.layout !== 'rolar' ? seg([['deslizar', 'Deslizar'], ['esmaecer', 'Esmaecer'], ['direto', 'Direto']], passagem(), v => { RS.passagem = v; }) : null,
-    pdf || RS.layout === 'dupla' ? null : h('h3', { text: 'Largura da linha' }),
-    pdf || RS.layout === 'dupla' ? null : seg([['s', 'Estreita'], ['m', 'Média'], ['l', 'Larga']], RS.measure, v => { RS.measure = v; }),
-    h('h3', { text: 'Tela' }),
-    seg([[true, 'Sempre acesa'], [false, 'Normal']], RS.awake, v => { RS.awake = v; wantAwake(v); }),
-    pdf ? h('h3', { text: 'Páginas escaneadas (OCR)' }) : null,
-    pdf ? seg([[true, 'Ler sozinho'], [false, 'Só quando eu pedir']], !!RS.ocrAuto, v => { RS.ocrAuto = v; }) : null,
-    pdf ? h('div', { class: 'aa-row' }, h('span', { text: 'Idioma do livro' }),
-      h('select', { 'aria-label': 'Idioma para o OCR', onchange: e => { RS.ocrLang = e.target.value; saveRS(); toast('Vale para as próximas páginas lidas.'); } },
-        [['por+eng', 'Português e inglês'], ['por', 'Português'], ['eng', 'Inglês'], ['spa', 'Espanhol'], ['fra', 'Francês'], ['ita', 'Italiano'], ['deu', 'Alemão'], ['lat', 'Latim']]
-          .map(([c, n]) => h('option', { value: c, selected: c === (RS.ocrLang || 'por+eng'), text: n })))) : null,
-    pdf ? h('p', { class: 'muted small aa-tip', text: 'O OCR lê a imagem da página aqui no aparelho, sem enviar para ninguém, e guarda o resultado: cada página é lida uma vez. Na primeira vez baixa o leitor e o idioma (alguns MB).' }) : null,
-    pdf ? h('button', { type: 'button', class: 'btn ghost small', text: 'Ler de novo esta página', title: 'Apaga o OCR guardado desta página e lê outra vez, em alta resolução', onclick: () => { popLayer(); RD.eng.relerOcr(); } }) : null,
-    h('h3', { text: 'Tradução' }),
-    h('div', { class: 'aa-row' }, h('span', { text: 'Para' }),
-      h('select', { 'aria-label': 'Traduzir para', onchange: e => { RS.trTo = e.target.value; saveRS(); } }, TR_LANGS.map(([c, n]) => h('option', { value: c, selected: c === RS.trTo, text: n })))),
-    h('p', { class: 'muted small aa-tip', text: 'No aparelho, com o Bergamot (o tradutor local do Firefox): português, inglês, espanhol, francês, italiano, alemão, russo e outros. Cada par baixa uma vez (20 a 30 MB) e depois funciona sem internet; o texto não sai do aparelho.' + ('Translator' in self ? ' Este Chrome também traduz sozinho e entra primeiro quando já tem o par.' : '') }),
-    h('h3', { text: 'Motor' }),
-    seg([['local', 'No aparelho'], ['claude', 'Claude']], RS.trMotor === 'claude' ? 'claude' : 'local', v => { RS.trMotor = v; }),
-    RS.trMotor === 'claude' ? aaClaude() : null,
-    h('div', { class: 'aa-row' }, h('span', { text: 'Modelos guardados' }), h('span', { class: 'muted', id: 'aaModelos', text: '…' }),
-      h('button', { type: 'button', class: 'btn ghost small', text: 'Apagar', onclick: async () => { const m = await import(new URL('js/bergamot.mjs', document.baseURI).href); await m.esquece(); bergP = null; toast('Modelos de tradução apagados. Baixam de novo quando precisar.'); panelSwap('aa'); } })),
-    h('h3', { text: 'Online, para o que o aparelho não cobre' }),
-    seg([['', 'Não'], ['mymemory', 'MyMemory'], ['libre', 'LibreTranslate'], ['google', 'Google']], trOnlineVia(), v => { RS.trVia = v; }),
-    trOnlineVia() === 'libre' ? h('div', { class: 'form aa-libre' },
-      h('input', { type: 'text', value: RS.trLibre || '', placeholder: 'https://seu-servidor-libretranslate', 'aria-label': 'Endereço do LibreTranslate', onchange: e => { RS.trLibre = e.target.value.trim(); saveRS(); } }),
-      h('input', { type: 'text', value: RS.trLibreKey || '', placeholder: 'Chave (se o servidor pedir)', 'aria-label': 'Chave do LibreTranslate', onchange: e => { RS.trLibreKey = e.target.value.trim(); saveRS(); } })) : null,
-    h('p', { class: 'muted small aa-tip', text: 'Só entra quando nenhum modelo local cobre o par (latim, japonês, chinês) e o trecho sai do aparelho. MyMemory é gratuito e limitado; LibreTranslate é código aberto, no servidor que você indicar; o Google usa um endereço não oficial, que pode parar sem aviso.' }),
-    h('h3', { text: 'O que cada cor quer dizer' }),
-    h('div', { class: 'hl-names' }, HL_COLORS.map(c => h('label', { class: 'hl-name' }, h('i', { class: 'dot-' + c.id }),
-      h('input', { type: 'text', value: ((E.prefs && E.prefs.hlNames) || {})[c.id] || '', placeholder: c.name, maxlength: 28, 'aria-label': 'Nome para ' + c.name,
-        onchange: e => { E.prefs.hlNames = { ...(E.prefs.hlNames || {}), [c.id]: e.target.value.trim() }; if (!e.target.value.trim()) delete E.prefs.hlNames[c.id]; saveE(); } })))),
-    RS.theme === 'sol' || RS.theme === 'eink' ? h('p', { class: 'muted small aa-tip', text: 'Ao sol: brilho no máximo e, se puder, película fosca. Nenhum programa muda o vidro da tela; o que dá para fazer daqui é tirar todo cinza, engrossar a letra e deixar o fundo branco puro, que é o que mais rende contra o reflexo.' }) : null);
+    /* 3. texto (EPUB e TXT) */
+    pdf ? null : campo('Letra', seg('Letra', RD.eng === FolioEngine ? [['livro', 'Do livro'], ['serif', 'Serifa'], ['sans', 'Inter']] : [['serif', 'Serifa'], ['sans', 'Inter']], RD.eng !== FolioEngine && RS.font === 'livro' ? 'serif' : RS.font, v => { RS.font = v; })),
+    pdf ? null : campo('Entrelinha', seg('Entrelinha', [[1.4, 'Justa'], [1.6, 'Normal'], [1.85, 'Folgada']], RS.lh, v => { RS.lh = v; })),
+    pdf ? null : campo('Margens', seg('Margens', [['s', 'Estreitas'], ['m', 'Médias'], ['l', 'Largas']], RS.margin, v => { RS.margin = v; })),
+    pdf || RS.layout === 'dupla' ? null : campo('Linha', seg('Largura da linha', [['s', 'Estreita'], ['m', 'Média'], ['l', 'Larga']], RS.measure, v => { RS.measure = v; })),
+    pdf ? null : campo('Alinhar', seg('Alinhamento', [[true, 'Justificado'], [false, 'À esquerda']], RS.just, v => { RS.just = v; })),
+    /* 4. página */
+    pdf ? campo('Página', seg('Página', [['rolar', 'Rolagem'], ['uma', 'Uma por vez']], RS.pdfPagina || 'rolar', v => { RS.pdfPagina = v; }))
+        : campo('Página', seg('Página', [['pagina', 'Uma'], ['dupla', 'Duas'], ['rolar', 'Rolagem']], RS.layout, v => { RS.layout = v; })),
+    umaPorVez ? campo('Virar', seg('Passagem das páginas', [['deslizar', 'Deslizar'], ['esmaecer', 'Esmaecer'], ['direto', 'Direto']], passagem(), v => { RS.passagem = v; })) : null,
+    umaPorVez ? dica(!pdf && RS.layout === 'dupla' ? 'Duas páginas só em tela larga; no celular continua uma.' : 'Vire tocando nas laterais, arrastando ou com as setas.') : null,
+    /* 5. tela */
+    chave('Manter a tela acesa', 'Enquanto o livro estiver aberto', RS.awake, v => { RS.awake = v; }, v => wantAwake(v)),
+    /* 6. o que se configura uma vez: recolhido, com o estado à direita */
+    h('div', { class: 'aa-grupos' },
+      pdf ? grupo('ocr', 'Páginas escaneadas', (RS.ocrAuto ? 'Sozinho' : 'Ao pedir') + ' · ' + (ocrLangs.find(x => x[0] === (RS.ocrLang || 'por+eng')) || ocrLangs[0])[1],
+        chave('Ler sozinho', 'O OCR lê cada página escaneada ao abri-la', RS.ocrAuto, v => { RS.ocrAuto = v; }),
+        campo('Idioma do livro', h('select', { 'aria-label': 'Idioma para o OCR', onchange: e => { RS.ocrLang = e.target.value; saveRS(); toast('Vale para as próximas páginas lidas.'); panelSwap('aa'); } },
+          ocrLangs.map(([c, n]) => h('option', { value: c, selected: c === (RS.ocrLang || 'por+eng'), text: n })))),
+        dica('Lido aqui no aparelho, sem enviar nada; cada página é lida uma vez. Na primeira, baixa o leitor (alguns MB).'),
+        h('button', { type: 'button', class: 'btn ghost small', title: 'Apaga o OCR guardado desta página e lê outra vez, em alta resolução', onclick: () => { popLayer(); RD.eng.relerOcr(); } }, ico('rotate-ccw'), 'Ler de novo esta página')) : null,
+      grupo('tr', 'Tradução', trLangName(RS.trTo) + ' · ' + motor,
+        campo('Traduzir para', h('select', { 'aria-label': 'Traduzir para', onchange: e => { RS.trTo = e.target.value; saveRS(); panelSwap('aa'); } }, TR_LANGS.map(([c, n]) => h('option', { value: c, selected: c === RS.trTo, text: n })))),
+        campo('Motor', seg('Motor da tradução', [['local', 'No aparelho'], ['claude', 'Claude']], RS.trMotor === 'claude' ? 'claude' : 'local', v => { RS.trMotor = v; })),
+        RS.trMotor === 'claude' ? aaClaude() : dica('Com o Bergamot: cada par de idiomas baixa uma vez (20 a 30 MB) e depois funciona sem internet; o texto não sai do aparelho.' + ('Translator' in self ? ' Este Chrome também traduz sozinho quando já tem o par.' : '')),
+        h('div', { class: 'aa-linha' }, h('span', { text: 'Modelos guardados' }), h('span', { class: 'aa-val', id: 'aaModelos', text: '…' }),
+          h('button', { type: 'button', class: 'btn ghost small', text: 'Apagar', onclick: async () => { const m = await import(new URL('js/bergamot.mjs', document.baseURI).href); await m.esquece(); bergP = null; toast('Modelos de tradução apagados. Baixam de novo quando precisar.'); panelSwap('aa'); } })),
+        campo('Online, se o aparelho não cobrir', seg('Tradução online', [['', 'Não'], ['mymemory', 'MyMemory'], ['libre', 'Libre'], ['google', 'Google']], trOnlineVia(), v => { RS.trVia = v; })),
+        trOnlineVia() === 'libre' ? h('div', { class: 'form aa-libre' },
+          h('input', { type: 'text', value: RS.trLibre || '', placeholder: 'https://seu-servidor-libretranslate', 'aria-label': 'Endereço do LibreTranslate', onchange: e => { RS.trLibre = e.target.value.trim(); saveRS(); } }),
+          h('input', { type: 'text', value: RS.trLibreKey || '', placeholder: 'Chave (se o servidor pedir)', 'aria-label': 'Chave do LibreTranslate', onchange: e => { RS.trLibreKey = e.target.value.trim(); saveRS(); } })) : null,
+        dica('Só para pares sem modelo local (latim, japonês, chinês), e o trecho sai do aparelho. MyMemory é gratuito e limitado; o Google usa um endereço não oficial.')),
+      grupo('cores', 'Nomes das cores', nomesCores ? nomesCores + (nomesCores > 1 ? ' com nome' : ' com nome') : 'Padrão',
+        h('div', { class: 'hl-names' }, HL_COLORS.map(c => h('label', { class: 'hl-name' }, h('i', { class: 'dot-' + c.id }),
+          h('input', { type: 'text', value: ((E.prefs && E.prefs.hlNames) || {})[c.id] || '', placeholder: c.name, maxlength: 28, 'aria-label': 'Nome para ' + c.name,
+            onchange: e => { E.prefs.hlNames = { ...(E.prefs.hlNames || {}), [c.id]: e.target.value.trim() }; if (!e.target.value.trim()) delete E.prefs.hlNames[c.id]; saveE(); } })))))));
+}
+/* quanto os modelos de tradução ocupam: só calcula com a seção aberta */
+function aaModelos(raiz){
+  const mod = raiz.querySelector('#aaModelos');
+  if (mod) import(new URL('js/bergamot.mjs', document.baseURI).href).then(m => m.guardado())
+    .then(n => { mod.textContent = n ? (n / 1048576).toFixed(n > 1e8 ? 0 : 1).replace('.', ',') + ' MB' : 'nenhum'; }).catch(() => { mod.textContent = '—'; });
 }
 
 /* ---------- Selecionar e marcar ----------
