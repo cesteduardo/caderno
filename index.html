@@ -14,7 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Caderno">
 <title>Caderno</title>
 <script>/* tema antes de pintar: nada de clarão branco no modo escuro */
-try { const t = localStorage.getItem('caderno-tema'); if (t === 'claro' || t === 'escuro') document.documentElement.dataset.tema = t; } catch (e) {}</script>
+try { const d = document.documentElement.dataset, l = localStorage;
+  const t = l.getItem('caderno-tema'); if (t === 'claro' || t === 'escuro') d.tema = t;
+  const c = l.getItem('caderno-cor'); if (c) d.cor = c;
+  const f = l.getItem('caderno-fundo'); if (f) d.fundo = f; } catch (e) {}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="estudo.css">
 </head>

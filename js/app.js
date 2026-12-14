@@ -430,23 +430,71 @@ const marcaRolagem = () => document.body.classList.toggle('rolou', scrollY > 4);
 addEventListener('scroll', marcaRolagem, { passive: true });
 marcaRolagem();
 
-/* ---------- Tema: automático (segue o sistema), claro ou escuro ---------- */
-const TEMAS = [['auto', 'sun-moon', 'Tema automático (segue o sistema)'], ['claro', 'sun', 'Tema claro'], ['escuro', 'moon', 'Tema escuro']];
+/* ---------- Aparência: tema, cor de destaque e tom do fundo ----------
+   Tudo vira atributo no <html> (data-tema, data-cor, data-fundo) e fica
+   gravado neste aparelho; o script no <head> do index.html aplica antes
+   de pintar. O CSS faz o resto (camada de escolhas no topo do style.css). */
+const TEMAS = [['auto', 'sun-moon', 'Automático', 'Tema automático (segue o sistema)'], ['claro', 'sun', 'Claro', 'Tema claro'], ['escuro', 'moon', 'Escuro', 'Tema escuro']];
+const CORES = [['azul', 'Azul', '#2b7fff', '#4d9dff'], ['indigo', 'Índigo', '#5b5bd6', '#8583ff'], ['violeta', 'Violeta', '#8e4ad9', '#b98af5'],
+  ['rosa', 'Rosa', '#e0367f', '#ff6fa8'], ['vermelho', 'Vermelho', '#e03a3a', '#ff6b66'], ['laranja', 'Laranja', '#d9640b', '#ff9f45'],
+  ['verde', 'Verde', '#17914e', '#3fcf7f'], ['petroleo', 'Petróleo', '#0d8a8f', '#3cc8cc'], ['grafite', 'Grafite', '#55555c', '#a7a7ae']];
+const FUNDOS = [['neutro', 'Neutro', '#f5f5f7', '#161618'], ['quente', 'Quente', '#f5f1ea', '#1a1714'], ['frio', 'Frio', '#f1f4f9', '#13161b']];
+const APAR = { tema: ['caderno-tema', 'auto'], cor: ['caderno-cor', 'azul'], fundo: ['caderno-fundo', 'neutro'] };
+const aparLe = k => { try { return localStorage.getItem(APAR[k][0]) || APAR[k][1]; } catch (e) { return APAR[k][1]; } };
+function aparGrava(k, v){
+  const padrao = v === APAR[k][1];
+  try { padrao ? localStorage.removeItem(APAR[k][0]) : localStorage.setItem(APAR[k][0], v); } catch (e) {}
+  if (padrao) delete document.documentElement.dataset[k]; else document.documentElement.dataset[k] = v;
+  temaPinta();
+}
 const escuroAtivo = () => document.documentElement.dataset.tema === 'escuro' || (!document.documentElement.dataset.tema && matchMedia('(prefers-color-scheme: dark)').matches);
 function temaPinta(){
-  let t = 'auto'; try { t = localStorage.getItem('caderno-tema') || 'auto'; } catch (e) {}
-  const [, icone, nome] = TEMAS.find(x => x[0] === t) || TEMAS[0];
-  const b = $('#navTema'); b.replaceChildren(ico(icone)); b.title = nome + ' · clique para trocar'; b.setAttribute('aria-label', nome);
-  if (!document.body.classList.contains('reading')) document.querySelector('meta[name="theme-color"]').content = escuroAtivo() ? '#000000' : '#ffffff';
+  const [, icone, , nome] = TEMAS.find(x => x[0] === aparLe('tema')) || TEMAS[0];
+  const b = $('#navTema'); b.replaceChildren(ico(icone)); b.title = 'Aparência: ' + nome.toLowerCase() + ', cores'; b.setAttribute('aria-label', 'Aparência');
+  if (!document.body.classList.contains('reading')) document.querySelector('meta[name="theme-color"]').content = escuroAtivo() ? '#000000' : (getComputedStyle(document.documentElement).getPropertyValue('--cl-papel').trim() || '#ffffff');
   if (typeof RD !== 'undefined' && RD.eng && RS.theme === 'auto'){ applyRS(); }
+  if (aparEl && !aparEl.hidden) aparMonta();
 }
-$('#navTema').addEventListener('click', () => {
-  let t = 'auto'; try { t = localStorage.getItem('caderno-tema') || 'auto'; } catch (e) {}
-  const prox = TEMAS[(TEMAS.findIndex(x => x[0] === t) + 1) % TEMAS.length][0];
-  try { prox === 'auto' ? localStorage.removeItem('caderno-tema') : localStorage.setItem('caderno-tema', prox); } catch (e) {}
-  if (prox === 'auto') delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = prox;
-  temaPinta();
-  toast(TEMAS.find(x => x[0] === prox)[2] + '.');
-});
+
+/* o painel: sai de baixo do botão (no celular, do botão na barra de cima) */
+let aparEl = null;
+function aparMonta(){
+  const esc = escuroAtivo(), tema = aparLe('tema'), cor = aparLe('cor'), fundo = aparLe('fundo');
+  const seg = (id, lista, atual, k) => h('div', { class: 'seg', id, role: 'radiogroup', 'aria-label': 'Tema' }, lista.map(([v, icone, rot]) =>
+    h('button', { type: 'button', class: v === atual ? 'on' : '', role: 'radio', 'aria-checked': String(v === atual), onclick: () => aparGrava(k, v) }, [ico(icone), rot])));
+  aparEl.replaceChildren(
+    h('p', { class: 'apar-tit', text: 'Aparência' }),
+    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot', text: 'Tema' }), seg('aparTema', TEMAS, tema, 'tema')]),
+    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot' }, ['Cor de destaque ', h('b', { text: (CORES.find(c => c[0] === cor) || CORES[0])[1] })]),
+      h('div', { class: 'apar-cores', role: 'radiogroup', 'aria-label': 'Cor de destaque' }, CORES.map(([v, nome, cl, es]) =>
+        h('button', { type: 'button', class: 'apar-cor' + (v === cor ? ' on' : ''), style: { '--c': esc ? es : cl }, title: nome, 'aria-label': nome, role: 'radio', 'aria-checked': String(v === cor), onclick: () => aparGrava('cor', v) })))]),
+    h('div', { class: 'apar-sec' }, [h('span', { class: 'apar-rot', text: 'Tom do fundo' }),
+      h('div', { class: 'apar-fundos', role: 'radiogroup', 'aria-label': 'Tom do fundo' }, FUNDOS.map(([v, nome, cl, es]) =>
+        h('button', { type: 'button', class: 'apar-fundo' + (v === fundo ? ' on' : ''), role: 'radio', 'aria-checked': String(v === fundo), onclick: () => aparGrava('fundo', v) },
+          [h('i', { style: { '--f': esc ? es : cl } }), nome])))]),
+    h('p', { class: 'apar-nota', text: 'Fica gravado neste aparelho. As cores das áreas da rotina não mudam.' })
+  );
+}
+function aparPoe(){
+  const r = $('#navTema').getBoundingClientRect(), w = aparEl.offsetWidth, m = 10;
+  const x = Math.max(m, Math.min(innerWidth - w - m, r.right - w));
+  aparEl.style.left = x + 'px'; aparEl.style.top = (r.bottom + 10) + 'px';
+}
+function aparFecha(){
+  if (!aparEl || aparEl.hidden) return;
+  aparEl.hidden = true; $('#navTema').setAttribute('aria-expanded', 'false');
+  removeEventListener('pointerdown', aparFora, true); removeEventListener('keydown', aparEsc, true); removeEventListener('resize', aparFecha);
+}
+const aparFora = e => { if (!aparEl.contains(e.target) && !$('#navTema').contains(e.target)) aparFecha(); };
+const aparEsc = e => { if (e.key === 'Escape'){ e.stopPropagation(); aparFecha(); $('#navTema').focus(); } };
+function aparAbre(){
+  if (!aparEl){ aparEl = h('div', { class: 'apar', id: 'aparencia', role: 'dialog', 'aria-label': 'Aparência' }); aparEl.hidden = true; document.body.append(aparEl); }
+  aparEl.hidden = false; aparMonta(); aparPoe();
+  $('#navTema').setAttribute('aria-expanded', 'true');
+  addEventListener('pointerdown', aparFora, true); addEventListener('keydown', aparEsc, true); addEventListener('resize', aparFecha);
+  aparEl.querySelector('.seg .on')?.focus({ preventScroll: true });
+}
+$('#navTema').setAttribute('aria-haspopup', 'dialog');
+$('#navTema').addEventListener('click', () => (aparEl && !aparEl.hidden) ? aparFecha() : aparAbre());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaPinta);
 temaPinta();

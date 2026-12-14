@@ -7,8 +7,11 @@ no espírito do GR Notes/Obsidian e o Escritor como editor de texto.
 O visual é o do Escritor: Inter em tudo, papel branco, preenchimentos de meio tom,
 o azul do Escritor como destaque, ícones Lucide (`js/icones.js`) e uma barra de
 vidro no topo com as seções, **Ir para** (Ctrl+O) e **Foco**. No celular a barra
-vira a barra de abas embaixo. **Modo escuro**: segue o sistema; o botão de tema
-na barra alterna automático, claro e escuro (o leitor no tema Auto acompanha).
+vira a barra de abas embaixo. **Aparência**: o botão de tema na barra abre um painel
+com o tema (automático, claro ou escuro, em preto de verdade), a **cor de
+destaque** (azul, índigo, violeta, rosa, vermelho, laranja, verde, petróleo,
+grafite) e o **tom do fundo** (neutro, quente, frio). Fica gravado no aparelho
+e é aplicado antes da primeira pintura; o leitor no tema Auto acompanha.
 Todo controle de alternar (abas, segmentados, filtros) usa a mesma pílula que
 desliza da barra (`js/pilula.js`). O app busca a versão nova na rede primeiro
 e só usa a cópia guardada sem internet. A página usa até 1440 px de largura; campos e

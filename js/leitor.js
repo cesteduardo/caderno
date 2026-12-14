@@ -244,7 +244,7 @@ function closeReader(){
   document.body.classList.remove('reading');
   selbar.hide();
   wantAwake(false);
-  document.querySelector('meta[name="theme-color"]').content = typeof escuroAtivo === 'function' && escuroAtivo() ? '#000000' : '#ffffff';
+  if (typeof temaPinta === 'function') temaPinta();
   if (currentView === 'ler') renderBooks();
   if (currentView === 'hoje') renderStudyToday();
 }

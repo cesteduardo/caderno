@@ -42,7 +42,7 @@
 input[type=search],textarea,.note-ta{background:var(--papel);border:1px solid var(--fio);border-radius:var(--r-sm);padding:9px 13px;outline:none;width:100%;transition:border-color .15s,box-shadow .15s}
 /* busca: a lupa dentro do campo */
 input[type=search]{height:var(--ctl);padding:0 13px 0 38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center;background-size:16px}
-input[type=search]:focus,textarea:focus{border-color:var(--acento);box-shadow:0 0 0 3px rgba(43,127,255,.2)}
+input[type=search]:focus,textarea:focus{border-color:var(--acento);box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 20%,transparent)}
 textarea{resize:vertical;line-height:1.5}
 .form{display:grid;gap:14px}
 .form label{display:grid;gap:7px;font-size:14px;font-weight:600;color:var(--r2)}
@@ -148,7 +148,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .st-tile b{font-size:17px;font-weight:600;letter-spacing:-.012em;line-height:1.3}
 .st-tile .bar{margin-top:9px}
 /* o que pede ação agora: tinta azul, como um item ligado no Escritor */
-.st-tile.hot{background:rgba(43,127,255,.09);box-shadow:inset 0 0 0 1.5px rgba(43,127,255,.55)}
+.st-tile.hot{background:color-mix(in srgb,var(--acento) 9%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acento) 55%,transparent)}
 .st-tile.hot .eyebrow{color:var(--acento)}
 
 /* =====================================================================
@@ -229,7 +229,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .rd-ferr svg.ic{width:21px;height:21px}
 .rd-ferr:hover,.rd-btn:hover{color:var(--rd-ink);background:var(--rd-pre)}
 .rd-ferr:active,.rd-btn:active{transform:scale(.95)}
-.rd-ferr[aria-pressed="true"]{color:var(--acento);background:rgba(43,127,255,.12)}
+.rd-ferr[aria-pressed="true"]{color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
 .rd-voltar{padding-left:3px}
 .ico-aa{font:600 17px/1 "Inter",sans-serif;letter-spacing:-.03em}
 .rd-aa-btn{padding:0 9px}
@@ -497,7 +497,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .asr>p{margin-bottom:14px}
 .opts{display:grid;gap:9px}
 .opt{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r-md);background:var(--papel);cursor:pointer;box-shadow:inset 0 0 0 1px var(--fio)}
-.opt.on{background:rgba(43,127,255,.07);box-shadow:inset 0 0 0 1.5px var(--acento)}
+.opt.on{background:color-mix(in srgb,var(--acento) 7%,transparent);box-shadow:inset 0 0 0 1.5px var(--acento)}
 .opt input{grid-row:span 2;accent-color:var(--acento)}
 .opt span{font-size:15px;color:var(--muted)}
 
@@ -708,7 +708,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 /* ---------- toque e passar o mouse ---------- */
 @media (hover:hover) and (pointer:fine){
   .st-tile:hover{background:var(--surface-2)}
-  .st-tile.hot:hover{background:rgba(43,127,255,.13)}
+  .st-tile.hot:hover{background:color-mix(in srgb,var(--acento) 13%,transparent)}
   .book-open:hover{transform:translateY(-2px)}
   .rv-grades button:hover{background:var(--surface-2)}
   .rv-grades .g3:hover{background:var(--acento-forte)}
@@ -755,7 +755,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .rp-notes small{font-size:14px;color:var(--rd-mute)}
 .rp-filter{display:flex;flex-wrap:wrap;align-items:center;gap:4.5px;padding:4.5px 14px 7px}
 .rp-filter button{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;padding:4.5px 10px;border-radius:999px;color:var(--rd-r2);background:var(--rd-pre)}
-.rp-filter button.on{background:rgba(43,127,255,.14);color:var(--acento)}
+.rp-filter button.on{background:color-mix(in srgb,var(--acento) 14%,transparent);color:var(--acento)}
 .rp-filter .cf-n i{width:11px;height:11px;border-radius:50%;background:var(--hc)}
 .rp-filter .cf-clear{margin-left:auto;background:none;color:var(--danger)}
 .tr-bar{align-items:center}
@@ -776,7 +776,7 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .hl-name input{flex:1;min-width:0;padding:8px 11px;font-size:15px;background:transparent;color:var(--rd-ink);border-color:var(--rd-line)}
 .form .radio{display:flex;align-items:center;gap:14px;font-size:17px;font-weight:500;color:var(--ink);padding:14px 16px;border-radius:var(--r-sm);background:var(--surface);cursor:pointer}
 .form .radio input{flex:none;width:21px;height:21px;margin:0;accent-color:var(--acento)}
-.form .radio:has(input:checked){background:rgba(43,127,255,.07);box-shadow:inset 0 0 0 1.5px var(--acento)}
+.form .radio:has(input:checked){background:color-mix(in srgb,var(--acento) 7%,transparent);box-shadow:inset 0 0 0 1.5px var(--acento)}
 
 /* =====================================================================
    ESCREVER: o Escritor por cima de tudo, com o painel de ligações
@@ -1063,11 +1063,11 @@ main.wrap > .view.on{margin-bottom:46px}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--r3:#94949a} }
 .btn:not(.ghost):not(.danger){background:var(--acento-forte)}
 @media (hover:hover) and (pointer:fine){ .btn:not(.ghost):not(.danger):not(:disabled):hover{background:color-mix(in srgb,var(--acento-forte) 86%,#000)} }
-:root[data-tema="escuro"] .btn:not(.ghost):not(.danger){background:#2468d6}
-@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger){background:#2468d6} }
+:root[data-tema="escuro"] .btn:not(.ghost):not(.danger){background:var(--ac-cl-f)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger){background:var(--ac-cl-f)} }
 @media (hover:hover) and (pointer:fine){
-  :root[data-tema="escuro"] .btn:not(.ghost):not(.danger):not(:disabled):hover{background:#2a72e6}
-  @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger):not(:disabled):hover{background:#2a72e6} }
+  :root[data-tema="escuro"] .btn:not(.ghost):not(.danger):not(:disabled):hover{background:var(--ac-cl)}
+  @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .btn:not(.ghost):not(.danger):not(:disabled):hover{background:var(--ac-cl)} }
 }
 /* peças que usavam o papel dentro de um cartão: no escuro viravam pretas */
 .track-links a,.card .btn.ghost,.chip{background:var(--cartao)}

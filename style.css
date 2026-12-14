@@ -12,25 +12,35 @@
 @font-face{font-family:"Inter";src:url("fonts/Inter-SemiBold.woff2") format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
 
 :root{
+  /* ── escolhas de aparência (painel do botão de tema) ──
+     cada cor de destaque tem a versão do claro (cl) e a do escuro (es);
+     cada tom de fundo tinge papel, blocos e fios nos dois modos.
+     Os temas abaixo só leem daqui. */
+  --ac-cl:#2b7fff; --ac-cl-f:#1a6ae8; --ac-es:#4d9dff; --ac-es-f:#6aaeff;
+  --cl-papel:#ffffff; --cl-surface:#f5f5f7; --cl-surface-2:#ebebef; --cl-fio:#e3e3e7; --cl-cartao:#ffffff;
+  --cl-material:rgba(255,255,255,.8);
+  --es-surface:#161618; --es-surface-2:#1f1f22; --es-fio:#262628; --es-cartao:#2a2a2d;
+  --es-material:rgba(24,24,26,.82);
+
   /* papel e tinta do Escritor (tema claro) */
-  --papel:#ffffff;
+  --papel:var(--cl-papel);
   --tinta:#1c1c1e;
-  --acento:#2b7fff;
-  --acento-forte:#1a6ae8;
+  --acento:var(--ac-cl);
+  --acento-forte:var(--ac-cl-f);
   --r2:#5b5b60;            /* rótulo secundário */
   --r3:#8e8e93;            /* rótulo terciário */
-  --fio:#e3e3e7;           /* fio de meio tom */
+  --fio:var(--cl-fio);     /* fio de meio tom */
   --preench:rgba(28,28,30,.055);
   --preench-2:rgba(28,28,30,.095);
-  --material:rgba(255,255,255,.8);
-  --cartao:#ffffff;        /* superfície dentro de um bloco cinza */
+  --material:var(--cl-material);
+  --cartao:var(--cl-cartao); /* superfície dentro de um bloco cinza */
   --borda-check:#c7c7cc;
   --sombra-pop:0 0 0 .5px rgba(28,28,30,.14),0 11px 32px -9px rgba(0,0,0,.18),0 41px 103px -32px rgba(0,0,0,.34);
 
   /* nomes antigos, apontando para os novos */
   --bg:var(--papel);
-  --surface:#f5f5f7;
-  --surface-2:#ebebef;
+  --surface:var(--cl-surface);
+  --surface-2:var(--cl-surface-2);
   --ink:var(--tinta);
   --ink-2:#3a3a3e;
   --muted:var(--r3);
@@ -50,6 +60,24 @@
   color-scheme:light;
 }
 
+/* cores de destaque: claro, claro forte (botões), escuro, escuro forte.
+   Todas medidas: texto branco no botão ≥ 4,8:1; a cor como texto no preto ≥ 6,6:1. */
+:root[data-cor="indigo"]{--ac-cl:#5b5bd6;--ac-cl-f:#4848c2;--ac-es:#8583ff;--ac-es-f:#a09eff}
+:root[data-cor="violeta"]{--ac-cl:#8e4ad9;--ac-cl-f:#7a35c6;--ac-es:#b98af5;--ac-es-f:#cba6f8}
+:root[data-cor="rosa"]{--ac-cl:#e0367f;--ac-cl-f:#c8226b;--ac-es:#ff6fa8;--ac-es-f:#ff8fbd}
+:root[data-cor="vermelho"]{--ac-cl:#e03a3a;--ac-cl-f:#c72a2a;--ac-es:#ff6b66;--ac-es-f:#ff8a85}
+:root[data-cor="laranja"]{--ac-cl:#d9640b;--ac-cl-f:#bb5200;--ac-es:#ff9f45;--ac-es-f:#ffb56d}
+:root[data-cor="verde"]{--ac-cl:#17914e;--ac-cl-f:#0f7d41;--ac-es:#3fcf7f;--ac-es-f:#64dc98}
+:root[data-cor="petroleo"]{--ac-cl:#0d8a8f;--ac-cl-f:#087479;--ac-es:#3cc8cc;--ac-es-f:#66d6d9}
+:root[data-cor="grafite"]{--ac-cl:#55555c;--ac-cl-f:#3f3f45;--ac-es:#a7a7ae;--ac-es-f:#c2c2c8}
+/* tons de fundo: o papel do claro e os blocos dos dois modos (o preto do escuro fica) */
+:root[data-fundo="quente"]{
+  --cl-papel:#fdfbf7;--cl-surface:#f5f1ea;--cl-surface-2:#ece6dc;--cl-fio:#e7e0d4;--cl-cartao:#fffdfa;--cl-material:rgba(253,251,247,.8);
+  --es-surface:#1a1714;--es-surface-2:#24201b;--es-fio:#2b2722;--es-cartao:#2f2a24;--es-material:rgba(28,25,21,.82)}
+:root[data-fundo="frio"]{
+  --cl-papel:#fbfcfe;--cl-surface:#f1f4f9;--cl-surface-2:#e6ebf2;--cl-fio:#dde3ec;--cl-cartao:#ffffff;--cl-material:rgba(251,252,254,.8);
+  --es-surface:#13161b;--es-surface-2:#1b1f26;--es-fio:#232830;--es-cartao:#262b33;--es-material:rgba(20,23,28,.82)}
+
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -63,40 +91,40 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
-::selection{background:rgba(43,127,255,.18)}
+::selection{background:color-mix(in srgb,var(--acento) 18%,transparent)}
 /* no escuro, a seleção de texto é cinza (o azul some no preto) */
 :root[data-tema="escuro"] ::selection{background:rgba(255,255,255,.24)}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) ::selection{background:rgba(255,255,255,.24)} }
-:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(43,127,255,.45)}
+:focus-visible{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 45%,transparent)}
 b,dd,.stat b{font-variant-numeric:tabular-nums}
 /* ── modo escuro: preto de verdade ─────────────────────────
    Fundo #000 (OLED), blocos em cinzas escuros que sobem um degrau
    por camada (#161618 → #1f1f22 → #2a2a2d), seleção em cinza.
    Segue o sistema; o botão de tema na barra fixa claro ou escuro
    (data-tema no <html>, gravado neste aparelho). */
-:root[data-tema="escuro"]{--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+:root[data-tema="escuro"]{--papel:#000000;--tinta:#ececef;--acento:var(--ac-es);--acento-forte:var(--ac-es-f);
+  --r2:#a8a8ad;--r3:#808086;--fio:var(--es-fio);
   --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
-  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
+  --material:var(--es-material);--cartao:var(--es-cartao);
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
+  --surface:var(--es-surface);--surface-2:var(--es-surface-2);--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;}
-@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]){--papel:#000000;--tinta:#ececef;--acento:var(--ac-es);--acento-forte:var(--ac-es-f);
+  --r2:#a8a8ad;--r3:#808086;--fio:var(--es-fio);
   --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
-  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
+  --material:var(--es-material);--cartao:var(--es-cartao);
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
+  --surface:var(--es-surface);--surface-2:var(--es-surface-2);--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;} }
 /* cartões que flutuam sobre o leitor no tema Noite também ficam escuros */
-body[data-rdtheme="noite"] :is(.selbar,.toast,.modal){--papel:#000000;--tinta:#ececef;--acento:#4d9dff;--acento-forte:#6aaeff;
-  --r2:#a8a8ad;--r3:#808086;--fio:#262628;
+body[data-rdtheme="noite"] :is(.selbar,.toast,.modal){--papel:#000000;--tinta:#ececef;--acento:var(--ac-es);--acento-forte:var(--ac-es-f);
+  --r2:#a8a8ad;--r3:#808086;--fio:var(--es-fio);
   --preench:rgba(255,255,255,.08);--preench-2:rgba(255,255,255,.13);
-  --material:rgba(24,24,26,.82);--cartao:#2a2a2d;
+  --material:var(--es-material);--cartao:var(--es-cartao);
   --sombra-pop:0 0 0 .5px rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 36px 90px -28px rgba(0,0,0,.75);
-  --surface:#161618;--surface-2:#1f1f22;--ink-2:#cacace;--borda-check:#4f4f55;
+  --surface:var(--es-surface);--surface-2:var(--es-surface-2);--ink-2:#cacace;--borda-check:#4f4f55;
   --shadow:0 0 0 .5px rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
   color-scheme:dark;}
 
@@ -150,7 +178,7 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .x{width:32px;height:32px;border-radius:50%;color:var(--r3);font-size:21px;line-height:1;flex:none;transition:background .15s,color .15s}
 
 input[type=text],input[type=number],input[type=password],input[type=time],select{height:var(--ctl);background:var(--papel);border:1px solid var(--fio);border-radius:var(--r-sm);padding:0 13px;outline:none;transition:border-color .15s,box-shadow .15s}
-input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,input[type=time]:focus,select:focus{border-color:var(--acento);box-shadow:0 0 0 3px rgba(43,127,255,.2)}
+input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,input[type=time]:focus,select:focus{border-color:var(--acento);box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 20%,transparent)}
 
 /* controle deslizante: trilho fino de meio tom, bolinha de papel */
 input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:none;cursor:pointer}
@@ -256,7 +284,7 @@ body.rolou .nav{box-shadow:0 12px 36px -12px rgba(0,0,0,.28)}
   background:var(--papel);border:1px solid var(--fio);border-radius:var(--r-md);
   padding:18px 21px;font-size:18px;line-height:1.65;letter-spacing:-.01em;outline:none;transition:border-color .15s,box-shadow .15s;
 }
-.diary textarea:focus{border-color:var(--acento);box-shadow:0 0 0 3px rgba(43,127,255,.2)}
+.diary textarea:focus{border-color:var(--acento);box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 20%,transparent)}
 .diary textarea::placeholder{color:#b9b9be}
 
 /* =====================================================================
@@ -750,3 +778,73 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
 .sel-item.foco{background:var(--preench,rgba(120,120,128,.12))}
 .sel-item:disabled{opacity:.4;cursor:default}
 @media (pointer:coarse){.sel-item{min-height:44px;font-size:16px}}
+
+/* =====================================================================
+   Aparência (botão de tema): tema, cor de destaque, tom do fundo
+   ===================================================================== */
+.apar{position:fixed;z-index:2147482000;width:min(340px,calc(100vw - 20px));padding:16px 16px 14px;border-radius:18px;
+  background:var(--papel);color:var(--tinta);box-shadow:var(--sombra-pop);display:flex;flex-direction:column;gap:16px;
+  animation:apar-sai .22s var(--ease) both;transform-origin:top right}
+.apar[hidden]{display:none}
+@keyframes apar-sai{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.apar{animation:none}}
+.apar-tit{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.apar-sec{display:flex;flex-direction:column;gap:9px}
+.apar-rot{font-size:13px;font-weight:500;color:var(--r3)}
+.apar-rot b{font-weight:600;color:var(--acento);margin-left:2px}
+.apar .seg{display:flex;flex-wrap:nowrap}
+.apar .seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 6px;font-size:14px}
+.apar .seg button svg.ic{width:15px;height:15px}
+.apar-cores{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
+.apar-cor{position:relative;width:28px;height:28px;border-radius:50%;background:var(--c);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s var(--ease)}
+.apar-cor::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--c);opacity:0;transform:scale(.85);
+  transition:opacity .2s,transform .25s var(--ease)}
+.apar-cor.on::after{opacity:1;transform:none}
+.apar-cor.on::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
+.apar-cor:active{transform:scale(.9)}
+.apar-fundos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.apar-fundo{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 6px 7px;border-radius:12px;font-size:13.5px;font-weight:500;
+  color:var(--r2);transition:background .2s,color .2s,box-shadow .2s}
+.apar-fundo i{display:block;width:100%;height:30px;border-radius:8px;background:var(--f);box-shadow:inset 0 0 0 1px var(--fio)}
+.apar-fundo.on{color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--acento)}
+.apar-nota{font-size:12.5px;line-height:1.4;color:var(--r3)}
+@media (hover:hover) and (pointer:fine){
+  .apar-cor:hover{transform:scale(1.1)}
+  .apar-fundo:not(.on):hover{background:var(--preench);color:var(--tinta)}
+}
+@media (max-width:380px){ .apar-cores{grid-template-columns:repeat(5,1fr);row-gap:10px} }
+@media (max-width:760px){ .apar{gap:13px;padding:14px 14px 12px} .apar-fundo i{height:24px} }
+/* no escuro o painel sobe um degrau de cinza, para se soltar do preto */
+:root[data-tema="escuro"] .apar{background:var(--surface-2)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar{background:var(--surface-2)} }
+
+/* =====================================================================
+   Dock do celular: vidro denso, pílula tingida pela cor de destaque,
+   ícone e nome ativos na cor; o resto em cinza calmo.
+   ===================================================================== */
+@media (max-width:760px){
+  .nav{padding:6px;border-radius:30px;max-width:440px;
+    background:color-mix(in srgb,var(--papel) 84%,transparent);
+    backdrop-filter:saturate(1.8) blur(28px);-webkit-backdrop-filter:saturate(1.8) blur(28px);
+    border:.5px solid color-mix(in srgb,var(--tinta) 10%,transparent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 34px -10px rgba(0,0,0,.28),0 2px 8px -2px rgba(0,0,0,.08)}
+  body.rolou .nav{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 40px -10px rgba(0,0,0,.34),0 2px 8px -2px rgba(0,0,0,.1)}
+  .nav-tabs{gap:0}
+  .nav-tabs button{height:54px;gap:3px;font-size:10.5px;font-weight:500;letter-spacing:.005em;color:var(--r2);border-radius:24px}
+  .nav-tabs button svg.ic{width:23px;height:23px;stroke-width:1.8;transition:transform .25s var(--ease)}
+  .nav-tabs button:active svg.ic{transform:scale(.86)}
+  :root .nav .nav-tabs button[aria-current="page"]{color:var(--acento);font-weight:600}
+  :root .nav .nav-tabs button[aria-current="page"] svg.ic{stroke-width:2.1}
+  :root .nav .nav-tabs .nav-ind{height:54px;border-radius:24px;background:color-mix(in srgb,var(--acento) 13%,transparent)}
+}
+@media (max-width:760px){
+  :root[data-tema="escuro"] .nav{background:color-mix(in srgb,var(--es-surface) 86%,transparent);border-color:rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 34px -8px rgba(0,0,0,.7)}
+  :root[data-tema="escuro"] .nav .nav-tabs .nav-ind{background:color-mix(in srgb,var(--acento) 20%,transparent)}
+}
+@media (max-width:760px) and (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .nav{background:color-mix(in srgb,var(--es-surface) 86%,transparent);border-color:rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 34px -8px rgba(0,0,0,.7)}
+  :root:not([data-tema="claro"]) .nav .nav-tabs .nav-ind{background:color-mix(in srgb,var(--acento) 20%,transparent)}
+}
