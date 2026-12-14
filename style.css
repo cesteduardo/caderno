@@ -985,3 +985,79 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
 .nav button,.nav-tabs button{-webkit-touch-callout:none}
 /* Ajustes no celular: as nove cores em 5 + 4, alinhadas (antes 7 + 2) */
 @media (max-width:760px){ .apar-embutido .apar-cores{display:grid;grid-template-columns:repeat(5,30px);justify-content:space-between;gap:14px 0;max-width:300px} }
+
+/* =====================================================================
+   Hoje, no desenho do Caderno original: pílula do dia e data entre
+   setas; "Hoje." grande com o anel do progresso; os números
+   em quatro blocos; o álbum do dia num cartão escuro.
+   ===================================================================== */
+#v-hoje .hero-v2{margin-bottom:var(--gap)}
+.hero-v2 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.hero-v2 .status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;background:var(--surface);
+  font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.hero-v2 .status i{display:block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+.hero-v2 .daynav{display:flex;align-items:center;gap:10px;padding:0;background:none;font-size:14.5px;font-weight:500;color:var(--ink-2)}
+.hero-v2 .daynav .round{width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--ink-2)}
+.hero-v2 .daynav .round svg.ic{width:19px;height:19px}
+.hero-v2 .daynav-data{min-width:118px;text-align:center;font-variant-numeric:tabular-nums}
+.hero-v2 .daynav-hoje{height:34px;padding:0 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
+.hero-v2 .hero-main{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:clamp(22px,3.6vw,40px)}
+.hero-v2 h1{font-weight:600;font-size:clamp(64px,11vw,148px);line-height:.9;letter-spacing:-.06em;color:var(--tinta);margin:0}
+.hero-v2 .ring{position:relative;flex:none;width:clamp(104px,12vw,148px);aspect-ratio:1}
+.hero-v2 .ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.hero-v2 .ring circle{fill:none;stroke-width:9}
+.hero-v2 .ring-track{stroke:var(--surface-2)}
+.hero-v2 .ring-fill{stroke:var(--green);stroke-linecap:round;stroke-dasharray:326.73;
+  stroke-dashoffset:calc(326.73 * (1 - var(--p,0)));transition:stroke-dashoffset .8s var(--ease)}
+.hero-v2 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(24px,2.6vw,34px);
+  font-weight:600;letter-spacing:-.05em;color:var(--tinta);font-variant-numeric:tabular-nums}
+.hero-v2 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:clamp(22px,3.6vw,40px)}
+.hero-v2 .facts div{display:flex;flex-direction:column;gap:4px;background:var(--surface);border-radius:var(--r-lg);padding:18px 20px}
+.hero-v2 .facts b{font-weight:600;font-size:clamp(26px,2.6vw,34px);line-height:1.05;letter-spacing:-.04em;color:var(--tinta);font-variant-numeric:tabular-nums}
+.hero-v2 .facts span{font-size:13.5px;color:var(--r3)}
+@media (prefers-reduced-motion:reduce){ .hero-v2 .ring-fill{transition:none} }
+
+/* álbum do dia: o único cartão escuro da tela */
+#v-hoje .track{background:#0f0f0f;color:#fff;border-radius:var(--r-xl);padding:22px 26px;gap:16px 20px}
+#v-hoje .track .eyebrow{color:#8d8d8a;font-size:13.5px;font-weight:500}
+#v-hoje .track .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+#v-hoje .track-text b{font-size:clamp(18px,2vw,22px);letter-spacing:-.025em;color:#fff;margin-top:8px}
+#v-hoje .track-by{font-size:14.5px;color:#b5b5b2}
+#v-hoje .track-links a{height:38px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+@media (hover:hover) and (pointer:fine){ #v-hoje .track-links a:hover{background:rgba(255,255,255,.2)} }
+/* no escuro a página já é preta: o cartão sobe um degrau e ganha um fio */
+:root[data-tema="escuro"] #v-hoje .track{background:#1c1c1e;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) #v-hoje .track{background:#1c1c1e;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)} }
+
+/* a data fica na pílula só no celular */
+.hero-v2 .status-data{display:none}
+@media (max-width:760px){
+  /* uma linha só: a pílula com o dia e a data, as setas à direita */
+  .hero-v2 .hero-top{flex-wrap:nowrap}
+  .hero-v2 .status{min-width:0;white-space:nowrap}
+  /* "Segunda · 14 dez · dia 70": quando falta espaço, corta-se o fim */
+  .hero-v2 #dayIndicator{display:contents}
+  .hero-v2 .st-dia{order:1;flex:none}
+  .hero-v2 .status-data{display:inline;order:2;flex:none}
+  .hero-v2 .status-data::before{content:"·";margin:0 5px;color:var(--r3)}
+  .hero-v2 .st-resto{order:3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+  .hero-v2 .status{gap:0}
+  .hero-v2 .status i{margin-right:8px}
+  .hero-v2 .daynav{gap:6px;flex:none}
+  .hero-v2 .daynav-data{display:none}
+  .hero-v2 .daynav-hoje{order:-1}
+  .hero-v2 .hero-main{gap:16px}
+  .hero-v2 h1{font-size:clamp(56px,18vw,84px)}
+  .hero-v2 .ring{width:clamp(88px,24vw,112px)}
+  .hero-v2 .ring span{font-size:24px}
+  .hero-v2 .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hero-v2 .facts div{padding:15px 16px}
+  .hero-v2 .facts b{font-size:28px}
+  #v-hoje .track{padding:18px 18px 16px}
+  #v-hoje .track-links{width:100%}
+  #v-hoje .track-links a{flex:1;justify-content:center}
+}
+@media (max-width:380px){
+  .hero-v2 .status{font-size:12.5px;padding:6px 12px 6px 10px}
+  .hero-v2 .daynav .round{width:36px;height:36px}
+}

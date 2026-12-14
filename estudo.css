@@ -1338,3 +1338,53 @@ main.wrap > .view.on{margin-bottom:46px}
 /* leitor no tema Noite (e no Auto com o app escuro): o mesmo degrau, na paleta do leitor */
 .reader[data-theme="noite"] .com-pilula{--pilula-bg:color-mix(in srgb,var(--rd-ink) 21%,var(--rd-elev))}
 .reader[data-theme="noite"] .com-pilula > :is(.on,[aria-selected="true"]){color:var(--rd-ink)}
+
+/* =====================================================================
+   Agenda resumida: Agora · linha do dia · Depois; a grade em "Todos os blocos"
+   ===================================================================== */
+.ag-agora{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 18px}
+.ag-agora-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ag-rot{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--c,var(--r3))}
+.ag-rot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--r3));box-shadow:0 0 0 4px color-mix(in srgb,var(--c,var(--r3)) 18%,transparent)}
+.ag-agora.livre .ag-rot{color:var(--r3)}
+.ag-agora b{font-size:clamp(22px,2.4vw,28px);font-weight:600;letter-spacing:-.03em;line-height:1.15;color:var(--tinta)}
+.ag-agora.livre b{font-size:clamp(19px,2vw,22px);color:var(--ink-2)}
+.ag-meta{font-size:14.5px;color:var(--r2);font-variant-numeric:tabular-nums}
+.ag-agora .crono-txt{color:var(--c);font-weight:600}
+.ag-play.ag-play-g{position:static;flex:none;width:48px;height:48px;margin:0}
+.ag-play.ag-play-g svg.ic{width:18px;height:18px}
+/* a linha do dia: blocos na cor da área, proporcionais à duração */
+.ag-linha{position:relative;height:14px;border-radius:999px;background:var(--preench);overflow:visible}
+.ag-seg{position:absolute;top:0;bottom:0;margin-left:1px;border-radius:999px;background:var(--c);min-width:4px;transition:opacity .3s}
+.ag-seg.passou{opacity:.32}
+.ag-seg.feito{opacity:.55}
+.ag-seg.agora{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--c);z-index:1}
+.ag-marca{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;border-radius:2px;background:var(--tinta);z-index:2}
+.ag-marca::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--tinta)}
+.ag-horas{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--r3);font-variant-numeric:tabular-nums}
+.ag-depois{margin-top:14px;font-size:14.5px;color:var(--ink-2)}
+.ag-depois span{font-weight:600;color:var(--r3);margin-right:4px}
+/* todos os blocos (a grade que se arrasta) */
+.ag-todos{margin-top:16px;border-top:1px solid var(--fio)}
+.ag-todos summary{display:flex;align-items:center;gap:10px;min-height:44px;padding-top:4px;list-style:none;cursor:pointer;font-size:14.5px;font-weight:500;color:var(--ink-2)}
+.ag-todos summary::-webkit-details-marker{display:none}
+.ag-todos summary .ag-dica{flex:1;font-size:13px;font-weight:400;color:var(--r3)}
+.ag-todos summary svg.ic{width:16px;height:16px;color:var(--r3);transition:transform .25s var(--ease)}
+.ag-todos[open] summary svg.ic{transform:rotate(180deg)}
+.ag-todos[open] .ag-blocos{margin-top:6px}
+@media (hover:hover) and (pointer:fine){ .ag-todos summary:hover{color:var(--tinta)} }
+@media (max-width:760px){
+  .ag-agora{padding-bottom:16px}
+  .ag-todos summary .ag-dica{display:none}
+  .ag-todos summary span:first-child{flex:1}
+}
+/* avançar a hora: a linha é um controle (arrastar, tocar, setas) */
+.ag-linha{cursor:ew-resize;touch-action:pan-y;outline:none}
+.ag-linha::after{content:"";position:absolute;inset:-12px 0}           /* alvo de toque mais alto que a faixa */
+.ag-linha:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 45%,transparent)}
+.ag-marca.vendo{background:var(--acento)}
+.ag-marca.vendo::before{background:var(--acento)}
+.ag-marca span{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:999px;
+  background:var(--acento);color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ag-voltar{align-self:flex-start;margin-top:6px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:600;color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
+.ag-agora .ag-rot{font-variant-numeric:tabular-nums}

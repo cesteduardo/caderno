@@ -76,13 +76,89 @@ function renderAgenda(){
       run ? h('i', { class: 'ag-barra' }) : agora && !feito ? h('i', { class: 'ag-barra relogio', style: { '--p': String(Math.min(1, (m - b.ini) / Math.max(1, total))) } }) : null);
   }));
   const ini = itens[0], fim = itens[itens.length - 1];
+  /* Resumo, na linguagem do cabeçalho do Hoje: o que é Agora (grande),
+     a linha do dia (cada bloco na sua cor, largura pela duração, o que
+     passou apagado e um marcador da hora) e o que vem Depois. A grade de
+     blocos, que se arrasta para reorganizar o dia, fica em "Todos os blocos". */
+  const tarefas = itens.filter(b => !b.marco);
+  const log = (state.log[viewDay] && state.log[viewDay].done) || {};
+  /* avançar a hora: arrastar na linha do dia (ou as setas do teclado) mostra o
+     que acontece em outro horário; vale também para os outros dias */
+  if (AG.verDia !== viewDay){ AG.ver = null; AG.verDia = viewDay; }
+  const vendo = AG.ver != null, ref = vendo ? AG.ver : hoje ? m : null;
+  const atual = ref != null ? tarefas.find(b => ref >= b.ini && ref < b.fimMin) : null;
+  const prox = ref != null ? tarefas.find(b => b.ini > ref) : tarefas[0];
+  const dIni = ini.ini, dFim = Math.max(...itens.map(b => b.fimMin)), span = Math.max(1, dFim - dIni);
+  const pos = min => ((min - dIni) / span * 100).toFixed(2) + '%';
+  const corDe = b => b.area && typeof areaById === 'function' ? areaById(b.area).color : 'var(--r3)';
+  const em = min => min < 60 ? `em ${min} min` : `em ${dur(min)}`;
+  const playDe = b => {
+    if (!b || !b.id || !hoje || b.id in log) return null;
+    const run = typeof corrida === 'function' ? corrida(viewDay)[b.id] : null, rodando = !!(run && run.ini);
+    return h('button', { class: 'ag-play ag-play-g' + (rodando ? ' on' : ''), type: 'button', style: { '--c': corDe(b) },
+      title: rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar: conta o tempo da tarefa', 'aria-label': (rodando ? 'Pausar ' : run ? 'Continuar ' : 'Iniciar ') + b.nome,
+      onclick: () => rodando ? pausarTarefa(b.id) : iniciarTarefa(b.id) }, ico(rodando ? 'pause' : 'play'));
+  };
+  const runAtual = atual && atual.id && typeof corrida === 'function' ? corrida(viewDay)[atual.id] : null;
+  const agoraEl = h('div', { class: 'ag-agora' + (atual ? '' : ' livre'), style: atual ? { '--c': corDe(atual) } : null, 'data-crono': runAtual ? atual.id : null },
+    h('div', { class: 'ag-agora-txt' },
+      h('span', { class: 'ag-rot', text: vendo ? `Às ${fmtMin(ref)}` + (atual ? '' : ', livre') : ref == null ? 'Neste dia' : atual ? 'Agora' : prox ? 'Livre agora' : 'Dia encerrado' }),
+      h('b', { text: atual ? atual.nome : prox ? (ref != null ? 'Próximo: ' : 'Começa com ') + prox.nome : vendo ? 'Nada depois desta hora' : 'Tudo o que estava na agenda passou' }),
+      h('span', { class: 'ag-meta' + (runAtual && !vendo ? ' crono-txt' : ''), text: runAtual && !vendo ? '' : atual
+        ? `${fmtHora(atual.hora)} – ${fmtHora(atual.fim || atual.hora)} · ${vendo ? 'faltariam' : 'faltam'} ${dur(atual.fimMin - ref)}`
+        : prox ? `às ${fmtHora(prox.hora)}${ref != null ? ' · ' + em(prox.ini - ref) : ''}` : `${fmtHora(ini.hora)} às ${fmtHora(fim.fim || fim.hora)}` }),
+      vendo ? h('button', { class: 'ag-voltar', type: 'button', text: hoje ? 'Voltar para agora' : 'Ver o dia todo', onclick: () => { AG.ver = null; renderAgenda(); } }) : null),
+    vendo ? null : playDe(atual || (hoje ? prox : null)));
+  const linha = h('div', { class: 'ag-linha' + (vendo ? ' vendo' : ''), role: 'slider', tabindex: '0', 'aria-label': 'Hora na linha do dia: arraste ou use as setas',
+      'aria-valuemin': String(dIni), 'aria-valuemax': String(dFim), 'aria-valuenow': String(ref != null ? Math.max(dIni, Math.min(dFim, ref)) : dIni),
+      'aria-valuetext': ref != null ? fmtMin(ref) : 'início do dia', 'data-ini': String(dIni), 'data-fim': String(dFim) },
+    ...tarefas.map(b => h('i', { class: 'ag-seg' + (ref != null && ref >= b.fimMin ? ' passou' : '') + (b === atual ? ' agora' : '') + (b.id in log ? ' feito' : ''),
+      title: `${fmtHora(b.hora)} – ${fmtHora(b.fim || b.hora)} · ${b.nome}`, style: { left: pos(b.ini), width: `calc(${((b.fimMin - b.ini) / span * 100).toFixed(2)}% - 2px)`, '--c': corDe(b) } })),
+    ref != null && ref >= dIni && ref <= dFim ? h('i', { class: 'ag-marca' + (vendo ? ' vendo' : ''), style: { left: pos(ref) } }, vendo ? h('span', { text: fmtMin(ref) }) : null) : null);
+  const horas = h('div', { class: 'ag-horas', 'aria-hidden': 'true' },
+    h('span', { text: fmtHora(ini.hora) }), h('span', { text: fmtHora(somaHora(ini.hora, Math.round(span / 2 / 30) * 30)) }), h('span', { text: fmtHora(fim.fim || fim.hora) }));
+  const depois = atual && prox ? h('p', { class: 'ag-depois' }, h('span', { text: 'Depois' }), ` ${prox.nome} às ${fmtHora(prox.hora)}`) : null;
+  let aberta = false; try { aberta = localStorage.getItem('caderno-agenda-aberta') === '1'; } catch (e) {}
+  const todos = h('details', { class: 'ag-todos', open: aberta, ontoggle: e => { try { localStorage.setItem('caderno-agenda-aberta', e.currentTarget.open ? '1' : '0'); } catch (err) {} } },
+    h('summary', {}, h('span', { text: `Todos os blocos · ${tarefas.length}` }), h('span', { class: 'ag-dica', text: 'arraste para reorganizar' }), ico('chevron-down')),
+    lista);
   box.replaceChildren(
     h('div', { class: 'card-head' }, h('h2', { text: 'Agenda' }),
       h('span', { class: 'pill-muted', text: `${fmtHora(ini.hora)} às ${fmtHora(fim.fim || fim.hora)}` })),
-    lista);
+    agoraEl, linha, horas, depois, todos);
   if (typeof tiqueTarefa === 'function') tiqueTarefa();   // relógio do cronômetro já preenchido
   arrastoAgenda(lista);
+  if (AG.focoLinha){ AG.focoLinha = false; linha.focus({ preventScroll: true }); }
 }
+const fmtMin = min => { min = Math.max(0, Math.min(1439, Math.round(min))); const h_ = Math.floor(min / 60), mm = min % 60; return h_ + 'h' + (mm ? String(mm).padStart(2, '0') : ''); };
+
+/* ---------- avançar a hora na linha do dia ----------
+   Tocar ou arrastar na linha move o marcador (de 5 em 5 min); as setas andam
+   15 min, Home/End vão ao começo e ao fim, Esc volta para agora. A linha é
+   redesenhada a cada passo, então o arrasto segue pela janela, não pelo nó. */
+function agMinDoPonto(x){
+  const l = document.querySelector('#agenda .ag-linha'); if (!l) return null;
+  const r = l.getBoundingClientRect(), a = +l.dataset.ini, b = +l.dataset.fim;
+  const p = Math.max(0, Math.min(1, (x - r.left) / r.width));
+  return Math.round((a + p * (b - a)) / 5) * 5;
+}
+document.addEventListener('pointerdown', e => {
+  const l = e.target.closest && e.target.closest('#agenda .ag-linha'); if (!l || e.button > 0) return;
+  e.preventDefault();
+  const passo = ev => { const v = agMinDoPonto(ev.clientX); if (v != null && v !== AG.ver){ AG.ver = v; renderAgenda(); } };
+  passo(e);
+  const fim = () => { removeEventListener('pointermove', passo); removeEventListener('pointerup', fim); removeEventListener('pointercancel', fim); };
+  addEventListener('pointermove', passo); addEventListener('pointerup', fim); addEventListener('pointercancel', fim);
+});
+document.addEventListener('keydown', e => {
+  const l = e.target.closest && e.target.closest('#agenda .ag-linha'); if (!l) return;
+  const a = +l.dataset.ini, b = +l.dataset.fim, agora = new Date(), mReal = agora.getHours() * 60 + agora.getMinutes();
+  const base = AG.ver != null ? AG.ver : (viewDay === todayKey() ? mReal : a);
+  const v = { ArrowRight: base + 15, ArrowUp: base + 15, ArrowLeft: base - 15, ArrowDown: base - 15, Home: a, End: b }[e.key];
+  if (e.key === 'Escape'){ if (AG.ver == null) return; e.preventDefault(); e.stopPropagation(); AG.ver = null; AG.focoLinha = true; renderAgenda(); return; }
+  if (v == null) return;
+  e.preventDefault(); AG.ver = Math.max(a, Math.min(b, Math.round(v / 5) * 5)); AG.focoLinha = true; renderAgenda();
+});
 
 /* ---------- arrastar blocos ----------
    Mouse: clicar e arrastar. Dedo: segurar um instante (para não brigar com a

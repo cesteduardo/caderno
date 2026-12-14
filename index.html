@@ -59,38 +59,43 @@ try { const d = document.documentElement.dataset, l = localStorage;
 
   <!-- ============ HOJE ============ -->
   <section class="view" id="v-hoje">
-    <!-- Cabeçalho do dia: a data como título, os dias numa navegação
-         compacta e o progresso numa barra larga com os números ao lado -->
-    <header class="hero">
-      <div class="hero-linha">
-        <div class="hero-titulo">
-          <span class="status"><i></i><span id="dayIndicator"></span></span>
-          <h1><span id="t-hoje">Hoje</span><span class="hero-data" id="dateLabel"></span></h1>
-        </div>
+    <!-- Cabeçalho do dia (desenho do Caderno original): o dia numa pílula e a
+         data entre setas no alto; "Hoje." grande com o
+         anel do progresso ao lado; os números em quatro blocos iguais. -->
+    <header class="hero hero-v2">
+      <div class="hero-top">
+        <span class="status"><i></i><span id="dayIndicator"></span><span class="status-data" id="dateMini"></span></span>
         <div class="daynav" role="group" aria-label="Trocar de dia">
           <button class="round" id="prevDay" aria-label="Dia anterior" title="Dia anterior" data-ic="chevron-left"></button>
-          <button class="daynav-hoje" id="backToday" hidden>Hoje</button>
+          <span class="daynav-data" id="dateLabel"></span>
           <button class="round" id="nextDay" aria-label="Próximo dia" title="Próximo dia" data-ic="chevron-right"></button>
+          <button class="daynav-hoje" id="backToday" type="button" hidden>Voltar para hoje</button>
         </div>
       </div>
-      <section class="dia" id="diaCard" aria-label="Progresso do dia">
-        <div class="dia-topo">
-          <div class="dia-pct"><b id="ringPct">0%</b><span>do dia</span></div>
-          <div class="dia-num">
-            <span><b id="minDone">0</b> de <b id="minPlanned">0</b> min</span>
-            <span><b id="minLeft">0</b> min restantes</span>
-            <span><b id="taskCount">0/0</b> tarefas</span>
-          </div>
+      <div class="hero-main" id="diaCard">
+        <h1><span id="t-hoje">Hoje</span>.</h1>
+        <div class="ring" role="img" aria-label="Progresso do dia">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="ring-track"/>
+            <circle cx="60" cy="60" r="52" class="ring-fill" id="ringFill"/>
+          </svg>
+          <span id="ringPct">0%</span>
         </div>
-        <div class="dia-barra" aria-hidden="true"><i id="ringFill"></i></div>
-      </section>
+      </div>
+      <div class="facts" aria-label="Números do dia">
+        <div><b id="minDone">0</b><span>min concluídos</span></div>
+        <div><b id="minPlanned">0</b><span>min planejados</span></div>
+        <div><b id="minLeft">0</b><span>min restantes</span></div>
+        <div><b id="taskCount">0/0</b><span>tarefas</span></div>
+      </div>
     </header>
+
+    <!-- o álbum do dia logo depois dos números, como no desenho original -->
+    <section class="track" id="track" hidden></section>
 
     <section class="card agenda" id="agenda" aria-label="Agenda do dia" hidden></section>
 
     <div class="today-study" id="studyToday"></div>
-
-    <section class="track" id="track" hidden></section>
 
     <div class="panel" id="todayList"></div>
 

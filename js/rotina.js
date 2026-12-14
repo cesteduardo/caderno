@@ -413,9 +413,12 @@ function renderToday(){
   const isToday = viewDay === todayKey();
   const n = Math.floor((d - fromKey(inicioPlano())) / 864e5) + 1;
 
-  $('#dayIndicator').textContent = n >= 1 ? `${DAY_NAMES[wd]} · dia ${n}` : `${DAY_NAMES[wd]} · o plano começa em ${fromKey(inicioPlano()).getDate()} de ${MONTHS[fromKey(inicioPlano()).getMonth()]}`;
+  /* em duas partes: no celular a data entra entre elas, e o que se corta é o fim */
+  $('#dayIndicator').replaceChildren(h('span', { class: 'st-dia', text: DAY_NAMES[wd] }),
+    h('span', { class: 'st-resto', text: ' · ' + (n >= 1 ? `dia ${n}` : `o plano começa em ${fromKey(inicioPlano()).getDate()} de ${MONTHS[fromKey(inicioPlano()).getMonth()]}`) }));
   $('#t-hoje').textContent = isToday ? 'Hoje' : DAY_NAMES[wd];
   $('#dateLabel').textContent = `${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  const dm = $('#dateMini'); if (dm) dm.textContent = `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;   // a data dentro da pílula, no celular
   $('#backToday').hidden = isToday;
 
   const st = paintTodayStats();
