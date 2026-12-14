@@ -1161,7 +1161,7 @@ main.wrap > .view.on{margin-bottom:46px}
   #todayList .task-at{min-width:40px;font-size:15px}
   #todayList .task-sub{font-size:14px}
   #todayList .task-min{font-size:13px;padding:2px 8px}
-  #todayList .task-play{width:30px;height:30px}
+  #todayList .task-play{width:40px;height:40px}   /* com a hora e a pílula fora da linha, sobra lugar para um alvo de dedo */
   #todayList .req{font-size:12px;padding:1px 7px}
 }
 /* horário colorido das tarefas: a cor da área puxada para a tinta, legível nos dois temas */
@@ -1270,3 +1270,50 @@ main.wrap > .view.on{margin-bottom:46px}
 .rd-pin svg.ic{width:16px;height:16px;stroke-width:2}
 .rd-pin.on{color:var(--acento);background:color-mix(in srgb,var(--acento) 14%,transparent)}
 @media (max-width:760px){ .rd-lado .rd-pin{display:none} }
+
+/* =====================================================================
+   Celular: alvos de toque ≥ 40 px e linhas que não espremem o texto
+   ===================================================================== */
+@media (max-width:760px){
+  /* Agenda: hora e duração numa linha pequena em cima; o nome ganha a largura toda */
+  .ag-bloco,.ag-bloco.longo{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;align-content:center;column-gap:12px;row-gap:2px;padding:11px 56px 12px 18px}
+  .ag-bloco .ag-hora{order:0;grid-row:auto;font-size:12.5px;white-space:nowrap}
+  .ag-bloco .ag-dur{order:1;grid-column:auto;margin-top:0;font-size:12.5px;white-space:nowrap}
+  .ag-bloco .ag-dur{color:var(--r3)}
+  .ag-bloco.agora .ag-dur{color:var(--acento)}
+  .ag-bloco .ag-nome{order:2;flex-basis:100%;font-size:15.5px;padding-right:0}
+  .ag-bloco.marco{flex-wrap:nowrap;column-gap:14px;justify-content:flex-start}
+  .ag-bloco.marco .ag-nome{flex-basis:auto}
+  .ag-play{width:40px;height:40px;margin-top:-20px;right:8px}
+
+  /* Tarefas: o horário já está em "5h40 às 6h05"; a duração, no cabeçalho do grupo.
+     Sobra largura para o nome caber numa linha. A pílula de minutos volta na
+     tarefa concluída, onde diz algo novo (os minutos cronometrados). */
+  .task .task-at{display:none}
+  .task:not(.done) .task-min{display:none}
+  .task-play{width:40px;height:40px}
+  .task-play svg.ic{width:16px;height:16px}
+  .task .task-name{font-size:16px}
+
+  /* Semana → Editar rotina: setas do tamanho de um dedo, ao lado do nome e da área */
+  .erow{grid-template-columns:9px minmax(0,1fr) minmax(0,1fr) 40px}
+  .erow .erow-mover{grid-row:1 / span 2;gap:9px}
+  .erow .erow-mover button{width:40px;height:40px;border-radius:10px}
+  .erow .erow-mover button svg.ic{width:18px;height:18px}
+  .erow>.x,.erow>.lock{grid-row:3;width:40px;height:40px}
+
+  /* Recursos: o ▶ do YouTube Music */
+  .cycle-week a.cycle-yt{width:40px;height:40px;border-radius:10px;font-size:13px}
+
+  /* Ajustes: as cores com folga de toque (o anel continua o mesmo) */
+  .apar-cor{width:30px;height:30px}
+
+  /* Notas: o link de exportar vira um alvo de verdade */
+  #v-notas .btn-text{min-height:40px;display:inline-flex;align-items:center}
+}
+/* telas bem estreitas (iPhone SE): os atalhos do Hoje numa coluna, baixos,
+   em vez de duas colunas que quebram o texto palavra por palavra */
+@media (max-width:380px){
+  .st-grid{grid-template-columns:1fr;gap:8px}
+  .st-tile{min-height:0;padding:13px 16px;gap:2px}
+}

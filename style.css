@@ -880,7 +880,7 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
   .topo-cel .nav-brand{font-size:16px}
 }
 
-#v-ajustes{max-width:860px}
+#v-ajustes{max-width:860px;margin-inline:auto}  /* página de leitura: centrada na tela larga */
 .aj-indice{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 6px}
 .aj-indice a{padding:6px 13px;border-radius:999px;background:var(--preench);font-size:14px;font-weight:500;color:var(--r2);transition:background .2s,color .2s}
 @media (hover:hover) and (pointer:fine){ .aj-indice a:hover{background:var(--preench-2);color:var(--tinta)} }
