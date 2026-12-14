@@ -214,13 +214,31 @@ const tasksFor = k => { const wd = fromKey(k).getDay(); return state.routine.fil
    contagem em andamento ou null }. Uma tarefa por vez: iniciar outra pausa
    a anterior. Vai junto na sincronização, como o resto do dia. */
 const corrida = k => (state.log[k] && state.log[k].run) || {};
-function tempoTarefa(id, k = todayKey()){ const r = corrida(k)[id]; return r ? (r.ms || 0) + (r.ini ? Date.now() - r.ini : 0) : 0; }
+/* A agenda manda na hora: numa tarefa com horário, rodando depois do início
+   marcado, o tempo decorrido é "agora − horário de início" (o Trabalho das
+   10h30, às 17h, tem 6h30), não o tempo desde o toque no ▶. Começou antes do
+   horário: conta do toque. Pausada: congela. Sem horário: cronômetro comum. */
+function inicioAgenda(id, k){
+  const t = state.routine.find(x => x.id === id), a = t && atMin(t.at);
+  if (a == null) return null;
+  const d = fromKey(k); d.setHours(Math.floor(a / 60), a % 60, 0, 0);
+  return d.getTime();
+}
+function tempoTarefa(id, k = todayKey()){
+  const r = corrida(k)[id]; if (!r) return 0;
+  if (r.ini){
+    const S = inicioAgenda(id, k), agora = Date.now();
+    if (S != null && agora >= S) return Math.max(agora - S, r.ini >= S ? 0 : (r.ms || 0) + agora - r.ini);
+    return (r.ms || 0) + agora - r.ini;
+  }
+  return r.ms || 0;
+}
 const tarefaRodando = (k = todayKey()) => Object.keys(corrida(k)).find(id => corrida(k)[id].ini) || null;
 const fmtCrono = ms => { const s = Math.floor(ms / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); };
 function pausarTarefa(id, quieto){
   const e = entryFor(todayKey()), r = e.run && e.run[id];
   if (!r || !r.ini) return;
-  r.ms = (r.ms || 0) + Date.now() - r.ini; r.ini = null; e.t = Date.now();
+  r.ms = tempoTarefa(id); r.ini = null; e.t = Date.now();          // congela no tempo que a agenda dava
   if (!quieto){ save('log'); aposCronometro(); }
 }
 function iniciarTarefa(id){
