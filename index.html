@@ -90,10 +90,11 @@ try { const d = document.documentElement.dataset, l = localStorage;
       </div>
     </header>
 
-    <!-- o álbum do dia logo depois dos números, como no desenho original -->
-    <section class="track" id="track" hidden></section>
-    <!-- e a pintura do dia, do acervo do Paints -->
-    <section class="pintura" id="pintura" hidden aria-label="Pintura do dia"></section>
+    <!-- a cultura do dia, lado a lado: o álbum e a pintura (do acervo do Paints) -->
+    <div class="dia-cultura">
+      <section class="track" id="track" hidden></section>
+      <section class="pintura" id="pintura" hidden aria-label="Pintura do dia"></section>
+    </div>
 
     <section class="card agenda" id="agenda" aria-label="Agenda do dia" hidden></section>
 

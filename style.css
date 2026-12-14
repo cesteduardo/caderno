@@ -1127,3 +1127,19 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
   .pintura-onde{font-size:12.5px}
   .pintura-nota,.pintura-ouvir,.pintura-links{grid-column:1 / -1;margin-top:0;padding:0 2px}
 }
+
+/* =====================================================================
+   Cultura do dia: o álbum e a pintura lado a lado, na mesma altura
+   ===================================================================== */
+.dia-cultura{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.dia-cultura > .track,.dia-cultura > .pintura{margin:0}
+/* o álbum na vertical: texto em cima, os botões no pé do cartão */
+#v-hoje .dia-cultura .track{flex-direction:column;align-items:stretch;justify-content:space-between;flex-wrap:nowrap;gap:18px}
+#v-hoje .dia-cultura .track-text b{font-size:clamp(20px,2vw,24px);line-height:1.2}
+#v-hoje .dia-cultura .track-links{flex-wrap:wrap}
+/* a pintura na metade da linha: a obra um pouco menor */
+.dia-cultura .pintura{padding:14px}
+.dia-cultura .pintura-fig img{height:clamp(180px,17vw,232px);max-width:min(22vw,300px)}
+@media (max-width:760px){
+  .dia-cultura .pintura-fig img{height:132px;max-width:34vw}
+}
