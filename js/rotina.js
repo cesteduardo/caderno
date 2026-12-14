@@ -1076,7 +1076,9 @@ async function pullRepo(){
   return out;
 }
 async function pushRepo(k, texto){
-  const f = await repo(ESTADO[k], { method: 'PUT', body: JSON.stringify({ message: 'Caderno: ' + k, content: utf8b64(texto), ...(repoSha[k] ? { sha: repoSha[k] } : {}) }) });
+  const put = () => repo(ESTADO[k], { method: 'PUT', body: JSON.stringify({ message: 'Caderno: ' + k, content: utf8b64(texto), ...(repoSha[k] ? { sha: repoSha[k] } : {}) }) });
+  /* na mesma fila dos livros e áudios (js/nuvem.js): um commit de cada vez */
+  const f = typeof NUVEM !== 'undefined' ? await NUVEM.serial(put) : await put();
   repoSha[k] = f && f.content ? f.content.sha : null;
 }
 /* migração: o que estiver no Gist antigo entra uma vez (se o token alcançar) */

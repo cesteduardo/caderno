@@ -148,9 +148,23 @@ const NUVEM = (() => {
   let rodando = null, sujo = true;
   const avisa = () => { if (typeof currentView !== 'undefined' && currentView === 'progresso' && typeof renderSyncCard === 'function') renderSyncCard(); };
 
+  /* Toda gravação no repositório vira um commit no mesmo ramo; duas ao
+     mesmo tempo (rotina e um livro, ou dois aparelhos) e o GitHub recusa a
+     segunda com 409. Por isso as gravações deste aparelho vão em fila, e um
+     409 que ainda assim aconteça (outro aparelho) é tentado de novo. */
+  let trava = Promise.resolve();
+  function serial(fn){ const p = trava.then(fn, fn); trava = p.catch(() => {}); return p; }
+  async function grava(fn){
+    for (let i = 0; ; i++){
+      try { return await serial(fn); }
+      catch (e) { if (e.status !== 409 || i >= 5) throw e; await new Promise(r => setTimeout(r, 700 * (i + 1) + Math.random() * 500)); }
+    }
+  }
+
   async function envia(path, blob){
+    const content = await blobB64(blob);
     try {
-      await api(`/repos/${sync.dados}/contents/${caminhoApi(path)}`, { method: 'PUT', body: { message: 'Caderno: ' + path, content: await blobB64(blob) } });
+      await grava(() => api(`/repos/${sync.dados}/contents/${caminhoApi(path)}`, { method: 'PUT', body: { message: 'Caderno: ' + path, content } }));
     } catch (e) { if (e.status !== 422) throw e; }      // 422: outro aparelho já mandou o mesmo arquivo
   }
 
@@ -183,7 +197,7 @@ const NUVEM = (() => {
           remoto.set(p, {}); est.feito++; avisa();
         }
         for (const p of tirar){
-          try { await api(`/repos/${sync.dados}/contents/${caminhoApi(p)}`, { method: 'DELETE', body: { message: 'Caderno: apaga ' + p, sha: remoto.get(p).sha } }); } catch (e) { if (e.status !== 404 && e.status !== 409) throw e; }
+          try { await grava(() => api(`/repos/${sync.dados}/contents/${caminhoApi(p)}`, { method: 'DELETE', body: { message: 'Caderno: apaga ' + p, sha: remoto.get(p).sha } })); } catch (e) { if (e.status !== 404) throw e; }
           remoto.delete(p); est.feito++; avisa();
         }
         est.total = [...remoto.keys()].filter(p => !p.startsWith('estado/')).length; est.ultimo = Date.now();
@@ -238,5 +252,5 @@ const NUVEM = (() => {
     return n;
   }
 
-  return { entrar, configurar, lerChave, passe, depois, ativo, baixaLivro, baixaAula, est, get rodando(){ return !!rodando; } };
+  return { entrar, configurar, lerChave, passe, depois, ativo, baixaLivro, baixaAula, serial, est, get rodando(){ return !!rodando; } };
 })();
