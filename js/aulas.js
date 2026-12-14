@@ -298,7 +298,7 @@ function lessonRow(l){
     h('span', { class: 'lnum', text: l.number || '·' }),
     h('span', { class: 'ltxt' },
       h('b', { text: l.name || 'Aula' }),
-      h('span', { class: 'muted small', text: [l.professor, fmtDate(l.created), l.durMs ? fmtHM(Math.round(l.durMs / 60000)) : null, hls ? plural(hls, 'destaque', 'destaques') : null].filter(Boolean).join(' · ') }),
+      h('span', { class: 'muted small', text: [l.professor, fmtDate(l.created), l.durMs ? fmtHM(Math.round(l.durMs / 60000)) : null, hls ? plural(hls, 'marcação', 'marcações') : null].filter(Boolean).join(' · ') }),
       l.oneLiner ? h('span', { class: 'lone', text: clip(l.oneLiner, 160) }) : null),
     state ? h('span', { class: 'tag' + (l.err ? ' danger' : ''), text: state }) : null);
 }
@@ -384,7 +384,7 @@ function renderLesson(id, soft){
   if (soft && recording && box.querySelector('.live')){ paintLive(l); return; }
   const scrollY = soft ? window.scrollY : 0;
   const n = TQ.pending(id) || (l.pend || []).length;
-  const tabs = recording ? [] : [['ficha', 'Ficha'], ['texto', 'Transcrição'], ['marcas', `Marcações${(l.marks || []).length ? ' · ' + l.marks.length : ''}`]];
+  const tabs = recording ? [] : [['ficha', 'Ficha'], ['texto', 'Transcrição'], ['marcas', `Momentos${(l.marks || []).length ? ' · ' + l.marks.length : ''}`]];
   box.replaceChildren(
     h('div', { class: 'wrap-in' },
       h('button', { class: 'btn-text back', type: 'button', text: '← Aulas', onclick: () => go('aulas') }),
@@ -411,12 +411,13 @@ function lessonMenu(l, btn){
   selbar.show(btn.getBoundingClientRect(), [
     { label: 'Refazer ficha', onclick: async () => { selbar.hide(); toast('Refazendo a ficha…'); await finishFicha(l); toast('Ficha refeita.'); } },
     { label: 'Continuar gravando', onclick: async () => { selbar.hide(); try { await beginRec(l, 'mic'); } catch (e) { toast(e.message); } } },
-    { label: 'Apagar aula', cls: 'danger', onclick: async () => {
+    { label: 'Apagar aula', cls: 'danger', onclick: () => {
       selbar.hide();
-      if (!await confirmBox(`Apagar “${l.name}”, com a transcrição, o áudio e os destaques?`)) return;
-      await DB.delPrefix(`aud:${l.id}:`);
-      for (const x of live('hl').filter(x => x.lesson === l.id)) delI('hl', x.id);
-      delI('lessons', l.id); go('aulas');
+      const velha = { ...l }, marcas = live('hl').filter(x => x.lesson === l.id).map(x => ({ ...x }));
+      apagarComDesfazer(`Aula “${clip(l.name, 40)}” apagada.`,
+        () => { for (const x of marcas) delI('hl', x.id); delI('lessons', l.id); go('aulas'); },
+        () => { putI('lessons', velha); for (const x of marcas) putI('hl', x); go('aulas'); },
+        () => DB.delPrefix(`aud:${l.id}:`));            // o áudio só some depois do prazo
     } },
   ]);
 }
@@ -582,7 +583,7 @@ function textView(l){
     if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
     else toast('Nada encontrado.');
   }, 400); });
-  return h('div', {}, h('div', { class: 'toolbar' }, inp, h('span', { class: 'muted small', text: 'Selecione um trecho para destacar, anotar ou virar cartão.' + (l.hasAudio ? ' Toque na hora para ouvir.' : '') })), h('section', { class: 'card tr-card' }, body));
+  return h('div', {}, h('div', { class: 'toolbar' }, inp, h('span', { class: 'muted small', text: 'Selecione um trecho para marcar, anotar ou virar cartão.' + (l.hasAudio ? ' Toque na hora para ouvir.' : '') })), h('section', { class: 'card tr-card' }, body));
 }
 function absOffset(root, node, off){
   const r = document.createRange(); r.setStart(root, 0); r.setEnd(node, off); return r.toString().length;
@@ -665,7 +666,7 @@ function lessonJump(ms, hlId){
 /* marcações */
 function marksView(l){
   const ms = (l.marks || []).slice().sort((a, b) => a.ms - b.ms);
-  if (!ms.length) return h('div', { class: 'empty card' }, h('p', { text: 'Nenhuma marcação. Durante a gravação, “Marcar momento” (ou a tecla M) guarda o ponto exato da aula.' }));
+  if (!ms.length) return h('div', { class: 'empty card' }, h('p', { text: 'Nenhum momento marcado. Durante a gravação, “Marcar momento” (ou a tecla M) guarda o ponto exato da aula.' }));
   const near = m => (l.segs || []).filter(s => s.ms >= m.ms - 4000 && s.ms <= m.ms + 25000).map(s => s.text).join(' ');
   return h('section', { class: 'card' }, h('ol', { class: 'marks' }, ms.map(m => h('li', {},
     h('button', { class: 'ts', type: 'button', text: fmtClock(m.ms), onclick: () => l.hasAudio ? player.playAt(l, m.ms) : lessonJump(m.ms) }),
@@ -689,8 +690,8 @@ function exportLessonMd(l){
   if ((l.questions || []).length) md += '## Perguntas\n\n' + l.questions.map(k => `- ${k}`).join('\n') + '\n\n';
   const ok = (l.refs || []).filter(r => r.ok);
   if (ok.length) md += '## Referências\n\n' + ok.map(r => `- [[${r.c}]]` + (r.x ? ` (${r.x})` : '')).join('\n') + '\n\n';
-  if (hls.length) md += '## Destaques\n\n' + hls.map(x => `> ${x.text} (${fmtClock(x.ms)})` + (x.note ? `\n\n${x.note}` : '')).join('\n\n') + '\n\n';
-  if ((l.marks || []).length) md += '## Marcações\n\n' + l.marks.map(m => `- ${fmtClock(m.ms)} ${m.text || ''}${m.note ? ' — ' + m.note : ''}`.replace(' — ', ': ')).join('\n') + '\n\n';
+  if (hls.length) md += '## Marcações\n\n' + hls.map(x => `> ${x.text} (${fmtClock(x.ms)})` + (x.note ? `\n\n${x.note}` : '')).join('\n\n') + '\n\n';
+  if ((l.marks || []).length) md += '## Momentos\n\n' + l.marks.map(m => `- ${fmtClock(m.ms)} ${m.text || ''}${m.note ? ' — ' + m.note : ''}`.replace(' — ', ': ')).join('\n') + '\n\n';
   md += '## Transcrição\n\n' + paragrafos((l.segs || []).map(s => s.text), 5).join('\n\n') + '\n';
   download(fileSafe(`${l.number ? l.number + ' ' : ''}${l.name}`) + '.md', md);
 }

@@ -173,6 +173,15 @@ function modal(title, body, actions = [], opts = {}){
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') popLayer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) popLayer(); });
 
+/* Apagar com Desfazer (no lugar de "Tem certeza?"): some na hora e o aviso
+   traz Desfazer por uns segundos. O que não tem volta (arquivos guardados no
+   aparelho) vai em depois() e só roda se ninguém desfizer. */
+function apagarComDesfazer(msg, apagar, desfazer, depois){
+  let volta = false;
+  apagar();
+  toast(msg, 'Desfazer', () => { volta = true; desfazer(); });
+  if (depois) setTimeout(() => { if (!volta) depois(); }, 7600);
+}
 function confirmBox(msg, ok = 'Apagar'){
   return new Promise(res => {
     let v = false;

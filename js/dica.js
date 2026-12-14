@@ -95,6 +95,26 @@
   for (const ev of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(ev, () => { if (alvo) fechar(); }, { capture: true, passive: true });
   addEventListener('scroll', () => { if (alvo) fechar(); }, { capture: true, passive: true });
   addEventListener('blur', fechar);
+  /* toque longo (celular): mostra a dica; no dock só de ícones, o nome da
+     aba. Soltar depois do toque longo não abre a aba por engano. */
+  let lp = 0, lpX = 0, lpY = 0, lpMostrou = false;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const tab = innerWidth <= 760 && e.target.closest('.nav-tabs button');
+    if (tab && !tab.dataset.dica) tab.dataset.dica = tab.textContent.trim();
+    const no = tab || achar(e.target);
+    clearTimeout(lp); lpMostrou = false;
+    if (!no) return;
+    lpX = e.clientX; lpY = e.clientY;
+    lp = setTimeout(() => { alvo = no; mostrar(no); lpMostrou = true; navigator.vibrate && navigator.vibrate(8); }, 450);
+  }, true);
+  document.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) clearTimeout(lp); }, { capture: true, passive: true });
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => {
+    clearTimeout(lp);
+    if (lpMostrou) setTimeout(() => { if (alvo) fechar(); }, 1100);
+  }, true);
+  document.addEventListener('click', e => { if (lpMostrou){ lpMostrou = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', e => { if (lpMostrou || e.target.closest('.nav')) e.preventDefault(); }, true);
   /* o elemento saiu da página (a tela redesenhou): a dica vai junto */
   setInterval(() => { if (alvo && !alvo.isConnected) fechar(); }, 400);
 })();

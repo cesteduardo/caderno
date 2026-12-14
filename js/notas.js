@@ -118,7 +118,7 @@ function marksPane(hls, q){
   const counts = { tudo: items.length, hl: items.filter(i => !i.x.note).length, nota: items.filter(i => i.x.note).length, aulas: items.filter(i => i.s.k.startsWith('aula:')).length };
   return h('div', {},
     h('div', { class: 'toolbar notes-bar' },
-      h('div', { class: 'seg' }, [['tudo', 'Tudo'], ['hl', 'Só marcadas'], ['nota', 'Com nota'], ['aulas', 'Das aulas']].map(([k, l]) =>
+      h('div', { class: 'seg' }, [['tudo', 'Tudo'], ['hl', 'Sem nota'], ['nota', 'Com nota'], ['aulas', 'Das aulas']].map(([k, l]) =>
         h('button', { type: 'button', class: k === notesKind ? 'on' : '', onclick: () => { notesKind = k; renderNotes(); } }, l, h('span', { class: 'n', text: counts[k] })))),
       srcSel,
       h('div', { class: 'color-filter', role: 'group', 'aria-label': 'Cor' },

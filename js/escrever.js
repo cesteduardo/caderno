@@ -310,11 +310,11 @@ function paintWrPanel(){
       doc.k === 'nota' && n ? h('div', { class: 'wp-foot' },
         h('button', { class: 'btn small ghost', type: 'button', text: n.pin ? 'Desafixar' : 'Fixar no topo', onclick: () => { n.pin = !n.pin; putI('notes', n); paintWrPanel(); } }),
         h('button', { class: 'btn small ghost', type: 'button', text: 'Cartão de revisão', onclick: () => openCardEditor({ kind: 'qa', front: noteTitle(n), back: noteRest(n), deck: (n.src && n.src.label) || 'Notas', src: n.src ? { ...n.src } : null }) }),
-        h('button', { class: 'btn small danger', type: 'button', text: 'Apagar nota', onclick: async () => {
-          if (!await confirmBox(`Apagar “${clip(noteTitle(n), 60)}”?`)) return;
+        h('button', { class: 'btn small danger', type: 'button', text: 'Apagar nota', onclick: () => {
           const keep = { ...n };
-          WR.doc = null; delI('notes', n.id); popLayer();
-          toast('Nota apagada.', 'Desfazer', () => { putI('notes', keep); if (currentView === 'notas') renderNotes(); });
+          apagarComDesfazer(`Nota “${clip(noteTitle(n), 40)}” apagada.`,
+            () => { WR.doc = null; delI('notes', n.id); popLayer(); },
+            () => { putI('notes', keep); if (currentView === 'notas') renderNotes(); });
         } })) : null,
       doc.k === 'guia' ? h('p', { class: 'muted small', text: 'O guia não é gravado: é só para ler. Feche e volte para as suas notas.' }) : null),
     // o rodapé de todo pop-up: o que ele faz à esquerda, Esc à direita
@@ -327,10 +327,25 @@ function paintWrPanel(){
    só as notas (todas, fixadas primeiro), com busca e Nova nota. */
 function quickSwitch(opc = {}){
   const soNotas = opc.so === 'notas';
-  const inp = h('input', { type: 'search', placeholder: soNotas ? 'Procurar nas notas…' : 'Nota, livro, aula ou dia…', 'aria-label': soNotas ? 'Procurar nas notas' : 'Ir para', autofocus: true });
+  const inp = h('input', { type: 'search', placeholder: soNotas ? 'Procurar nas notas…' : 'Nota, livro, aula, dia ou ação…', 'aria-label': soNotas ? 'Procurar nas notas' : 'Ir para', autofocus: true });
   const out = h('ol', { class: 'qs-list' });
   let items = [], sel = 0;
-  const run = it => { whenClosed(() => it.go()); popLayer(); };
+  /* ações com seletor de arquivo precisam do gesto do clique: rodam já */
+  const run = it => { if (it.agora){ popLayer(); it.go(); return; } whenClosed(() => it.go()); popLayer(); };
+  /* comandos: só aparecem quando o que se digita bate com eles */
+  const ACOES = soNotas ? [] : [
+    { t: 'Adicionar livros', hay: 'adicionar livro epub pdf txt importar', agora: true, go: () => { go('ler'); $('#bookFile').click(); } },
+    { t: 'Começar um bloco de foco', hay: 'foco pomodoro cronometro timer concentrar', go: () => focusSetup() },
+    { t: 'Revisar cartões', hay: 'revisar cartoes repeticao espacada', go: () => go('revisar') },
+    { t: 'Gravar uma aula', hay: 'gravar aula transcrever microfone', go: () => go('aulas') },
+    { t: 'Exportar backup', hay: 'exportar backup salvar copia', go: () => $('#btnExport').click() },
+    { t: 'Sincronização', hay: 'sincronizar sincronizacao nuvem github senha', go: () => go('ajustes', 'sync') },
+    { t: 'Ajustes', hay: 'ajustes configuracoes preferencias opcoes', go: () => go('ajustes') },
+    { t: 'Tema escuro', hay: 'tema escuro noturno dark preto', go: () => aparGrava('tema', 'escuro') },
+    { t: 'Tema claro', hay: 'tema claro light branco', go: () => aparGrava('tema', 'claro') },
+    { t: 'Tema automático', hay: 'tema automatico sistema auto', go: () => aparGrava('tema', 'auto') },
+    { t: 'Atalhos de teclado', hay: 'atalhos teclado teclas', go: () => go('ajustes', 'atalhos') },
+  ].map(a => ({ ...a, sub: 'ação' }));
   const paint = () => {
     const q = norm(inp.value.trim());
     const cur = WR.doc && WR.doc.k === 'nota' ? WR.doc.id : null;
@@ -343,6 +358,7 @@ function quickSwitch(opc = {}){
       ...diaryDays().slice(0, 60).map(d => ({ t: diaryTitle(d), sub: 'diário', hay: d + ' ' + diaryTitle(d) + ' ' + state.log[d].diary, go: () => openDiary(d) })),
     ];
     items = (q ? all.filter(x => norm(x.t).includes(q)).concat(all.filter(x => !norm(x.t).includes(q) && norm(x.hay).includes(q))) : all).slice(0, soNotas ? 200 : 12);
+    if (q.length >= 2) items.unshift(...ACOES.filter(a => norm(a.t + ' ' + a.hay).includes(q)).slice(0, 4));
     if (!soNotas) items.push({ t: 'Nota do dia', sub: fmtDay(Date.now()), go: () => openDiary() });
     if (inp.value.trim()) items.push({ t: `Nova nota “${clip(inp.value.trim(), 50)}”`, sub: 'criar', go: () => newNote(`# ${inp.value.trim()}\n\n`) });
     else items.push({ t: 'Nova nota', sub: 'criar', go: () => newNote('') });

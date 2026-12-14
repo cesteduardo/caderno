@@ -157,7 +157,8 @@ estão.
   põe o perfil se faltar. Roda uma vez (`state.semente`).
 
 Funciona offline (service worker). Dados ficam no aparelho e sincronizam entre PC e
-celular **com uma senha** (Rotina → Progresso, `js/nuvem.js`):
+celular **com uma senha** (Ajustes → Sincronização, `js/nuvem.js`; a nuvem na barra
+mostra o estado e leva até lá):
 
 - **Rotina e estudo** (planos, diário, notas, marcações, cartões, aulas) vão para o
   mesmo repositório privado, em `estado/caderno.json` e `estado/estudo.json`
@@ -185,4 +186,29 @@ localStorage.
 
 Para trazer as aulas do Caderno Inteligente:
 `python3 tools/exportar-transcrito.py ~/Downloads/Transcrito/backend/data/caderno.db aulas.json`
-e depois Importar no rodapé.
+e depois Ajustes → Backup → Importar backup.
+
+## Usabilidade (heurísticas de Nielsen)
+
+- **Ajustes num lugar só** (`#ajustes`, engrenagem na barra): Aparência,
+  Sincronização, Backup (exportar, importar, Caderno antigo), Atalhos e Sobre. O Aa
+  do leitor continua no leitor, porque ali o ajuste é contextual.
+- **Estado à vista**: a nuvem na barra mostra se está só no aparelho, sincronizado,
+  sincronizando ou com erro; um clique leva aos Ajustes.
+- **Desfazer no lugar de "Tem certeza?"**: apagar livro, aula, nota, cartão ou tarefa
+  da rotina, e pausar um plano, acontece na hora com "Desfazer" no aviso
+  (`apagarComDesfazer` em `js/base.js`). O que não tem volta (arquivo do livro, áudio
+  da aula) só sai do aparelho depois do prazo.
+- **Um vocabulário**: *Marcações* são os trechos marcados (livros e aulas); na aula,
+  os pontos gravados com M são *Momentos*; a ficha tem *Pontos-chave*.
+- **Textos de abertura** aparecem nas três primeiras visitas a cada tela e depois se
+  recolhem num "?" ao lado do título.
+- **Ir para (Ctrl+O)** também executa ações: foco, backup, tema, adicionar livros,
+  sincronização, atalhos.
+- **Tradução** lembra o idioma de destino por livro; num livro já no idioma de destino,
+  escolhe outro sozinho e avisa.
+- **Erros com saída**: OCR, download de livro e tradução dizem o que houve e oferecem
+  "Tentar de novo" ou "Continuar".
+- **Dock só de ícones**: toque longo mostra o nome da aba (sem abri-la).
+- **Desempenho medido**: primeira pintura em 160–260 ms no celular com CPU 4× mais
+  lenta; cerca de 173 KB de JS comprimido na primeira visita, depois do cache.

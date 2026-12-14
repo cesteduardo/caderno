@@ -10,8 +10,30 @@ Object.assign(VIEWS, { ler: renderBooks, aulas: renderLessons, aula: renderLesso
 
 /* ---------- Rotina: subnavegação ---------- */
 const ROTINA = [['semana', 'Semana'], ['planos', 'Planos'], ['recursos', 'Recursos'], ['progresso', 'Progresso']];
+/* Textos de abertura: ensinam nas três primeiras visitas a cada tela e
+   depois se recolhem num "?" ao lado do título, que os reabre. */
+const LEAD_VEZES = 3;
+let leadVistas = {}; try { leadVistas = JSON.parse(localStorage.getItem('caderno-leads') || '{}'); } catch (e) {}
+function leadPinta(view){
+  const sec = document.getElementById('v-' + view), lead = sec && sec.querySelector('.page-head .lead');
+  if (!lead) return;
+  const n = (leadVistas[view] || 0) + 1; leadVistas[view] = n;
+  try { localStorage.setItem('caderno-leads', JSON.stringify(leadVistas)); } catch (e) {}
+  const h1 = sec.querySelector('.page-head h1');
+  let b = sec.querySelector('.lead-ajuda');
+  if (n <= LEAD_VEZES){ lead.hidden = false; if (b) b.hidden = true; return; }
+  if (!b){
+    lead.id ||= 'lead-' + view;
+    b = h('button', { type: 'button', class: 'lead-ajuda', 'aria-controls': lead.id, 'aria-expanded': 'false', title: 'Sobre esta tela', 'aria-label': 'Sobre esta tela',
+      onclick: () => { lead.hidden = !lead.hidden; b.setAttribute('aria-expanded', String(!lead.hidden)); b.classList.toggle('on', !lead.hidden); } }, ico('circle-help'));
+    h1.append(b);
+  }
+  b.hidden = false;
+  if (b.getAttribute('aria-expanded') !== 'true') lead.hidden = true;
+}
 function onViewChange(view){
   selbar.hide();
+  leadPinta(view);
   /* sub-abas da Rotina: os botões nascem uma vez e só trocam de marca,
      assim a pílula desliza de uma para a outra sem a barra piscar */
   const sub = $('#rotinaSub'), naRotina = ROTINA.some(r => r[0] === view);
@@ -35,7 +57,7 @@ function renderStudyToday(){
     h('button', { class: 'st-tile' + (due ? ' hot' : ''), type: 'button', onclick: () => due ? startReview() : go('revisar') },
       h('span', { class: 'eyebrow', text: 'Revisar' }),
       h('b', { text: due ? plural(due, 'cartão', 'cartões') : cards.length ? 'Em dia' : 'Sem cartões' }),
-      h('span', { class: 'muted small', text: due ? `uns ${Math.max(1, Math.round(due * .25))} min` : cards.length ? 'os próximos voltam amanhã' : 'nascem dos seus destaques' })),
+      h('span', { class: 'muted small', text: due ? `uns ${Math.max(1, Math.round(due * .25))} min` : cards.length ? 'os próximos voltam amanhã' : 'nascem das suas marcações' })),
     book ? h('button', { class: 'st-tile', type: 'button', onclick: () => openBook(book.id) },
       h('span', { class: 'eyebrow', text: 'Continuar lendo' }),
       h('b', { text: clip(book.title, 48) }),
@@ -320,10 +342,41 @@ function pintarBackup(){
   el.textContent = dias == null ? 'Nenhum backup ainda' : dias === 0 ? 'Último backup hoje' : dias === 1 ? 'Último backup ontem' : `Último backup há ${dias} dias`;
   /* com a sincronização por senha os dados já estão guardados fora: o aviso fica discreto */
   el.dataset.alerta = String(!(typeof sync !== 'undefined' && sync.dados) && (dias == null || dias > 7));
-  el.title = 'Exportar dados guarda um arquivo com a rotina e o estudo';
+  el.title = 'Exportar o backup, em Ajustes, guarda um arquivo com a rotina e o estudo';
+  const info = $('#backupInfo'); if (info) info.textContent = el.textContent;
 }
 pintarBackup();
-$('#syncFoot').addEventListener('click', () => go('progresso'));
+$('#syncFoot').addEventListener('click', () => go('ajustes', 'sync'));
+$('#btnAjustesFoot').addEventListener('click', () => go('ajustes'));
+$('#navAjustes').addEventListener('click', () => go('ajustes'));
+$('#navNuvem').addEventListener('click', () => go('ajustes', 'sync'));
+
+/* ---------- Ajustes: tudo o que se configura, num lugar só ----------
+   Aparência, sincronização, backup, Caderno antigo, atalhos e versão.
+   Ajustes do leitor continuam no Aa, onde fazem sentido. */
+const ATALHOS = [
+  ['Em qualquer tela', [['Ctrl O', 'Ir para um livro, nota, aula ou ação'], ['Esc', 'Fecha o painel ou a janela aberta']]],
+  ['Lendo', [['→ · PgDn · Espaço', 'Próxima página'], ['← · PgUp', 'Página anterior'], ['Ctrl F', 'Buscar no livro'], ['Esc', 'Fecha o painel; sai da tela cheia']]],
+  ['Revisando', [['Espaço · Enter', 'Mostra a resposta'], ['1 · 2 · 3 · 4', 'De novo · Difícil · Bom · Fácil'], ['Espaço', 'Bom, depois da resposta']]],
+  ['Gravando uma aula', [['M', 'Marca o momento']]],
+  ['No Foco', [['Espaço', 'Pausa e retoma'], ['Esc', 'Sai do foco']]],
+];
+function renderAjustes(sec){
+  aparMonta($('#ajAparencia'));
+  renderSyncCard();
+  pintarBackup();
+  const dl = $('#ajAtalhos');
+  if (!dl.childElementCount) dl.append(...ATALHOS.map(([grupo, itens]) => h('div', { class: 'aj-grupo' },
+    h('h3', { text: grupo }),
+    ...itens.map(([k, o]) => h('div', { class: 'aj-at' }, h('dt', {}, ...k.split(' · ').flatMap((x, i) => [i ? ' ou ' : null, h('kbd', { text: x })])), h('dd', { text: o }))))));
+  caches?.keys?.().then(ks => { const v = ks.find(k => k.startsWith('caderno-v')); if (v) $('#ajVersao').textContent = 'Versão ' + v.slice(9) + '.'; }).catch(() => {});
+  if (sec) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('aj-' + sec)?.scrollIntoView({ block: 'start', behavior: 'smooth' })));
+}
+VIEWS.ajustes = renderAjustes;
+/* o índice do alto rola até a seção sem trocar o endereço */
+document.querySelectorAll('.aj-indice a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}));
 $('#btnExport').addEventListener('click', () => {
   const data = { tipo: 'caderno', versao: 2, exportado: new Date().toISOString(), rotina: state, estudo: E };
   download(`caderno-${todayKey()}.json`, JSON.stringify(data), 'application/json');
@@ -455,11 +508,13 @@ function temaPinta(){
   if (!document.body.classList.contains('reading')) document.querySelector('meta[name="theme-color"]').content = escuroAtivo() ? '#000000' : (getComputedStyle(document.documentElement).getPropertyValue('--cl-papel').trim() || '#ffffff');
   if (typeof RD !== 'undefined' && RD.eng && RS.theme === 'auto'){ applyRS(); }
   if (aparEl && !aparEl.hidden) aparMonta();
+  if (currentView === 'ajustes') aparMonta($('#ajAparencia'));
 }
 
 /* o painel: sai de baixo do botão (no celular, do botão na barra de cima) */
 let aparEl = null;
-function aparMonta(){
+function aparMonta(alvo = aparEl){
+  const suf = alvo === aparEl ? '' : 'Aj';   // ids distintos no painel e na tela de Ajustes
   const esc = escuroAtivo(), tema = aparLe('tema'), cor = aparLe('cor'), fundo = aparLe('fundo');
   const nome = (lista, v) => (lista.find(x => x[0] === v) || lista[0]);
   /* Tema e Fundo: uma linha cada — nome e valor atual à esquerda, três
@@ -469,9 +524,9 @@ function aparMonta(){
     h('div', { class: 'seg apar-mini', id, role: 'radiogroup', 'aria-label': rot }, lista.map(x =>
       h('button', { type: 'button', class: x[0] === atual ? 'on' : '', role: 'radio', 'aria-checked': String(x[0] === atual), title: x[3] || x[2], 'aria-label': x[2], onclick: () => aparGrava(k, x[0]) }, sinal(x)))));
   const t = nome(TEMAS, tema);
-  aparEl.replaceChildren(
-    linha('Tema', t[0] === 'auto' ? 'Automático' : t[2], 'aparTema', TEMAS, tema, 'tema', x => ico(x[1])),
-    linha('Fundo', nome(FUNDOS, fundo)[1], 'aparFundo', FUNDOS.map(([v, n, cl, es]) => [v, esc ? es : cl, n]), fundo, 'fundo', x => h('i', { class: 'apar-tom', style: { '--f': x[1] } })),
+  alvo.replaceChildren(
+    linha('Tema', t[0] === 'auto' ? 'Automático' : t[2], 'aparTema' + suf, TEMAS, tema, 'tema', x => ico(x[1])),
+    linha('Fundo', nome(FUNDOS, fundo)[1], 'aparFundo' + suf, FUNDOS.map(([v, n, cl, es]) => [v, esc ? es : cl, n]), fundo, 'fundo', x => h('i', { class: 'apar-tom', style: { '--f': x[1] } })),
     h('div', { class: 'apar-sec' },
       h('div', { class: 'apar-nome apar-nome-l' }, h('span', { text: 'Destaque' }), h('b', { text: nome(CORES, cor)[1] })),
       h('div', { class: 'apar-cores', role: 'radiogroup', 'aria-label': 'Cor de destaque' }, CORES.map(([v, n, cl, es]) =>

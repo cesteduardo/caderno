@@ -54,7 +54,7 @@ async function renderBooks(){
   if (!list.length){
     box.replaceChildren(h('div', { class: 'empty card' },
       h('h2', { text: 'Nenhum livro ainda.' }),
-      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização por senha (Rotina → Progresso), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, os destaques e as notas.' })));
+      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização (em Ajustes), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, as marcações e as notas.' })));
   } else {
     const cur = q ? null : list.find(b => b.last && haveFile.has(b.id));
     box.replaceChildren(
@@ -65,7 +65,7 @@ async function renderBooks(){
           h('h2', { text: cur.title }),
           cur.author ? h('p', { class: 'muted', text: cur.author }) : null,
           h('div', { class: 'bar' }, h('i', { style: { width: Math.round((cur.pct || 0) * 100) + '%' } })),
-          h('p', { class: 'muted small', text: `${Math.round((cur.pct || 0) * 100)}% · ${plural(hlOf(cur.id).length, 'destaque', 'destaques')}` }))) : null,
+          h('p', { class: 'muted small', text: `${Math.round((cur.pct || 0) * 100)}% · ${plural(hlOf(cur.id).length, 'marcação', 'marcações')}` }))) : null,
       h('div', { class: 'shelf' }, list.map(bookTile)));
   }
   inkCheck();
@@ -89,13 +89,15 @@ function bookTile(b){
 function bookMenu(b, btn){
   const r = btn.getBoundingClientRect();
   selbar.show(r, [
-    { label: 'Destaques', onclick: () => { selbar.hide(); go('notas', 'livro:' + b.id); } },
+    { label: 'Marcações', onclick: () => { selbar.hide(); go('notas', 'livro:' + b.id); } },
     { label: 'Renomear', onclick: () => { selbar.hide(); renameBook(b); } },
-    { label: 'Remover', cls: 'danger', onclick: async () => {
+    { label: 'Remover', cls: 'danger', onclick: () => {
       selbar.hide();
-      if (!await confirmBox(`Remover “${b.title}” deste aparelho e da biblioteca? Os destaques e notas continuam em Notas.`, 'Remover')) return;
-      await DB.del('cont:' + b.id); await DB.del('arq:' + b.id);
-      delI('books', b.id); renderBooks();
+      const velho = { ...b };
+      apagarComDesfazer(`“${clip(b.title, 40)}” saiu da biblioteca. As marcações continuam em Notas.`,
+        () => { delI('books', b.id); renderBooks(); },
+        () => { putI('books', velho); renderBooks(); },
+        async () => { await DB.del('cont:' + b.id); await DB.del('arq:' + b.id); });
     } },
   ]);
 }
@@ -120,7 +122,7 @@ $('#bookFile').addEventListener('change', async e => {
     try {
       const r = await importBook(f, (k, n) => { if (k % 5 === 0) toast(`Lendo ${clip(f.name, 40)}${tag}: ${Math.round(100 * k / n)}%`); });
       ok++;
-      if (r.was) toast(`“${r.book.title}” reencontrado: destaques e posição de leitura voltaram.`);
+      if (r.was) toast(`“${r.book.title}” reencontrado: marcações e posição de leitura voltaram.`);
     } catch (err) { errs.push([f.name, err.message || String(err)]); }
   }
   if (ok && !errs.length) toast(ok === 1 ? 'Livro adicionado.' : `${ok} livros adicionados.`);
@@ -214,11 +216,14 @@ async function openBook(id){
   if (!haveFile.has(id) && typeof NUVEM !== 'undefined' && NUVEM.ativo()){
     toast(`Baixando “${clip(b.title, 40)}”…`);
     try { if (await NUVEM.baixaLivro(b)) await refreshHave(); }
-    catch (e) { toast('Não consegui baixar o livro (' + e.message + ').'); }
+    catch (e) { toast(navigator.onLine === false ? 'Sem internet: o livro baixa quando a conexão voltar.' : 'Não consegui baixar o livro (' + e.message + ').', 'Tentar de novo', () => openBook(id)); return; }
   }
   if (!haveFile.has(id)){
-    modal('Arquivo noutro aparelho', h('p', { text: `“${b.title}” foi adicionado em outro aparelho. Os destaques e a posição já estão aqui; falta só o arquivo. Adicione o mesmo arquivo neste aparelho e ele se encaixa sozinho.` }),
-      [{ label: 'Fechar' }, { label: 'Escolher arquivo', primary: true, onclick: () => $('#bookFile').click() }]);
+    const nuvem = typeof NUVEM !== 'undefined' && NUVEM.ativo();
+    modal('Arquivo noutro aparelho', h('div', {},
+      h('p', { text: `“${b.title}” foi adicionado em outro aparelho. As marcações e a posição já estão aqui; falta só o arquivo. Adicione o mesmo arquivo neste aparelho e ele se encaixa sozinho.` }),
+      nuvem ? null : h('p', { class: 'muted small', text: 'Ou ligue a sincronização com senha (em Ajustes): os arquivos dos livros passam a descer sozinhos.' })),
+      [{ label: 'Fechar' }, nuvem ? null : { label: 'Abrir Ajustes', onclick: () => go('ajustes', 'sync') }, { label: 'Escolher arquivo', primary: true, onclick: () => $('#bookFile').click() }].filter(Boolean));
     return;
   }
   RD.book = b;
@@ -617,13 +622,16 @@ function clearMarks(b, shown){
 }
 
 /* Traduzir a página que está na tela */
+/* destino da tradução: o escolhido para este livro, senão o padrão do Aa */
+const trDestino = () => ((RS.trLivro || {})[RD.book && RD.book.id]) || RS.trTo || 'pt-BR';
+const trPoeLivro = v => { RS.trLivro = { ...(RS.trLivro || {}), [RD.book.id]: v }; saveRS(); };
 function panelTr(anterior){
-  const to = RS.trTo || 'pt-BR';
+  const to = trDestino();
   /* ao virar a página, a tradução anterior fica (esmaecida) até a nova
      chegar: nada de piscar "Traduzindo…" a cada página */
   const out = anterior || h('div', { class: 'tr-page' }, h('p', { class: 'muted pad', text: 'Traduzindo a página…' }));
   if (anterior) out.classList.add('atualizando');
-  const sel = h('select', { 'aria-label': 'Traduzir para', onchange: e => { RS.trTo = e.target.value; saveRS(); rdRefresh('tr'); } },
+  const sel = h('select', { 'aria-label': 'Traduzir para', onchange: e => { trPoeLivro(e.target.value); rdRefresh('tr'); } },
     TR_LANGS.map(([c, n]) => h('option', { value: c, selected: c === to, text: n })));
   const nav = (dir) => async () => { await (dir > 0 ? RD.eng.next() : RD.eng.prev()); rdRefresh('tr'); };
   const blocks = RD.eng.visibleBlocks ? RD.eng.visibleBlocks() : [];
@@ -631,6 +639,13 @@ function panelTr(anterior){
     if (!blocks.length){ out.replaceChildren(h('p', { class: 'muted pad', text: 'Não achei texto nesta página. Se for um PDF escaneado, ele não tem texto para traduzir.' })); return; }
     try {
       const r = await translateMany(blocks, to, undefined, {});
+      /* o livro já está no idioma de destino: em vez de "nada a traduzir",
+         escolhe outro destino para este livro (e diz qual, para trocar) */
+      if (r.via === 'mesma' && !(RS.trLivro || {})[RD.book.id]){
+        const alt = to.startsWith('pt') ? 'en' : 'pt-BR';
+        trPoeLivro(alt); toast(`Este livro já está em ${trLangName(to)}: a tradução vai para ${trLangName(alt)}. Dá para trocar no alto do painel.`);
+        rdRefresh('tr'); return;
+      }
       out.classList.remove('atualizando');
       out.replaceChildren(
         h('p', { class: 'muted small pad-x', text: r.via === 'mesma' ? `O texto já está em ${trLangName(to)}.` : `${trLangName(r.from)} → ${trLangName(to)} · ${r.via}` }),
@@ -639,7 +654,12 @@ function panelTr(anterior){
           h('p', { class: 'tr-t', text: r.out[i] }))));
     } catch (e) {
       out.classList.remove('atualizando');
-      out.replaceChildren(h('p', { class: 'muted pad', text: e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sem internet, e este navegador não tem tradutor no aparelho.' }));
+      /* erro com saída: o que houve e o que fazer */
+      const offline = !e.message || /fetch|network/i.test(e.message);
+      out.replaceChildren(h('div', { class: 'tr-erro pad' },
+        h('p', { text: offline ? 'Sem internet, e o par de idiomas ainda não foi baixado para traduzir no aparelho.' : e.message }),
+        h('p', { class: 'muted small', text: offline ? 'Conecte-se uma vez: o modelo baixa (20 a 30 MB) e depois funciona offline.' : 'Tente outro motor em Aa → Tradução.' }),
+        h('button', { type: 'button', class: 'btn ghost small', text: 'Tentar de novo', onclick: () => rdRefresh('tr') })));
     }
   })();
   return h('div', {},

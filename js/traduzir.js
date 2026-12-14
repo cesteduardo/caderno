@@ -236,7 +236,7 @@ function speak(text, lang){
 
 /* Cartão de tradução na barra de seleção */
 function translateCard(text, opts = {}){
-  const to = RS.trTo || 'pt-BR';
+  const to = typeof trDestino === 'function' && typeof RD !== 'undefined' && RD.book ? trDestino() : (RS.trTo || 'pt-BR');   // no leitor, o destino deste livro
   const fixo = () => !!RS.trcFixo;
   const pino = h('button', { class: 'trc-pino', type: 'button', title: 'Voltar a abrir junto do trecho', 'aria-label': 'Soltar a posição', text: 'Soltar',
     hidden: !fixo(), onmousedown: e => e.preventDefault(), onclick: () => { RS.trcFixo = null; saveRS(); pino.hidden = true; selbar.place(selbar.rect); } });

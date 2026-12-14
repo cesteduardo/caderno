@@ -38,6 +38,8 @@ try { const d = document.documentElement.dataset, l = localStorage;
     <button type="button" id="navIr" data-ic="search" title="Ir para um livro, nota ou aula (Ctrl+O)"><span>Ir para</span><kbd>Ctrl O</kbd></button>
     <button type="button" id="navFoco" data-ic="timer" title="Foco: um bloco cronometrado, tela limpa"><span>Foco</span></button>
     <button type="button" id="navTema" class="so-ico" title="Tema" aria-label="Tema"></button>
+    <button type="button" id="navNuvem" class="so-ico nav-nuvem" data-state="off" title="Só neste aparelho" aria-label="Sincronização: só neste aparelho"></button>
+    <button type="button" id="navAjustes" class="so-ico" data-tela="ajustes" data-ic="settings-2" title="Ajustes" aria-label="Ajustes"></button>
   </div>
 </nav>
 
@@ -119,7 +121,7 @@ try { const d = document.documentElement.dataset, l = localStorage;
   <section class="view" id="v-aulas">
     <header class="page-head">
       <h1>Aulas<span class="sup" id="lessonCount"></span></h1>
-      <p class="lead">Grave a aula pelo microfone ou pelo áudio de uma aba e transcreva aqui mesmo. No fim sai a ficha: resumo, autores, obras, conceitos, destaques e perguntas de revisão.</p>
+      <p class="lead">Grave a aula pelo microfone ou pelo áudio de uma aba e transcreva aqui mesmo. No fim sai a ficha: resumo, autores, obras, conceitos, pontos-chave e perguntas de revisão.</p>
     </header>
     <div class="toolbar">
       <button class="btn" id="newLesson">+ Nova aula</button>
@@ -205,7 +207,7 @@ try { const d = document.documentElement.dataset, l = localStorage;
       <div class="cycle-grid" id="trackCycle"></div>
     </section>
     <div class="panel index" id="resourceList"></div>
-    <section class="card empty" id="recursosVazio" hidden><h2>Nenhum recurso ainda.</h2><p>Os recursos vêm do seu perfil: importe o seu backup (rodapé → Importar) ou ligue a sincronização em Rotina → Progresso.</p></section>
+    <section class="card empty" id="recursosVazio" hidden><h2>Nenhum recurso ainda.</h2><p>Os recursos vêm do seu perfil: importe o seu backup ou ligue a sincronização, os dois em Ajustes.</p></section>
   </section>
 
   <!-- ============ ROTINA: PROGRESSO ============ -->
@@ -240,12 +242,50 @@ try { const d = document.documentElement.dataset, l = localStorage;
       </div>
       <div id="hours"></div>
     </section>
-    <section class="card sync">
-      <div class="card-head">
-        <h2>Sincronização</h2>
-        <span class="pill-muted">PC e celular</span>
-      </div>
+  </section>
+
+  <!-- ============ AJUSTES: tudo o que se configura, num lugar só ============ -->
+  <section class="view" id="v-ajustes">
+    <header class="page-head">
+      <h1>Ajustes</h1>
+    </header>
+    <nav class="aj-indice" aria-label="Seções dos ajustes">
+      <a href="#aj-aparencia">Aparência</a><a href="#aj-sync">Sincronização</a><a href="#aj-backup">Backup</a><a href="#aj-atalhos">Atalhos</a><a href="#aj-sobre">Sobre</a>
+    </nav>
+
+    <section class="card" id="aj-aparencia">
+      <div class="card-head"><h2>Aparência</h2><span class="pill-muted">neste aparelho</span></div>
+      <div class="apar apar-embutido" id="ajAparencia"></div>
+    </section>
+
+    <section class="card sync" id="aj-sync">
+      <div class="card-head"><h2>Sincronização</h2><span class="pill-muted">PC e celular</span></div>
       <div id="syncCard"></div>
+    </section>
+
+    <section class="card" id="aj-backup">
+      <div class="card-head"><h2>Backup</h2><span class="pill-muted" id="backupInfo"></span></div>
+      <p class="aj-txt">Um arquivo com a rotina, os planos, o diário, as notas, as marcações e as aulas transcritas. Importar mescla com o que já existe: nada é apagado. Os arquivos dos livros e o áudio das aulas não vão no backup (com a sincronização, vão para o GitHub).</p>
+      <div class="aj-acoes">
+        <button class="btn" id="btnExport" type="button" data-ic="download">Exportar backup</button>
+        <button class="btn ghost" id="btnImport" type="button" data-ic="upload">Importar backup</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </div>
+      <div class="aj-sub">
+        <h3>Do Caderno antigo</h3>
+        <p class="aj-txt">Traz a rotina, os planos e o progresso do primeiro Caderno (grbrands.com.br/caderno). Abre uma janela que manda os dados para cá e mescla, sem apagar nada.</p>
+        <button class="btn ghost" id="btnAntigo" type="button" data-ic="arrow-left-right">Importar do Caderno antigo</button>
+      </div>
+    </section>
+
+    <section class="card" id="aj-atalhos">
+      <div class="card-head"><h2>Atalhos de teclado</h2><span class="pill-muted">no computador</span></div>
+      <dl class="aj-atalhos" id="ajAtalhos"></dl>
+    </section>
+
+    <section class="card" id="aj-sobre">
+      <div class="card-head"><h2>Sobre</h2></div>
+      <p class="aj-txt">Caderno de estudo e rotina. Funciona sem internet; os dados ficam no aparelho e, se você ligar, num repositório privado do seu GitHub. <span id="ajVersao"></span></p>
     </section>
   </section>
 
@@ -254,15 +294,12 @@ try { const d = document.documentElement.dataset, l = localStorage;
       <div class="foot-frase">
         <p>Constância por anos vale mais que intensidade por semanas.</p>
         <span class="foot-estado">
-          <button class="sync-foot" id="syncFoot" data-state="off" type="button" title="Sincronização (Rotina → Progresso)">Só neste aparelho</button>
+          <button class="sync-foot" id="syncFoot" data-state="off" type="button" title="Sincronização: abre os Ajustes">Só neste aparelho</button>
           <span class="backup-foot" id="backupFoot"></span>
         </span>
       </div>
       <span class="foot-actions">
-        <button id="btnExport" type="button" data-ic="download">Exportar</button>
-        <button id="btnImport" type="button" data-ic="upload">Importar</button>
-        <button id="btnAntigo" type="button" data-ic="arrow-left-right" title="Leva a rotina, o progresso e os planos do Caderno de grbrands.com.br/caderno">Caderno antigo</button>
-        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        <button id="btnAjustesFoot" type="button" data-ic="settings-2">Ajustes e backup</button>
       </span>
     </div>
     <a class="credito" href="https://grbrands.com.br" target="_blank" rel="noopener" aria-label="Desenvolvido por GR Brands, abrir o site">Desenvolvido por <svg class="gr-ico" viewBox="22.5 22 84 84" aria-hidden="true" focusable="false"><clipPath id="gr-ct"><rect x="-60" y="-60" width="220" height="107"/></clipPath><clipPath id="gr-cb"><rect x="-60" y="53" width="220" height="160"/></clipPath><g transform="translate(25.3 24) scale(1.00125) translate(-16 -8.2)"><g fill="currentColor" transform="rotate(-22 50 50)"><g clip-path="url(#gr-ct)"><circle cx="60" cy="50" r="38"/></g><g clip-path="url(#gr-cb)"><circle cx="50" cy="50" r="38"/></g></g></g></svg><b>GR Brands<span class="credito-ponto">.</span></b></a>

@@ -146,7 +146,7 @@ const NUVEM = (() => {
   /* estado para o cartão de sincronização */
   const est = { fila: 0, feito: 0, erro: null, grandes: [], ultimo: 0, total: 0 };
   let rodando = null, sujo = true;
-  const avisa = () => { if (typeof currentView !== 'undefined' && currentView === 'progresso' && typeof renderSyncCard === 'function') renderSyncCard(); };
+  const avisa = () => { if (typeof currentView !== 'undefined' && currentView === 'ajustes' && typeof renderSyncCard === 'function') renderSyncCard(); };
 
   /* Toda gravação no repositório vira um commit no mesmo ramo; duas ao
      mesmo tempo (rotina e um livro, ou dois aparelhos) e o GitHub recusa a

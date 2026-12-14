@@ -419,6 +419,7 @@ const PdfEngine = {
   /* OCR → "Ler o livro todo": passa por todas as páginas sem texto que
      ainda não foram lidas, uma de cada vez, com o progresso num aviso que
      dá para interromper. A busca e a tradução passam a valer no livro todo. */
+  /* (ocrErro fica fora do objeto, logo abaixo da classe) */
   async lerLivro(){
     if (this.lendoLivro){ this.lendoLivro.parar = true; return; }
     const job = this.lendoLivro = { parar: false };
@@ -439,7 +440,7 @@ const PdfEngine = {
         const pg = this.pageEl(n);
         if (pg && this.live.get(n) === 'on') this.camadaOcr(n, salvo);
         feitas++;
-      } catch (e) { toast('Parei na página ' + n + ': ' + (e.message || e)); break; }
+      } catch (e) { toast(ocrErro(e, 'Parei na página ' + n), 'Continuar', () => this.lerLivro()); break; }
     }
     this.lendoLivro = null;
     this.estadoOcr();
@@ -457,7 +458,7 @@ const PdfEngine = {
       this.camadaOcr(n, salvo);
       if (!salvo.palavras.length) toast('Não achei texto nesta página.');
     } catch (e) {
-      toast('Não deu para reconhecer: ' + (e.message || e));
+      toast(ocrErro(e, 'Não consegui ler esta página'), 'Tentar de novo', () => this.ocr(n, cvTela));
       pg.classList.remove('lendo');
       this.semTexto(n, cvTela);
     } finally { aviso.remove(); pg.classList.remove('lendo'); this.estadoOcr(); }
@@ -690,4 +691,12 @@ function mergeRects(rs){
     } else out.push([...r]);
   }
   return out.map(r => r.map(v => +v.toFixed(4)));
+}
+
+/* Erro do OCR com saída: o que houve, em palavras, e o que fazer */
+function ocrErro(e, onde){
+  const m = String((e && e.message) || e || '');
+  if (navigator.onLine === false || /fetch|network|load/i.test(m)) return onde + ': o leitor de OCR baixa na primeira vez (alguns MB). Conecte-se e tente de novo.';
+  if (/memory|alloc/i.test(m)) return onde + ': faltou memória no aparelho. Feche outras abas e tente de novo.';
+  return onde + '. ' + (m ? 'Motivo: ' + m + '.' : '');
 }

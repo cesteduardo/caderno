@@ -864,3 +864,53 @@ select.sel-aberto{border-color:var(--acento,var(--caret))}
   .nav-tabs button svg.ic{width:24px;height:24px}
   :root .nav .nav-tabs .nav-ind{height:48px;border-radius:999px}
 }
+
+/* =====================================================================
+   Nuvem na barra (estado da sincronização) e tela de Ajustes
+   ===================================================================== */
+.nav-nuvem[data-state="off"]{color:var(--r3)}
+.nav-nuvem[data-state="ok"]{color:var(--r2)}
+.nav-nuvem[data-state="error"]{color:#de4040}
+.nav-nuvem[data-state="busy"] svg.ic{animation:nuvem-gira 1s linear infinite}
+@keyframes nuvem-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .nav-nuvem[data-state="busy"] svg.ic{animation:none} }
+.nav-extra button[aria-current]{background:var(--preench-2);color:var(--tinta)}
+@media (max-width:380px){
+  .topo-acoes .nav-extra button{width:36px}
+  .topo-cel .nav-brand{font-size:16px}
+}
+
+#v-ajustes{max-width:860px}
+.aj-indice{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 6px}
+.aj-indice a{padding:6px 13px;border-radius:999px;background:var(--preench);font-size:14px;font-weight:500;color:var(--r2);transition:background .2s,color .2s}
+@media (hover:hover) and (pointer:fine){ .aj-indice a:hover{background:var(--preench-2);color:var(--tinta)} }
+#v-ajustes .card{scroll-margin-top:calc(var(--barra) + 20px)}
+@media (max-width:760px){ #v-ajustes .card{scroll-margin-top:16px} .aj-indice{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * var(--pad));padding-right:var(--pad)} .aj-indice a{flex:none} }
+.aj-txt{font-size:15.5px;line-height:1.55;color:var(--ink-2);max-width:64ch}
+.aj-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.aj-acoes .btn svg.ic,.aj-sub .btn svg.ic{width:17px;height:17px}
+.aj-sub{margin-top:24px;padding-top:20px;border-top:1px solid var(--fio)}
+.aj-sub h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.aj-sub .btn{margin-top:14px}
+/* aparência embutida: o mesmo conteúdo do painel, sem ser pop-up */
+.apar.apar-embutido{position:static;width:auto;max-width:440px;padding:0;background:none;box-shadow:none;animation:none;border-radius:0}
+:root[data-tema="escuro"] .apar.apar-embutido{background:none}
+@media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .apar.apar-embutido{background:none} }
+.apar-embutido .apar-linha:first-child{padding-top:0}
+.apar-embutido .apar-cores{padding-left:4px;padding-right:4px}
+/* atalhos */
+.aj-atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px 32px}
+.aj-grupo h3{font-size:13px;font-weight:600;color:var(--r3);margin-bottom:8px}
+.aj-at{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid var(--fio);font-size:14.5px}
+.aj-at dt{flex:none;color:var(--r3);font-size:12.5px}
+.aj-at dd{text-align:right;color:var(--ink-2)}
+kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;background:var(--cartao);box-shadow:var(--shadow);
+  font:600 12px/1.4 "Inter",system-ui,sans-serif;color:var(--tinta);text-align:center;white-space:nowrap}
+@media (max-width:380px){ .apar-cores{flex-wrap:wrap;justify-content:flex-start;gap:12px 15px} }
+/* o "?" que reabre o texto de abertura de cada tela */
+.lead-ajuda{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:10px;vertical-align:middle;border-radius:50%;color:var(--r3);transition:background .2s,color .2s}
+.lead-ajuda svg.ic{width:19px;height:19px}
+.lead-ajuda.on{color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){ .lead-ajuda:hover{background:var(--preench);color:var(--tinta)} }
+.page-head .lead[hidden]{display:none}
+.nav button,.nav-tabs button{-webkit-touch-callout:none}

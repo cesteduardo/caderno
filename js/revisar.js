@@ -133,7 +133,8 @@ function openCardEditor(init = {}){
   };
   paint();
   modal(card ? 'Editar cartão' : 'Novo cartão', body, [
-    card ? { label: 'Apagar', danger: true, onclick: async () => { if (await confirmBox('Apagar este cartão?')){ delI('cards', card.id); refreshStudy(); } } } : { label: 'Cancelar' },
+    card ? { label: 'Apagar', danger: true, onclick: () => { const velho = { ...card };
+      apagarComDesfazer('Cartão apagado.', () => { delI('cards', card.id); refreshStudy(); }, () => { putI('cards', velho); refreshStudy(); }); } } : { label: 'Cancelar' },
     { label: 'Salvar', primary: true, onclick: () => {
       let t = txt.value.trim();
       if (kind === 'cloze'){

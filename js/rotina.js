@@ -338,11 +338,12 @@ function setPlanStatus(plan, next){
 
   if (next === 'pausado'){
     const tasks = state.routine.filter(t => t.area === plan.area && !t.required);
-    if (tasks.length && !confirm(`Pausar ${plan.name}?\n\n${tasks.length === 1 ? 'A tarefa' : `As ${tasks.length} tarefas`} dessa área (${fmtHM(weeklyOf(tasks))} por semana) saem da rotina e ficam guardadas para quando você retomar.`)) return false;
+    /* pausar não pergunta: as tarefas ficam guardadas e o aviso traz Desfazer */
     state.parked[plan.area] = [...(state.parked[plan.area] || []), ...tasks];
     state.routine = state.routine.filter(t => !tasks.includes(t));
     plan.status = next; save();
-    toast(tasks.length ? `${plan.name} pausado. ${fmtHM(weeklyOf(tasks))} por semana liberados.` : `${plan.name} pausado.`);
+    toast(tasks.length ? `${plan.name} pausado: ${plural(tasks.length, 'tarefa guardada', 'tarefas guardadas')}, ${fmtHM(weeklyOf(tasks))} por semana liberados.` : `${plan.name} pausado.`,
+      'Desfazer', () => { setPlanStatus(plan, prev); save(); if (currentView) VIEWS[currentView](); });
     return true;
   }
 
@@ -632,7 +633,10 @@ function renderEditor(){
       })));
 
     const remove = t.required ? h('span', { class: 'lock', title: 'Tarefa obrigatória', text: '●' }) : h('button', { class: 'x', type: 'button', text: '×', 'aria-label': `Remover ${t.name}`,
-      onclick: () => { if (confirm(`Remover "${t.name}" da rotina?`)){ state.routine.splice(state.routine.indexOf(t), 1); save(); renderWeek(); } } });
+      onclick: () => { const i = state.routine.indexOf(t);
+        apagarComDesfazer(`“${t.name}” saiu da rotina.`,
+          () => { state.routine.splice(i, 1); save(); renderWeek(); },
+          () => { state.routine.splice(Math.min(i, state.routine.length), 0, t); save(); renderWeek(); }); } });
 
     /* ↑ ↓: só entre vizinhas do mesmo tipo (com horário com com horário, sem com sem) */
     const temH = atMin(t.at) != null, mesmo = x => x && (atMin(x.at) != null) === temH;
@@ -862,7 +866,6 @@ function renderLibrary(){
 
 /* ---------- PROGRESSO ---------- */
 function renderProgress(){
-  renderSyncCard();
   const prevBars = barsOf($('#hours'));
   const tk = todayKey(), mon = mondayOf(tk);
 
@@ -929,7 +932,11 @@ const navFor = view => [...document.querySelectorAll('.nav-tabs button')].find(b
 const navInd = document.querySelector('.nav-ind');
 function moveNavInd(animate = true){
   const b = document.querySelector('.nav-tabs button[aria-current="page"]');
-  if (!b || !navInd) return;
+  if (!navInd) return;
+  /* tela fora das abas (Ajustes): a pílula some, o botão da tela acende */
+  navInd.style.opacity = b ? '' : '0';
+  document.querySelectorAll('.nav-extra [data-tela]').forEach(x => x.toggleAttribute('aria-current', x.dataset.tela === currentView));
+  if (!b) return;
   navInd.classList.toggle('no-anim', !animate);
   navInd.style.width = b.offsetWidth + 'px';
   navInd.style.transform = `translateX(${b.offsetLeft}px)`;
@@ -1169,8 +1176,16 @@ function setSyncStatus(kind){
     : kind === 'busy' ? 'Sincronizando…'
     : kind === 'error' ? 'Erro na sincronização'
     : t ? `Sincronizado às ${t}` : 'Sincronização ativa';
-  if (foot){ foot.textContent = text; foot.dataset.state = !sync.token ? 'off' : kind; }
-  if (currentView === 'progresso') renderSyncCard();
+  const estado = !sync.token ? 'off' : kind;
+  if (foot){ foot.textContent = text; foot.dataset.state = estado; }
+  /* a nuvem da barra: o estado sempre à vista, um clique leva aos Ajustes */
+  const nv = $('#navNuvem');
+  if (nv){
+    nv.dataset.state = estado;
+    nv.replaceChildren(ico({ off: 'cloud-off', busy: 'refresh-cw', error: 'cloud-alert' }[estado] || 'cloud-check'));
+    nv.title = text + (estado === 'error' ? ' · abrir os Ajustes' : ''); nv.setAttribute('aria-label', 'Sincronização: ' + text.toLowerCase());
+  }
+  if (currentView === 'ajustes') renderSyncCard();
 }
 
 /* O cartão é redesenhado a cada mudança de estado; o formulário aberto
