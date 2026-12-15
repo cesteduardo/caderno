@@ -518,44 +518,96 @@ function iniciarAgora(){
    os cronômetros abertos). Na manhã seguinte, até o meio-dia, o mesmo para
    o dia anterior que não foi fechado. Fechado fica guardado no aparelho. */
 const diaFechado = k => { try { return localStorage.getItem('caderno-fechado-' + k) === '1'; } catch (e) { return false; } };
+const fdAdiado = k => { try { return sessionStorage.getItem('caderno-fd-depois-' + k) === '1'; } catch (e) { return false; } };
 function pendentesDo(k){ const done = (state.log[k] && state.log[k].done) || {}; return tasksFor(k).filter(t => !(t.id in done)).sort((a, b) => (atMin(a.at) ?? 1e4) - (atMin(b.at) ?? 1e4)); }
 /* o fim do último bloco com horário (nos dias úteis, o Trabalho às 21h30) */
 function fimDosBlocos(k){ const ts = tasksFor(k).filter(t => atMin(t.at) != null); return ts.length ? Math.max(...ts.map(t => atMin(t.at) + t.min)) : 21 * 60; }
+/* marca ou desmarca no fechamento: nada some da lista, dá para corrigir um toque errado */
+function alternaFeita(k, t){
+  const e = entryFor(k);
+  if (t.id in e.done) delete e.done[t.id];
+  else {
+    const r = e.run && e.run[t.id], ms = r ? tempoTarefa(t.id, k) : 0;
+    if (r) r.ini = null;
+    e.done[t.id] = ms >= 60e3 ? { min: Math.round(ms / 60e3), area: t.area, real: true } : { min: t.min, area: t.area };
+  }
+  e.t = Date.now(); save('log');
+  renderFecharDia();
+  if (k === viewDay) renderToday();
+}
+/* fechar: para os cronômetros abertos e o cartão vira um resumo do dia por uns segundos */
 function fecharDia(k){
   const e = entryFor(k);
   for (const [id, r] of Object.entries(e.run || {})) if (r.ini){ r.ms = tempoTarefa(id, k); r.ini = null; }
   try { localStorage.setItem('caderno-fechado-' + k, '1'); } catch (err) {}
-  const st = dayStats(k);
   e.t = Date.now(); save('log');
-  toast(`Dia fechado: ${st.doneCount} de ${st.tasks.length} ${st.tasks.length === 1 ? 'tarefa feita' : 'tarefas feitas'}.`);
-  renderToday();
-}
-function marcarFeita(k, t){
-  const e = entryFor(k), r = e.run && e.run[t.id];
-  const ms = r ? tempoTarefa(t.id, k) : 0;
-  if (r) r.ini = null;
-  e.done[t.id] = ms >= 60e3 ? { min: Math.round(ms / 60e3), area: t.area, real: true } : { min: t.min, area: t.area };
-  e.t = Date.now(); save('log'); renderToday();
+  const st = dayStats(k), box = $('#fecharDia'), seq = streak();
+  const ontem = k !== todayKey();
+  box.classList.add('fd-fim'); delete box.dataset.k;
+  box.replaceChildren(h('div', { class: 'fd-resumo' },
+    h('span', { class: 'fd-selo' }, ico('check')),
+    h('div', {},
+      h('b', { text: ontem ? 'Ontem fechado' : 'Dia fechado' }),
+      h('span', { text: [`${st.doneCount} de ${st.tasks.length} ${st.tasks.length === 1 ? 'tarefa' : 'tarefas'}`, st.completed ? (st.completed < 60 ? st.completed + ' min' : fmtHM(st.completed)) + ' de estudo e rotina' : null, seq ? `${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'}` : null].filter(Boolean).join(' · ') }))));
+  clearTimeout(fecharDia.t);
+  fecharDia.t = setTimeout(() => { box.classList.add('fd-sai'); setTimeout(() => { box.classList.remove('fd-fim', 'fd-sai'); renderToday(); }, 420); }, 3600);
 }
 function renderFecharDia(){
-  const box = $('#fecharDia'); if (!box) return;
+  const box = $('#fecharDia'); if (!box || box.classList.contains('fd-fim')) return;
   const hoje = todayKey(), agora = new Date(), m = agora.getHours() * 60 + agora.getMinutes(), ontem = shift(hoje, -1);
-  let k = null, titulo = '';
+  let k = null;
   if (viewDay === hoje){
-    if (m < 12 * 60 && ontem >= inicioPlano() && !diaFechado(ontem) && pendentesDo(ontem).length){ k = ontem; titulo = 'Ontem ficou em aberto'; }
-    else if (m >= Math.min(fimDosBlocos(hoje), 22 * 60) && !diaFechado(hoje) && pendentesDo(hoje).length){ k = hoje; titulo = 'Fechar o dia'; }
+    if (m < 12 * 60 && ontem >= inicioPlano() && !diaFechado(ontem) && !fdAdiado(ontem) && pendentesDo(ontem).length) k = ontem;
+    else if (m >= Math.min(fimDosBlocos(hoje), 22 * 60) && !diaFechado(hoje) && !fdAdiado(hoje) && pendentesDo(hoje).length) k = hoje;
   }
   box.hidden = !k; if (!k) return;
-  const pend = pendentesDo(k), total = tasksFor(k).length;
+  const done = (state.log[k] && state.log[k].done) || {};
+  const tarefas = tasksFor(k).slice().sort((a, b) => (atMin(a.at) ?? 1e4) - (atMin(b.at) ?? 1e4));
+  const feitas = tarefas.filter(t => t.id in done).length, st = dayStats(k);
+  const C = 2 * Math.PI * 16;
+  /* o mesmo dia já desenhado: só atualiza as linhas e o anel (a animação do ✓ fica, nada pula) */
+  const ja = box.dataset.k === k && box.querySelectorAll('.fd-item').length === tarefas.length;
+  if (ja){
+    tarefas.forEach((t, i) => { const it = box.querySelectorAll('.fd-item')[i], ok = t.id in done;
+      it.classList.toggle('ok', ok); it.setAttribute('aria-pressed', String(ok));
+      it.querySelector('.fd-quando').textContent = (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + (ok && done[t.id].real ? done[t.id].min : t.min) + ' min'; });
+    box.querySelector('.fd-anel span').textContent = `${feitas}/${tarefas.length}`;
+    box.querySelector('.fd-anel').setAttribute('aria-label', `${feitas} de ${tarefas.length} tarefas`);
+    box.querySelector('.fd-prog')?.setAttribute('stroke-dashoffset', (C * (1 - (tarefas.length ? feitas / tarefas.length : 0))).toFixed(2));
+    return;
+  }
+  box.dataset.k = k;
+  const d = fromKey(k), nomeDia = k === hoje ? 'Fim do dia' : `Ontem · ${DAY_NAMES[d.getDay()].toLowerCase()}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
   box.replaceChildren(
     h('div', { class: 'fd-cab' },
-      h('div', {}, h('h2', { text: titulo }),
-        h('p', { text: `${total - pend.length} de ${total} marcadas. Marque o que você fez e não registrou; o que sobrar conta como não feito.` })),
-      h('button', { class: 'btn small', type: 'button', text: k === hoje ? 'Fechar o dia' : 'Fechar ontem', onclick: () => fecharDia(k) })),
-    h('ul', { class: 'fd-lista' }, pend.map(t => h('li', { style: tint(t.area) },
-      h('i'), h('span', { class: 'fd-nome', text: t.name }),
-      h('span', { class: 'fd-min', text: (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + t.min + ' min' }),
-      h('button', { class: 'fd-fiz', type: 'button', 'aria-label': 'Fiz: ' + t.name, onclick: () => marcarFeita(k, t) }, ico('check'), 'Fiz')))));
+      h('div', { class: 'fd-tit' },
+        h('span', { class: 'fd-eyebrow', text: nomeDia }),
+        h('h2', { text: 'Faltou marcar alguma coisa?' }),
+        h('p', { text: 'Toque no que você fez e não registrou. O que ficar sem marcar conta como não feito.' })),
+      /* o anel pequeno: o mesmo progresso do Hoje, para o dia em questão */
+      h('div', { class: 'fd-anel', role: 'img', 'aria-label': `${feitas} de ${tarefas.length} tarefas` },
+
+        h('span', { text: `${feitas}/${tarefas.length}` }))),
+    h('ul', { class: 'fd-lista' }, tarefas.map(t => {
+      const ok = t.id in done;
+      return h('li', {}, h('button', { type: 'button', class: 'fd-item' + (ok ? ' ok' : ''), style: tint(t.area), 'aria-pressed': String(ok), onclick: () => alternaFeita(k, t) },
+        h('span', { class: 'fd-bola', 'aria-hidden': 'true' }, ico('check')),
+        h('span', { class: 'fd-nome', text: t.name }),
+        h('span', { class: 'fd-quando', text: (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + (ok && done[t.id].real ? done[t.id].min : t.min) + ' min' })));
+    })),
+    h('div', { class: 'fd-acoes' },
+      h('button', { class: 'btn-text', type: 'button', text: 'Agora não', onclick: () => { try { sessionStorage.setItem('caderno-fd-depois-' + k, '1'); } catch (e) {} box.classList.add('fd-sai'); setTimeout(() => { box.classList.remove('fd-sai'); box.hidden = true; }, 380); } }),
+      h('button', { class: 'btn', type: 'button', onclick: () => fecharDia(k) }, ico('check'), k === hoje ? 'Fechar o dia' : 'Fechar ontem')));
+  /* o anel desenhado à mão (o h() cria elementos HTML, e SVG precisa do namespace próprio) */
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 40 40'); svg.setAttribute('aria-hidden', 'true');
+  box.querySelector('.fd-anel').prepend(svg);
+  for (const [cls, off] of [['fd-trilho', 0], ['fd-prog', C * (1 - (tarefas.length ? feitas / tarefas.length : 0))]]){
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '20'); c.setAttribute('cy', '20'); c.setAttribute('r', '16'); c.setAttribute('class', cls);
+    if (cls === 'fd-prog'){ c.setAttribute('stroke-dasharray', C.toFixed(2)); c.setAttribute('stroke-dashoffset', off.toFixed(2)); }
+    svg.append(c);
+  }
 }
 
 /* ---------- HOJE ---------- */
