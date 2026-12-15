@@ -51,7 +51,7 @@
   --r-xl:21px; --r-lg:16px; --r-md:14px; --r-sm:9px;
   --gap:14px;
   --pad:clamp(18px,3vw,52px);
-  --max:1180px;           /* a coluna fica centrada e mais perto da largura da barra de navegação */
+  --max:1640px;
   --barra:66px;            /* a ilha: 14px do topo + 52px */
   --ctl:40px;             /* altura de todo campo e botão */
   --ctl-p:32px;           /* o mesmo, pequeno */
