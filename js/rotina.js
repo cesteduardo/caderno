@@ -515,6 +515,10 @@ function renderToday(){
     const play = isToday && !isDone ? h('button', { class: 'task-play' + (rodando ? ' on' : ''), type: 'button',
       title: rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar: conta o tempo da tarefa', 'aria-label': rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar',
       onclick: ev => { ev.preventDefault(); ev.stopPropagation(); rodando ? pausarTarefa(t.id) : iniciarTarefa(t.id); } }, ico(rodando ? 'pause' : 'play')) : null;
+    /* calistenia: o botão Treino abre os exercícios do dia (A ou B) ou a mobilidade */
+    const treino = t.area === 'body' && typeof abrirTreino === 'function' ? h('button', { class: 'task-treino', type: 'button', title: 'Ver os exercícios', 'aria-label': 'Ver os exercícios de ' + t.name,
+      onclick: ev => { ev.preventDefault(); ev.stopPropagation(); abrirTreino(/mobilidade/i.test(t.name) ? 'mob' : treinoDoDia(viewDay)); } },
+      ico('list-tree'), h('span', { text: /mobilidade/i.test(t.name) ? 'Exercícios' : 'Treino ' + treinoDoDia(viewDay).replace('mob', 'A') })) : null;
     const minFeitos = isDone && done[t.id].real ? done[t.id].min : null;
     const row = h('label', { class: 'row task' + (isDone ? ' done' : '') + (comHorario ? ' timed' : '') + (run ? ' crono' : '') + (rodando ? ' rodando' : ''), style: comHorario ? tint(t.area) : null, 'data-crono': run ? t.id : null },
       box,
@@ -523,6 +527,7 @@ function renderToday(){
         run ? h('span', { class: 'task-sub crono-txt', text: '' }) : note ? h('span', { class: 'task-sub', text: note }) : null,
         run ? h('i', { class: 'task-prog' }) : null),
       t.required ? h('span', { class: 'req', text: 'Obrigatório' }) : null,
+      treino,
       play,
       h('span', { class: 'task-min', text: minFeitos != null ? `${minFeitos} de ${t.min} min` : t.min + ' min', title: minFeitos != null ? 'Minutos cronometrados' : null }));
     box.addEventListener('change', () => {
@@ -879,7 +884,8 @@ function planCard(plan){
     plan.guide ? h('details', { class: 'guide' },
       h('summary', {}, h('b', { text: plan.guideTitulo || 'Guia de treino' }), h('span', { text: plan.guideSub || 'Treinos A e B, mobilidade e regras' })),
       h('div', { class: 'guide-grid' }, plan.guide.map(([title, items]) =>
-        h('div', { class: 'guide-block' }, h('h3', { text: title }), h('ul', {}, items.map(t => h('li', { text: t }))))))) : null);
+        h('div', { class: 'guide-block' }, h('h3', { text: title }), h('ul', {}, items.map(t => h('li', { text: t })))))),
+      plan.area === 'body' && typeof abrirTreino === 'function' ? h('button', { class: 'btn small guide-treino', type: 'button', onclick: () => abrirTreino() }, ico('list-tree'), 'Abrir o treino detalhado') : null) : null);
 }
 
 /* ---------- RECURSOS ---------- */

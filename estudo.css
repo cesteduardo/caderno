@@ -1397,3 +1397,50 @@ main.wrap > .view.on{margin-bottom:46px}
 .ag-passo-hora.vendo{color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
 @media (hover:hover) and (pointer:fine){ .ag-passo .round:not(:disabled):hover{background:var(--surface-2)} }
 @media (max-width:760px){ .ag-passo .round{width:40px;height:40px} }
+
+/* =====================================================================
+   Treinos de calistenia (js/treinos.js)
+   ===================================================================== */
+.task-treino{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:600;
+  color:var(--c,var(--acento));background:color-mix(in srgb,var(--c,var(--acento)) 12%,transparent);white-space:nowrap}
+.task-treino svg.ic{width:15px;height:15px}
+@media (hover:hover) and (pointer:fine){ .task-treino:hover{background:color-mix(in srgb,var(--c,var(--acento)) 22%,transparent)} }
+@media (max-width:560px){ .task-treino span{display:none} .task-treino{width:40px;height:40px;padding:0;justify-content:center} }
+.guide-treino{margin-top:16px;gap:7px}
+.guide-treino svg.ic{width:16px;height:16px}
+
+.treino{display:flex;flex-direction:column;gap:14px}
+.tr-abas{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tr-abas button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tr-hoje{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--acento)}
+.tr-lead{font-size:15px;line-height:1.5;color:var(--ink-2)}
+.tr-bloco + .tr-bloco{margin-top:6px}
+.tr-bloco h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 8px;font-size:15px;font-weight:600}
+.tr-bloco h3 span{font-size:12.5px;font-weight:500;color:var(--r3)}
+.tr-lista{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tr-ex{padding:13px 15px;border-radius:14px;background:var(--surface)}
+.tr-ex-cab{display:flex;align-items:baseline;gap:10px}
+.tr-ex-cab b{flex:1;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.tr-n{flex:none;width:20px;height:20px;display:inline-grid;place-items:center;border-radius:50%;background:var(--preench-2);font-size:11.5px;font-weight:700;color:var(--ink-2);transform:translateY(-1px)}
+.tr-dose{flex:none;padding:2px 9px;border-radius:999px;background:var(--cartao);box-shadow:var(--shadow);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-tec{margin-top:6px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.tr-var{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--r2)}
+.tr-var i{font-style:normal;font-weight:600;color:var(--r3);margin-right:4px}
+.tr-video{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;color:var(--acento)}
+.tr-regras{display:flex;flex-direction:column}
+.tr-regras > div{padding:12px 0;border-top:1px solid var(--fio)}
+.tr-regras > div:first-child{border-top:0;padding-top:2px}
+.tr-regras dt{font-size:15px;font-weight:600}
+.tr-regras dd{margin-top:3px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.tr-aviso{font-size:12.5px;line-height:1.5;color:var(--r3)}
+/* a janela do treino nunca passa da tela: as abas rolam de lado dentro dela */
+.modal-body:has(.treino){min-width:0;overflow-x:hidden}
+.treino,.treino > *{min-width:0;max-width:100%}
+@media (max-width:560px){
+  .tr-abas button{flex:none;padding:7px 12px;font-size:13.5px}
+  .tr-ex{padding:12px 13px}
+  .tr-ex-cab{flex-wrap:wrap;row-gap:6px}
+}
+/* janelas no celular: a coluna da grade é a largura da tela, não a do conteúdo
+   (antes uma fileira larga, como as abas do treino, esticava a janela) */
+@media (max-width:760px){ #modal{grid-template-columns:minmax(0,1fr)} .modal-box,.modal-box.wide{max-width:100vw;min-width:0} }
