@@ -102,11 +102,11 @@ const ROTINA_20261206 = [
   ['r4',    'body',   'Mobilidade',                 10, [1, 3, 5, 0], { when: 'manha' }],
   ['r5',    'web',    'Programação · freeCodeCamp', 45, [1, 3],    { when: 'noite' }],
   ['r6',    'esc',    'Escrita literária',          40, [2, 4],    { when: 'noite' }],
-  ['r7',    'en',     'Inglês · Busuu',             15, [2, 4],    { when: 'noite' }],
+  ['r7',    'en',     'Inglês · Claude',            15, [2, 4],    { when: 'noite' }],
   ['r8',    'web',    'Programação · sessão longa', 90, [6],       {}],
   ['r9',    'design', 'Estudo de design',           45, [6],       {}],
-  ['r10',   'en',     'Inglês · Busuu',             20, [6],       {}],
-  ['r11',   'es',     'Espanhol · Busuu',           20, [6],       {}],
+  ['r10',   'en',     'Inglês · Claude',            20, [6],       {}],
+  ['r11',   'es',     'Espanhol · Claude',          20, [6],       {}],
   ['r12',   'esc',    'Leitura de um conto',        30, [0],       {}],
 ];
 function ajusteRotina20261206(s){
@@ -217,11 +217,37 @@ function ajustePlanos20261214(s){
   }
 }
 
+/* 15/12/2026: idiomas pelo Claude, não mais pelo Busuu. Troca os nomes nas
+   tarefas (as da rotina e as guardadas de planos pausados), nas etapas dos
+   planos, nas tarefas sugeridas, no recurso e no conselho de idiomas. Horários,
+   dias e etapas já feitas ficam como estão. */
+const IDIOMAS_TROCAS = [['Teste de nível no Busuu', 'Teste de nível com o Claude'], ['Unidades iniciais no Busuu', 'Primeiras aulas com o Claude'], [' · Busuu', ' · Claude']];
+function ajusteIdiomasClaude20261215(s){
+  let mudou = false;
+  const troca = t => { if (typeof t !== 'string' || !t.includes('Busuu')) return t; let n = t; for (const [a, b] of IDIOMAS_TROCAS) n = n.split(a).join(b); n = n.split('Busuu').join('Claude'); mudou = true; return n; };
+  for (const t of s.routine || []) t.name = troca(t.name);
+  for (const lista of Object.values(s.parked || {})) for (const t of lista || []) t.name = troca(t.name);
+  for (const p of s.plans || []) for (const f of p.phases || []) for (const st of f.steps || []) st.text = troca(st.text);
+  const pf = s.perfil;
+  if (pf){
+    for (const sug of Object.values(pf.sugeridas || {})) if (sug) sug.name = troca(sug.name);
+    (pf.recursos || []).forEach((r, i) => { if (r && r.name === 'Busuu'){ pf.recursos[i] = { ...r, name: 'Claude', url: 'https://claude.ai/', desc: 'Inglês, chinês e espanhol: conversa no seu nível, corrige o que você escreve e fala e explica a gramática quando ela aparece.' }; mudou = true; } });
+    if (pf.conselho && /Busuu/.test(JSON.stringify(pf.conselho))){
+      pf.conselho = { ...pf.conselho, titulo: 'Claude como professor, Duolingo como hábito.',
+        itens: (pf.conselho.itens || []).map(x => /Busuu/.test(x) ? '<b>Claude</b> é o professor: conversa no seu nível, do A1 ao B2, corrige o que você escreve e fala, explica a gramática quando ela aparece e monta exercícios a partir do que você está lendo.' : x) };
+      mudou = true;
+    }
+    if (mudou) pf.t = Date.now();
+  }
+  return mudou;
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
   ['horarios-2026-12-06', ajusteHorarios20261206],
   ['planos-2026-12-14', ajustePlanos20261214],
+  ['idiomas-claude-2026-12-15', ajusteIdiomasClaude20261215],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

@@ -1143,3 +1143,36 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
 @media (max-width:760px){
   .dia-cultura .pintura-fig img{height:132px;max-width:34vw}
 }
+
+/* =====================================================================
+   Álbum do dia na mesma estrutura da pintura: o disco à esquerda,
+   texto e botões à direita, centrados na vertical
+   ===================================================================== */
+.track-disco{display:none}
+.dia-cultura .track-disco{display:grid;place-items:center;flex:none;position:relative;aspect-ratio:1;width:clamp(150px,15vw,200px);border-radius:50%;
+  background:
+    conic-gradient(from 210deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.10) 30deg,rgba(255,255,255,0) 70deg,rgba(255,255,255,0) 180deg,rgba(255,255,255,.07) 215deg,rgba(255,255,255,0) 250deg),
+    repeating-radial-gradient(circle at 50% 50%,#1b1b1d 0 2px,#111113 2px 4px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 14px 30px -14px rgba(0,0,0,.8);transition:transform 1.2s var(--ease)}
+/* o selo no centro, na cor de destaque, com o período */
+.dia-cultura .track-disco span{display:grid;place-items:center;width:38%;aspect-ratio:1;border-radius:50%;padding:6px;text-align:center;
+  background:var(--acento);color:#fff;font-size:11px;font-weight:600;line-height:1.1;letter-spacing:.01em}
+@media (hover:hover) and (pointer:fine){ .dia-cultura .track:hover .track-disco{transform:rotate(200deg)} }
+@media (prefers-reduced-motion:reduce){ .dia-cultura .track-disco{transition:none} }
+#v-hoje .dia-cultura .track{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"disco texto" "disco botoes";
+  align-content:center;align-items:center;column-gap:clamp(18px,2.4vw,28px);row-gap:16px;padding:20px 24px 20px 22px}
+#v-hoje .dia-cultura .track-disco{grid-area:disco}
+#v-hoje .dia-cultura .track-text{grid-area:texto;align-self:end}
+#v-hoje .dia-cultura .track-links{grid-area:botoes;align-self:start}
+#v-hoje .dia-cultura .track-text b{font-size:clamp(19px,1.9vw,23px);margin-top:6px}
+@media (max-width:760px){
+  #v-hoje .dia-cultura .track{grid-template-areas:"disco texto" "botoes botoes";padding:14px 14px 16px;column-gap:14px;row-gap:14px}
+  .dia-cultura .track-disco{width:112px}
+  .dia-cultura .track-disco span{font-size:9.5px;padding:4px}
+  #v-hoje .dia-cultura .track-text{align-self:center}
+  #v-hoje .dia-cultura .track-text b{font-size:18px;line-height:1.2}
+}
+@media (max-width:760px){
+  #v-hoje .dia-cultura .track .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v-hoje .dia-cultura .track .eyebrow::before{display:inline-block;margin-right:7px;vertical-align:middle}
+}

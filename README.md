@@ -227,3 +227,5 @@ e depois Ajustes → Backup → Importar backup.
   e avançam de hora em hora; arrastar na linha (ou as setas do teclado) escolhe
   qualquer hora; Esc ou "Voltar para agora" volta. A grade que se arrasta para
   reorganizar o dia fica em "Todos os blocos".
+
+- **Idiomas pelo Claude (15/12/2026)**: inglês, espanhol e chinês passam a ser estudados com o Claude, não mais no Busuu. O ajuste `idiomas-claude-2026-12-15` (`js/ajustes.js`) troca os nomes nas tarefas, nas etapas dos planos, no recurso e no conselho de idiomas, uma vez, sem mexer em horários, dias ou etapas já feitas; a semente (`data/rotina.json`) já vem assim.

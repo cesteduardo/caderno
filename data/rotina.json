@@ -122,7 +122,7 @@
    "id": "r7",
    "notes": {},
    "area": "en",
-   "name": "Inglês · Busuu",
+   "name": "Inglês · Claude",
    "min": 15,
    "days": [
     2,
@@ -156,7 +156,7 @@
    "id": "r10",
    "notes": {},
    "area": "en",
-   "name": "Inglês · Busuu",
+   "name": "Inglês · Claude",
    "min": 20,
    "days": [
     6
@@ -166,7 +166,7 @@
    "id": "r11",
    "notes": {},
    "area": "es",
-   "name": "Espanhol · Busuu",
+   "name": "Espanhol · Claude",
    "min": 20,
    "days": [
     6
@@ -796,7 +796,7 @@
      "steps": [
       {
        "id": "p-en-0-0",
-       "text": "Teste de nível no Busuu",
+       "text": "Teste de nível com o Claude",
        "done": false
       },
       {
@@ -911,7 +911,7 @@
      "steps": [
       {
        "id": "p-zh-1-0",
-       "text": "Unidades iniciais no Busuu",
+       "text": "Primeiras aulas com o Claude",
        "done": false
       },
       {
@@ -989,7 +989,7 @@
      "steps": [
       {
        "id": "p-es-0-0",
-       "text": "Teste de nível no Busuu",
+       "text": "Teste de nível com o Claude",
        "done": false
       },
       {
@@ -1316,9 +1316,9 @@
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",
-   "titulo": "Busuu como curso, Duolingo como hábito.",
+   "titulo": "Claude como professor, Duolingo como hábito.",
    "itens": [
-    "<b>Busuu</b> organiza o curso por níveis, do A1 ao B2. Trabalha gramática e permite que falantes nativos corrijam seus exercícios escritos e falados.",
+    "<b>Claude</b> é o professor: conversa no seu nível, do A1 ao B2, corrige o que você escreve e fala, explica a gramática quando ela aparece e monta exercícios a partir do que você está lendo.",
     "<b>Duolingo</b> é útil para criar hábito e manter contato diário. Fica como complemento gratuito, não como curso principal."
    ]
   },
@@ -1518,10 +1518,10 @@
    },
    {
     "area": "en",
-    "name": "Busuu",
+    "name": "Claude",
     "kind": "Curso principal",
-    "url": "https://www.busuu.com/",
-    "desc": "Inglês, chinês e espanhol, do A1 ao B2."
+    "url": "https://claude.ai/",
+    "desc": "Inglês, chinês e espanhol: conversa no seu nível, corrige o que você escreve e fala e explica a gramática quando ela aparece."
    },
    {
     "area": "en",
@@ -1596,7 +1596,7 @@
     "when": "noite"
    },
    "en": {
-    "name": "Inglês · Busuu",
+    "name": "Inglês · Claude",
     "min": 15,
     "days": [
      2,
@@ -1605,7 +1605,7 @@
     "when": "noite"
    },
    "zh": {
-    "name": "Chinês · Busuu",
+    "name": "Chinês · Claude",
     "min": 20,
     "days": [
      6,
@@ -1613,7 +1613,7 @@
     ]
    },
    "es": {
-    "name": "Espanhol · Busuu",
+    "name": "Espanhol · Claude",
     "min": 20,
     "days": [
      6

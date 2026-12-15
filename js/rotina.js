@@ -415,6 +415,8 @@ function renderTrack(){
   if (!a) return;
   const q = buscaAlbum(a);
   box.replaceChildren(
+    /* o disco: faz par com a obra da pintura do dia; o selo traz o período */
+    h('div', { class: 'track-disco', 'aria-hidden': 'true' }, h('span', { text: a.t })),
     h('div', { class: 'track-text' },
       h('span', { class: 'eyebrow', text: `Álbum do dia · ${a.t} · ${a.i + 1} de ${a.n}` }),
       h('b', { text: `${a.c} — ${a.w}` }),
