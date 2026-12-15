@@ -1444,3 +1444,8 @@ main.wrap > .view.on{margin-bottom:46px}
 /* janelas no celular: a coluna da grade é a largura da tela, não a do conteúdo
    (antes uma fileira larga, como as abas do treino, esticava a janela) */
 @media (max-width:760px){ #modal{grid-template-columns:minmax(0,1fr)} .modal-box,.modal-box.wide{max-width:100vw;min-width:0} }
+
+/* ===== Hoje: a tarefa de agora, destacada na lista (ponte com o "Agora" da Agenda) ===== */
+.task.agora{background:color-mix(in srgb,var(--c,var(--acento)) 7%,transparent);box-shadow:inset 3px 0 0 var(--c,var(--acento))}
+.task-agora{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;vertical-align:2px;
+  font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c,var(--acento));background:color-mix(in srgb,var(--c,var(--acento)) 14%,transparent)}

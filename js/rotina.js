@@ -55,10 +55,10 @@ const WHEN = { manha:'Manhã', noite:'Noite' };
 /* Status de cada plano. Com pouco tempo livre, só dois planos andam
    como prioridade; os outros ficam em manutenção ou pausados. */
 const STATUS = {
-  base:       { name:'Base',       order:0 }, // hábitos fixos
-  prioridade: { name:'Prioridade', order:1 },
-  manutencao: { name:'Manutenção', order:2 },
-  pausado:    { name:'Pausado',    order:3 },
+  base:       { name:'Base',       order:0, desc:'Hábito fixo: sempre na rotina' },
+  prioridade: { name:'Prioridade', order:1, desc:'O foco desta fase (o conselho é ter duas)' },
+  manutencao: { name:'Manutenção', order:2, desc:'Mantém vivo com pouco tempo' },
+  pausado:    { name:'Pausado',    order:3, desc:'Tira as tarefas da rotina até você retomar' },
 };
 /* Tarefa sugerida ao retomar um plano que não tem tarefas guardadas:
    a do perfil, se houver; senão uma genérica. */
@@ -361,6 +361,9 @@ const weeklyOf = tasks => tasks.reduce((s, t) => s + t.min * t.days.length, 0);
 function setPlanStatus(plan, next){
   const prev = plan.status || 'manutencao';
   if (prev === next) return true;
+  /* a 3ª prioridade não é proibida, só lembrada */
+  if (next === 'prioridade' && state.plans.filter(p => p !== plan && p.status === 'prioridade').length >= 2)
+    setTimeout(() => toast('Agora são 3 prioridades. O conselho é duas por vez: considere pôr uma em Manutenção.'), 300);
 
   if (next === 'pausado'){
     const tasks = state.routine.filter(t => t.area === plan.area && !t.required);
@@ -528,10 +531,13 @@ function renderToday(){
       onclick: ev => { ev.preventDefault(); ev.stopPropagation(); abrirTreino(/mobilidade/i.test(t.name) ? 'mob' : treinoDoDia(viewDay)); } },
       ico('list-tree'), h('span', { text: /mobilidade/i.test(t.name) ? 'Exercícios' : 'Treino ' + treinoDoDia(viewDay).replace('mob', 'A') })) : null;
     const minFeitos = isDone && done[t.id].real ? done[t.id].min : null;
-    const row = h('label', { class: 'row task' + (isDone ? ' done' : '') + (comHorario ? ' timed' : '') + (run ? ' crono' : '') + (rodando ? ' rodando' : ''), style: comHorario ? tint(t.area) : null, 'data-crono': run ? t.id : null },
+    /* a tarefa que está acontecendo agora (pela agenda): destaque e etiqueta, a ponte com o "Agora" da Agenda */
+    const agoraM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
+    const ehAgora = isToday && !isDone && comHorario && atMin(t.at) <= agoraM && agoraM < atMin(t.at) + t.min;
+    const row = h('label', { class: 'row task' + (ehAgora ? ' agora' : '') + (isDone ? ' done' : '') + (comHorario ? ' timed' : '') + (run ? ' crono' : '') + (rodando ? ' rodando' : ''), style: comHorario ? tint(t.area) : null, 'data-crono': run ? t.id : null },
       box,
       comHorario ? h('span', { class: 'task-at', text: fmtAt(atMin(t.at)) }) : null,
-      h('span', { class: 'task-text' }, h('span', { class: 'task-name', text: t.name }),
+      h('span', { class: 'task-text' }, h('span', { class: 'task-name' }, t.name, ehAgora ? h('span', { class: 'task-agora', text: 'Agora' }) : null),
         run ? h('span', { class: 'task-sub crono-txt', text: '' }) : note ? h('span', { class: 'task-sub', text: note }) : null,
         run ? h('i', { class: 'task-prog' }) : null),
       t.required ? h('span', { class: 'req', text: 'Obrigatório' }) : null,
@@ -576,6 +582,8 @@ function paintTodayStats(){
   $('#ringFill').style.setProperty('--p', st.ratio);
   $('#diaCard').classList.toggle('completo', st.ratio >= 1);
   countTo($('#ringPct'), Math.round(st.ratio * 100), '%');
+  /* sob o anel, a sequência de dias (o que mais motiva); o anel leva ao Progresso */
+  const seq = $('#ringSeq'); if (seq){ const n = streak(); seq.textContent = n ? `${n} ${n === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Ver o progresso'; }
   countTo($('#minDone'), st.completed);
   countTo($('#minPlanned'), st.planned);
   countTo($('#minLeft'), Math.max(0, st.planned - st.completed));
@@ -818,7 +826,7 @@ function planCard(plan){
 
   // seletor de status (pausar/retomar mexe na rotina, ver setPlanStatus)
   const status = h('select', { class: 'status-select s-' + (plan.status || 'manutencao'), 'aria-label': `Status de ${plan.name}` },
-    Object.entries(STATUS).map(([id, s]) => h('option', { value: id, text: s.name })));
+    Object.entries(STATUS).map(([id, s]) => h('option', { value: id, text: s.name, 'data-desc': s.desc })));
   status.value = plan.status || 'manutencao';
   status.addEventListener('change', () => {
     if (!setPlanStatus(plan, status.value)) status.value = plan.status || 'manutencao';
@@ -1264,8 +1272,8 @@ function setSyncStatus(kind){
   const nv = $('#navNuvem');
   if (nv){
     nv.dataset.state = estado;
-    nv.replaceChildren(ico({ off: 'cloud-off', busy: 'refresh-cw', error: 'cloud-alert' }[estado] || 'cloud-check'));
-    nv.title = text + (estado === 'error' ? ' · abrir os Ajustes' : ''); nv.setAttribute('aria-label', 'Sincronização: ' + text.toLowerCase());
+    nv.replaceChildren(ico({ off: 'cloud-upload', busy: 'refresh-cw', error: 'cloud-alert' }[estado] || 'cloud-check'));   // só no aparelho: “enviar para a nuvem”, não “sem internet”
+    nv.title = text + (estado === 'error' ? ' · abrir os Ajustes' : estado === 'off' ? ' · toque para sincronizar' : ''); nv.setAttribute('aria-label', 'Sincronização: ' + text.toLowerCase());
   }
   if (currentView === 'ajustes') renderSyncCard();
 }

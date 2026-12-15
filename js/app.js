@@ -31,9 +31,47 @@ function leadPinta(view){
   b.hidden = false;
   if (b.getAttribute('aria-expanded') !== 'true') lead.hidden = true;
 }
+/* ---------- Dicas de primeira vez ----------
+   Os gestos que ninguém descobre sozinho ganham um balão, uma única vez
+   cada, perto do próprio elemento, com "Entendi". Um por vez; só aparece
+   se o elemento estiver à vista; usar o gesto também conta como visto. */
+let dicasVistas = []; try { dicasVistas = JSON.parse(localStorage.getItem('caderno-dicas') || '[]'); } catch (e) {}
+const dicaVista = id => { if (!dicasVistas.includes(id)){ dicasVistas.push(id); try { localStorage.setItem('caderno-dicas', JSON.stringify(dicasVistas)); } catch (e) {} } };
+function dicaUmaVez(id, alvo, texto){
+  if (dicasVistas.includes(id) || !alvo || !alvo.isConnected || document.querySelector('.dica-1a')) return false;
+  const r = alvo.getBoundingClientRect();
+  if (!r.width || r.top < 0 || r.bottom > innerHeight - 90) return false;          // fora da vista: fica para outra hora
+  const fecha = () => { dicaVista(id); el.classList.add('saindo'); setTimeout(() => el.remove(), 220); alvo.removeEventListener('pointerdown', fecha); clearTimeout(t); };
+  const el = h('div', { class: 'dica-1a', role: 'status' }, h('p', { text: texto }), h('button', { type: 'button', text: 'Entendi', onclick: fecha }));
+  document.body.append(el);
+  const w = el.offsetWidth, hh = el.offsetHeight, m = 10;
+  const embaixo = r.bottom + 12 + hh < innerHeight - 90;
+  el.style.left = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2)) + 'px';
+  el.style.top = (embaixo ? r.bottom + 12 : r.top - hh - 12) + 'px';
+  el.dataset.lado = embaixo ? 'baixo' : 'cima';
+  el.style.setProperty('--seta', Math.max(18, Math.min(w - 18, r.left + r.width / 2 - parseFloat(el.style.left))) + 'px');
+  alvo.addEventListener('pointerdown', fecha);
+  const t = setTimeout(() => { if (el.isConnected) fecha(); }, 14000);
+  return true;
+}
+function mostrarDicas(view){
+  const cel = innerWidth <= 760;
+  const lista = view === 'hoje' ? [
+    ['linha-do-dia', () => $('#agenda .ag-linha'), 'Arraste na linha (ou use ‹ › no alto) para ver o que acontece em outra hora do dia.'],
+    ['nuvem', () => typeof sync !== 'undefined' && !sync.token && $('#navNuvem'), 'Seus dados estão só neste aparelho. Toque aqui para sincronizar com o celular e o computador.'],
+    ['ir-para', () => !cel && $('#navIr'), 'Ctrl+O leva a qualquer livro, nota ou aula. Também executa ações: digite “backup”, “foco” ou “escuro”.'],
+    ['dock', () => cel && $('.nav-tabs'), 'Segure um ícone para ver o nome da tela.'],
+    ['blocos', () => $('#agenda .ag-todos summary'), 'Em “Todos os blocos”, arraste um bloco para reorganizar o dia; os horários se ajustam sozinhos.'],
+  ] : view === 'planos' ? [
+    ['status-planos', () => $('#v-planos .status-select'), 'O status organiza o seu foco. Só “Pausado” mexe na rotina: tira as tarefas até você retomar.'],
+  ] : [];
+  for (const [id, alvo, texto] of lista){ if (dicasVistas.includes(id)) continue; if (dicaUmaVez(id, alvo(), texto)) break; }
+}
 function onViewChange(view){
   selbar.hide();
   leadPinta(view);
+  clearTimeout(onViewChange.dica); document.querySelector('.dica-1a')?.remove();
+  onViewChange.dica = setTimeout(() => mostrarDicas(view), 1400);
   /* sub-abas da Rotina: os botões nascem uma vez e só trocam de marca,
      assim a pílula desliza de uma para a outra sem a barra piscar */
   const sub = $('#rotinaSub'), naRotina = ROTINA.some(r => r[0] === view);
@@ -71,8 +109,8 @@ function renderStudyToday(){
       h('button', { class: 'st-tile', type: 'button', onclick: () => go('aulas') }, h('span', { class: 'eyebrow', text: 'Aulas' }), h('b', { text: 'Gravar uma aula' }), h('span', { class: 'muted small', text: 'transcrição no aparelho' })),
     h('button', { class: 'st-tile', type: 'button', onclick: () => focusSetup() },
       h('span', { class: 'eyebrow', text: 'Foco' }),
-      h('b', { text: focoAtivo() ? 'Em andamento' : (FOCO_MODOS.find(m => m.id === FP.modo) || FOCO_MODOS[0]).nome }),
-      h('span', { class: 'muted small', text: focoAtivo() ? (FC.label || 'toque para voltar') : 'tela limpa, sem distração' })),
+      h('b', { text: focoAtivo() ? 'Em andamento' : 'Começar um bloco' }),
+      h('span', { class: 'muted small', text: focoAtivo() ? (FC.label || 'toque para voltar') : `modo ${(FOCO_MODOS.find(m => m.id === FP.modo) || FOCO_MODOS[0]).nome} · tela limpa` })),
   ];
   box.replaceChildren(h('div', { class: 'st-grid' }, tiles));
 }

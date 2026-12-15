@@ -326,6 +326,7 @@ function paintWrPanel(){
 /* quickSwitch({ so: 'notas' }) é a lista do ícone de Notas do Escritor:
    só as notas (todas, fixadas primeiro), com busca e Nova nota. */
 function quickSwitch(opc = {}){
+  if (typeof dicaVista === 'function') dicaVista('ir-para');
   const soNotas = opc.so === 'notas';
   const inp = h('input', { type: 'search', placeholder: soNotas ? 'Procurar nas notas…' : 'Nota, livro, aula, dia ou ação…', 'aria-label': soNotas ? 'Procurar nas notas' : 'Ir para', autofocus: true });
   const out = h('ol', { class: 'qs-list' });

@@ -107,6 +107,8 @@
         b.firstChild.textContent = op.textContent;
         /* opção com cor (as áreas da rotina): a bolinha e o destaque na cor dela */
         if (op.dataset.cor){ b.classList.add('com-cor'); b.style.setProperty('--cor', op.dataset.cor); }
+        /* opção com descrição (os status dos planos): uma linha que diz o que ela faz */
+        if (op.dataset.desc){ const d = document.createElement('small'); d.textContent = op.dataset.desc; b.firstChild.append(d); b.classList.add('com-desc'); }
         const i = itens.length;
         b.addEventListener('click', () => escolher(i));
         b.addEventListener('pointermove', () => { if (aberto && aberto.foco !== i) marcar(i); });

@@ -64,7 +64,7 @@ function renderAgenda(){
     const log = (state.log[viewDay] && state.log[viewDay].done) || {};
     const feito = b.id && b.id in log;
     const run = b.id && hoje && !feito && typeof corrida === 'function' ? corrida(viewDay)[b.id] : null, rodando = !!(run && run.ini);
-    const play = b.id && hoje && !feito ? h('button', { class: 'ag-play' + (rodando ? ' on' : ''), type: 'button', title: rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar: conta o tempo da tarefa', 'aria-label': rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar',
+    const play_ = b.id && hoje && !feito ? h('button', { class: 'ag-play' + (rodando ? ' on' : ''), type: 'button', title: rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar: conta o tempo da tarefa', 'aria-label': rodando ? 'Pausar' : run ? 'Continuar' : 'Iniciar',
       onclick: () => rodando ? pausarTarefa(b.id) : iniciarTarefa(b.id) }, ico(rodando ? 'pause' : 'play')) : null;
     const tarefa = b.id && state.routine.find(t => t.id === b.id);
     return h('li', { 'data-id': b.id || null, title: b.id ? 'Arraste para mudar a ordem do dia' : null, class: 'ag-bloco' + estado + (b.marco ? ' marco' : '') + (total >= 180 ? ' longo' : '') + (feito ? ' feito' : '') + (run ? ' crono' : '') + (rodando ? ' rodando' : ''), style: cor, 'data-crono': run ? b.id : null },
@@ -72,7 +72,7 @@ function renderAgenda(){
       h('span', { class: 'ag-nome', text: b.nome }),
       b.marco ? null : run ? h('span', { class: 'ag-dur crono-txt', text: '' })
         : h('span', { class: 'ag-dur', text: feito ? `Feito · ${log[b.id].min} min` : agora ? `Agora · faltam ${dur(b.fimMin - m)}` : dur(total) }),
-      play,
+      /* a grade mostra o tempo; agir (▶, marcar) é na lista de tarefas e no bloco Agora */
       run ? h('i', { class: 'ag-barra' }) : agora && !feito ? h('i', { class: 'ag-barra relogio', style: { '--p': String(Math.min(1, (m - b.ini) / Math.max(1, total))) } }) : null);
   }));
   const ini = itens[0], fim = itens[itens.length - 1];

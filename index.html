@@ -74,13 +74,14 @@ try { const d = document.documentElement.dataset, l = localStorage;
       </div>
       <div class="hero-main" id="diaCard">
         <h1><span id="t-hoje">Hoje</span>.</h1>
-        <div class="ring" role="img" aria-label="Progresso do dia">
+        <a class="ring" href="#progresso" aria-label="Progresso do dia: ver o progresso completo" title="Ver o progresso">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" class="ring-track"/>
             <circle cx="60" cy="60" r="52" class="ring-fill" id="ringFill"/>
           </svg>
           <span id="ringPct">0%</span>
-        </div>
+          <small class="ring-seq" id="ringSeq"></small>
+        </a>
       </div>
       <div class="facts" aria-label="Números do dia">
         <div><b id="minDone">0</b><span>min concluídos</span></div>

@@ -1212,3 +1212,34 @@ select.sel-cor{padding-left:32px;
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .sel-item.com-cor.foco{background:color-mix(in srgb,var(--cor) 24%,transparent)} }
 :root[data-tema="escuro"] .sel-item.com-cor.on{color:color-mix(in srgb,var(--cor) 70%,#fff)}
 @media (prefers-color-scheme:dark){ :root:not([data-tema="claro"]) .sel-item.com-cor.on{color:color-mix(in srgb,var(--cor) 70%,#fff)} }
+
+/* Dica de primeira vez: balão na cor de destaque, com seta para o elemento */
+.dica-1a{position:fixed;z-index:2147482500;max-width:min(320px,calc(100vw - 20px));display:flex;align-items:flex-end;gap:12px;
+  padding:12px 12px 12px 15px;border-radius:14px;background:var(--acento);color:#fff;box-shadow:0 12px 30px -10px color-mix(in srgb,var(--acento) 60%,rgba(0,0,0,.5));
+  animation:dica1a-entra .3s var(--ease) both}
+.dica-1a p{font-size:14px;line-height:1.45;font-weight:500}
+.dica-1a button{flex:none;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:600}
+.dica-1a::before{content:"";position:absolute;left:var(--seta,50%);width:12px;height:12px;margin-left:-6px;background:var(--acento);transform:rotate(45deg);border-radius:2px}
+.dica-1a[data-lado="baixo"]::before{top:-5px}
+.dica-1a[data-lado="cima"]::before{bottom:-5px}
+.dica-1a.saindo{opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+@keyframes dica1a-entra{from{opacity:0;transform:translateY(6px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){ .dica-1a{animation:none} }
+@media (hover:hover) and (pointer:fine){ .dica-1a button:hover{background:rgba(255,255,255,.3)} }
+
+/* anel do Hoje: leva ao Progresso; a sequência de dias logo abaixo */
+.hero-v2 a.ring{display:block;color:inherit;text-decoration:none;border-radius:50%;transition:transform .3s var(--ease)}
+.hero-v2 .ring-seq{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;
+  font-size:12.5px;font-weight:600;color:var(--r2);font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){
+  .hero-v2 a.ring:hover{transform:scale(1.03)}
+  .hero-v2 a.ring:hover .ring-seq{color:var(--acento)}
+}
+.hero-v2 a.ring:focus-visible{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--acento) 40%,transparent)}
+.hero-v2 .hero-main{padding-bottom:18px}                         /* espaço para a sequência sob o anel */
+@media (max-width:760px){ .hero-v2 .ring-seq{font-size:11.5px;top:calc(100% + 6px)} }
+
+/* opções com descrição (status dos planos): o nome e, embaixo, o que ela faz */
+.sel-item.com-desc{min-height:52px;padding-top:7px;padding-bottom:7px}
+.sel-item.com-desc span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}
+.sel-item.com-desc small{font-size:12px;font-weight:400;line-height:1.35;color:var(--r3);max-width:260px}

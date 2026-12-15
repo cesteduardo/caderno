@@ -231,3 +231,17 @@ e depois Ajustes → Backup → Importar backup.
 - **Idiomas pelo Claude (15/12/2026)**: inglês, espanhol e chinês passam a ser estudados com o Claude, não mais no Busuu. O ajuste `idiomas-claude-2026-12-15` (`js/ajustes.js`) troca os nomes nas tarefas, nas etapas dos planos, no recurso e no conselho de idiomas, uma vez, sem mexer em horários, dias ou etapas já feitas; a semente (`data/rotina.json`) já vem assim.
 
 - **Linux na rotina (15/12/2026)**: plano novo de Linux para power user no Fedora, com os objetivos do RHCSA como rumo (sete fases: terminal, Fedora por dentro, systemd, shell scripting, rede/SSH/containers, armazenamento e recuperação, RHCSA). "Linux · terminal" ter e qui às 8h20 (30 min) e "Linux · laboratório" sex às 8h (45 min), postas pelo ajuste `linux-2026-12-15` no primeiro horário livre a partir desses. O app passa a ler `data/rotina.json` sempre que houver ajuste pendente.
+
+## Heurísticas, segunda rodada (15/12/2026)
+
+Ponto de restauração antes desta rodada: commit `5ee839a`.
+
+- **Hoje com papéis claros**: a Agenda mostra o tempo (o ▶ fica só no bloco Agora); a
+  lista é onde se age, e a tarefa que está acontecendo ganha destaque e a etiqueta "Agora".
+- **Dicas de primeira vez** (`dicaUmaVez` em `js/app.js`): um balão por gesto, uma vez só,
+  perto do elemento (linha do dia, nuvem, Ctrl+O, dock, blocos, status dos planos).
+- **Nuvem** no estado "só neste aparelho" vira nuvem com seta (enviar), não a riscada.
+- **Status dos planos** com uma linha de explicação em cada opção; uma 3ª prioridade gera
+  um lembrete (não é proibida).
+- **Foco** com um nome só ("Começar um bloco", o modo como detalhe).
+- **Anel do Hoje** leva ao Progresso e mostra a sequência de dias.
