@@ -1454,34 +1454,30 @@ main.wrap > .view.on{margin-bottom:46px}
 .fechar-dia{margin:0 0 var(--gap);transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .fechar-dia[hidden]{display:none}
 .fechar-dia.fd-sai{opacity:0;transform:translateY(-6px)}
-.fd-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.fd-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
 .fd-tit{min-width:0}
-.fd-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--r3)}
-.fd-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acento);box-shadow:0 0 0 4px color-mix(in srgb,var(--acento) 18%,transparent)}
-.fd-tit h2{margin-top:6px;font-size:clamp(20px,2.2vw,24px);font-weight:600;letter-spacing:-.025em;line-height:1.2}
-.fd-tit p{margin-top:5px;font-size:14.5px;line-height:1.5;color:var(--r2);max-width:56ch}
-.fd-anel{position:relative;flex:none;width:58px;height:58px}
-.fd-anel svg{width:100%;height:100%;transform:rotate(-90deg)}
-.fd-anel circle{fill:none;stroke-width:4.5}
-.fd-trilho{stroke:var(--surface-2)}
-.fd-prog{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .5s var(--ease)}
-.fd-anel span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tinta)}
-/* a lista: o dia inteiro, cada tarefa uma linha que se marca com um toque */
-.fd-lista{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
-.fd-item{width:100%;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px 8px 10px;border-radius:12px;text-align:left;
-  background:var(--cartao);box-shadow:var(--shadow);transition:background .2s,transform .12s var(--ease)}
-.fd-item:active{transform:scale(.985)}
-.fd-bola{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c);color:#fff;transition:background .2s,box-shadow .2s}
-.fd-bola svg.ic{width:14px;height:14px;stroke-width:3;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s var(--ease)}
+.fd-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--r3)}
+.fd-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acento)}
+.fd-tit h2{margin-top:5px;font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.fd-tit p{margin-top:2px;font-size:14px;line-height:1.5;color:var(--r3)}
+.fd-acoes{display:flex;align-items:center;gap:6px}
+.fd-acoes .btn-text{margin:0;padding:0 10px;height:34px;font-size:14px;color:var(--r2)}
+.fd-fechar{gap:6px;height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;
+  background:var(--tinta)!important;color:var(--papel)!important;box-shadow:none}
+.fd-fechar svg.ic{width:15px;height:15px;stroke-width:2.8}
+/* as tarefas: pílulas que fluem, a bolinha na cor da área; marcada, ganha o tom dela */
+.fd-lista{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.fd-item{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 14px 0 8px;border-radius:999px;
+  background:var(--cartao);box-shadow:inset 0 0 0 1px var(--fio);font-size:14.5px;transition:background .2s,box-shadow .2s,transform .12s var(--ease)}
+.fd-item:active{transform:scale(.97)}
+.fd-bola{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c);color:#fff;transition:background .2s,box-shadow .2s}
+.fd-bola svg.ic{width:13px;height:13px;stroke-width:3.2;color:#fff;opacity:0;transform:scale(.5);transition:opacity .18s,transform .25s var(--ease)}
+.fd-nome{font-weight:500;color:var(--tinta);white-space:nowrap}
+.fd-quando{font-size:12.5px;color:var(--r3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fd-item.ok{background:color-mix(in srgb,var(--c) 13%,var(--cartao));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
 .fd-item.ok .fd-bola{background:var(--c);box-shadow:none}
 .fd-item.ok .fd-bola svg.ic{opacity:1;transform:none}
-.fd-nome{flex:1;min-width:0;font-size:15px;font-weight:500;color:var(--tinta)}
-.fd-item.ok .fd-nome{color:var(--r2)}
-.fd-quando{flex:none;font-size:12.5px;color:var(--r3);font-variant-numeric:tabular-nums}
-@media (hover:hover) and (pointer:fine){ .fd-item:not(.ok):hover{background:color-mix(in srgb,var(--c) 8%,var(--cartao))} }
-.fd-acoes{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:16px}
-.fd-acoes .btn{gap:7px}
-.fd-acoes .btn svg.ic{width:16px;height:16px;stroke-width:2.6}
+@media (hover:hover) and (pointer:fine){ .fd-item:not(.ok):hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)} }
 /* o resumo, depois de fechar */
 .fd-resumo{display:flex;align-items:center;gap:14px;animation:fd-resumo .45s var(--ease) both}
 .fd-selo{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff}
@@ -1491,10 +1487,17 @@ main.wrap > .view.on{margin-bottom:46px}
 @keyframes fd-resumo{from{opacity:0;transform:scale(.98)}}
 @media (prefers-reduced-motion:reduce){ .fechar-dia,.fd-resumo,.fd-bola,.fd-bola svg.ic{transition:none;animation:none} }
 @media (max-width:760px){
-  .fd-cab{gap:12px}
-  .fd-anel{width:50px;height:50px}
-  .fd-lista{grid-template-columns:1fr}
-  .fd-acoes{justify-content:space-between}
-  .fd-acoes .btn{flex:1;justify-content:center}
+  .fd-cab{align-items:flex-start}
+  .fd-acoes{width:100%;justify-content:space-between}
+  .fd-item{height:40px}
+}
 }
 .fd-selo svg.ic{color:#fff;stroke:#fff}
+/* no celular: primeiro marcar, depois fechar — as ações descem para o pé do cartão */
+@media (max-width:760px){
+  .fechar-dia:not(.fd-fim){display:flex;flex-direction:column}
+  .fechar-dia .fd-cab{display:contents}
+  .fechar-dia .fd-tit{order:0;margin-bottom:14px}
+  .fechar-dia .fd-lista{order:1}
+  .fechar-dia .fd-acoes{order:2;margin-top:16px}
+}

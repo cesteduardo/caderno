@@ -564,16 +564,13 @@ function renderFecharDia(){
   const done = (state.log[k] && state.log[k].done) || {};
   const tarefas = tasksFor(k).slice().sort((a, b) => (atMin(a.at) ?? 1e4) - (atMin(b.at) ?? 1e4));
   const feitas = tarefas.filter(t => t.id in done).length, st = dayStats(k);
-  const C = 2 * Math.PI * 16;
   /* o mesmo dia já desenhado: só atualiza as linhas e o anel (a animação do ✓ fica, nada pula) */
   const ja = box.dataset.k === k && box.querySelectorAll('.fd-item').length === tarefas.length;
   if (ja){
     tarefas.forEach((t, i) => { const it = box.querySelectorAll('.fd-item')[i], ok = t.id in done;
       it.classList.toggle('ok', ok); it.setAttribute('aria-pressed', String(ok));
-      it.querySelector('.fd-quando').textContent = (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + (ok && done[t.id].real ? done[t.id].min : t.min) + ' min'; });
-    box.querySelector('.fd-anel span').textContent = `${feitas}/${tarefas.length}`;
-    box.querySelector('.fd-anel').setAttribute('aria-label', `${feitas} de ${tarefas.length} tarefas`);
-    box.querySelector('.fd-prog')?.setAttribute('stroke-dashoffset', (C * (1 - (tarefas.length ? feitas / tarefas.length : 0))).toFixed(2));
+      it.querySelector('.fd-quando').textContent = (ok && done[t.id].real ? done[t.id].min : t.min) + ' min'; });
+    box.querySelector('.fd-fechar span').textContent = `Fechar · ${feitas} de ${tarefas.length}`;
     return;
   }
   box.dataset.k = k;
@@ -583,31 +580,17 @@ function renderFecharDia(){
       h('div', { class: 'fd-tit' },
         h('span', { class: 'fd-eyebrow', text: nomeDia }),
         h('h2', { text: 'Faltou marcar alguma coisa?' }),
-        h('p', { text: 'Toque no que você fez e não registrou. O que ficar sem marcar conta como não feito.' })),
-      /* o anel pequeno: o mesmo progresso do Hoje, para o dia em questão */
-      h('div', { class: 'fd-anel', role: 'img', 'aria-label': `${feitas} de ${tarefas.length} tarefas` },
-
-        h('span', { text: `${feitas}/${tarefas.length}` }))),
+        h('p', { text: 'Toque no que você fez. O que ficar sem marcar conta como não feito.' })),
+      h('div', { class: 'fd-acoes' },
+        h('button', { class: 'btn-text', type: 'button', text: 'Agora não', onclick: () => { try { sessionStorage.setItem('caderno-fd-depois-' + k, '1'); } catch (e) {} box.classList.add('fd-sai'); setTimeout(() => { box.classList.remove('fd-sai'); box.hidden = true; }, 380); } }),
+        h('button', { class: 'btn small fd-fechar', type: 'button', onclick: () => fecharDia(k) }, ico('check'), h('span', { text: `Fechar · ${feitas} de ${tarefas.length}` })))),
     h('ul', { class: 'fd-lista' }, tarefas.map(t => {
       const ok = t.id in done;
       return h('li', {}, h('button', { type: 'button', class: 'fd-item' + (ok ? ' ok' : ''), style: tint(t.area), 'aria-pressed': String(ok), onclick: () => alternaFeita(k, t) },
         h('span', { class: 'fd-bola', 'aria-hidden': 'true' }, ico('check')),
         h('span', { class: 'fd-nome', text: t.name }),
-        h('span', { class: 'fd-quando', text: (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + (ok && done[t.id].real ? done[t.id].min : t.min) + ' min' })));
-    })),
-    h('div', { class: 'fd-acoes' },
-      h('button', { class: 'btn-text', type: 'button', text: 'Agora não', onclick: () => { try { sessionStorage.setItem('caderno-fd-depois-' + k, '1'); } catch (e) {} box.classList.add('fd-sai'); setTimeout(() => { box.classList.remove('fd-sai'); box.hidden = true; }, 380); } }),
-      h('button', { class: 'btn', type: 'button', onclick: () => fecharDia(k) }, ico('check'), k === hoje ? 'Fechar o dia' : 'Fechar ontem')));
-  /* o anel desenhado à mão (o h() cria elementos HTML, e SVG precisa do namespace próprio) */
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 40 40'); svg.setAttribute('aria-hidden', 'true');
-  box.querySelector('.fd-anel').prepend(svg);
-  for (const [cls, off] of [['fd-trilho', 0], ['fd-prog', C * (1 - (tarefas.length ? feitas / tarefas.length : 0))]]){
-    const c = document.createElementNS(ns, 'circle');
-    c.setAttribute('cx', '20'); c.setAttribute('cy', '20'); c.setAttribute('r', '16'); c.setAttribute('class', cls);
-    if (cls === 'fd-prog'){ c.setAttribute('stroke-dasharray', C.toFixed(2)); c.setAttribute('stroke-dashoffset', off.toFixed(2)); }
-    svg.append(c);
-  }
+        h('span', { class: 'fd-quando', text: (ok && done[t.id].real ? done[t.id].min : t.min) + ' min' })));
+    })));
 }
 
 /* ---------- HOJE ---------- */
