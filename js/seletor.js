@@ -105,6 +105,8 @@
         b.disabled = op.disabled;
         b.innerHTML = '<span></span>' + CHECK;
         b.firstChild.textContent = op.textContent;
+        /* opção com cor (as áreas da rotina): a bolinha e o destaque na cor dela */
+        if (op.dataset.cor){ b.classList.add('com-cor'); b.style.setProperty('--cor', op.dataset.cor); }
         const i = itens.length;
         b.addEventListener('click', () => escolher(i));
         b.addEventListener('pointermove', () => { if (aberto && aberto.foco !== i) marcar(i); });

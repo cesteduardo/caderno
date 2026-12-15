@@ -160,6 +160,14 @@ function h(tag, props = {}, ...children){
   return el;
 }
 const tint = id => ({ '--c': areaById(id).color });
+/* seletor de área: cada opção com a cor da área; o campo fechado mostra a da escolhida */
+function seletorArea(valor, rotulo = 'Área'){
+  const sel = h('select', { 'aria-label': rotulo, class: 'sel-cor' }, listaAreas().map(a => h('option', { value: a.id, text: a.name, 'data-cor': a.color })));
+  if (valor) sel.value = valor;
+  const pinta = () => { const a = areaById(sel.value); if (a) sel.style.setProperty('--cor', a.color); };
+  sel.addEventListener('change', pinta); pinta();
+  return sel;
+}
 
 /* Horário (opcional) de cada tarefa: t.at = 'HH:MM'. Sem horário, a tarefa
    segue no grupo da área, como antes. */
@@ -689,8 +697,7 @@ function renderEditor(){
     const name = h('input', { type: 'text', value: t.name, 'aria-label': 'Nome da tarefa' });
     name.addEventListener('change', () => { t.name = name.value.trim() || t.name; save(); renderWeek(); });
 
-    const area = h('select', { 'aria-label': 'Área' }, listaAreas().map(a => h('option', { value: a.id, text: a.name })));
-    area.value = t.area;
+    const area = seletorArea(t.area);
     area.addEventListener('change', () => { t.area = area.value; save(); resumeIfPaused(t.area); renderWeek(); });
 
     const min = h('input', { type: 'number', min: '5', step: '5', value: String(t.min), 'aria-label': 'Minutos' });
@@ -760,7 +767,7 @@ function renderPlans(){
 $('#novoPlano').addEventListener('click', () => novoPlano());
 function novoPlano(){
   const nome = h('input', { type: 'text', placeholder: 'Ex.: Ler os clássicos russos', maxlength: 80 });
-  const area = h('select', {}, listaAreas().map(a => h('option', { value: a.id, text: a.name })));
+  const area = seletorArea(null);
   const meta = h('textarea', { rows: 3, placeholder: 'Aonde você quer chegar, e em quanto tempo' });
   const fase = h('input', { type: 'text', value: 'Fase 1', maxlength: 60 });
   const horas = h('input', { type: 'number', min: 1, max: 999, value: 20 });
