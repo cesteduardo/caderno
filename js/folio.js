@@ -140,6 +140,7 @@ const FolioEngine = {
     this.toc = folioToc(this.book.toc);
     view.addEventListener('load', e => this.onLoad(e.detail));
     view.addEventListener('relocate', e => this.onRelocate(e.detail));
+    view.addEventListener('wheel', e => this.roda(e), { passive: true });
     view.addEventListener('create-overlay', e => this.pintaSecao(e.detail.index, true));
     view.addEventListener('draw-annotation', e => this.desenha(e.detail));
     view.addEventListener('link', e => this.onLink(e));
@@ -213,6 +214,10 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
     doc.addEventListener('selectionchange', () => { clearTimeout(this.selT); this.selT = setTimeout(() => this.onSelect(doc, index), 260); });
     doc.addEventListener('click', e => this.onClick(e, doc, index));
     doc.addEventListener('copy', copiaLimpa);     // Ctrl+C e o Copiar do sistema saem com os parágrafos
+    doc.addEventListener('wheel', e => this.roda(e), { passive: true });   // a roda dentro do capítulo não sai do iframe
+    doc.addEventListener('touchstart', e => this.toqueIni(e), { passive: true });
+    doc.addEventListener('touchmove', e => this.toqueMove(e), { passive: true });
+    doc.addEventListener('touchend', e => this.toqueFim(e), { passive: true });
   },
   onRelocate(d){
     if (!this.loc && this.view) requestAnimationFrame(() => this.view && this.view.classList.remove('chegando'));
@@ -250,6 +255,69 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
   },
 
   /* ---------- navegação ---------- */
+  /* ---------- roda e puxão ----------
+     Paginado: a roda (ou o gesto de dois dedos) vira a página, uma por gesto.
+     Rolagem: o texto rola sozinho; na borda do capítulo, um gesto novo
+     (depois de parar ali) leva ao próximo ou ao anterior — sem saltos por inércia. */
+  roda(e){
+    const r = this.view && this.view.renderer;
+    if (!r || e.ctrlKey || rdSobreposto()) return;
+    const k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1, dx = e.deltaX * k, dy = e.deltaY * k;
+    const R = this.rdR || (this.rdR = { soma: 0, ult: 0, trava: 0, armado: false });
+    const agora = performance.now(), pausa = agora - R.ult; R.ult = agora;
+    if (R.trava){ if (pausa < 220 && agora - R.trava < 1400) return; R.trava = 0; R.soma = 0; }
+    if (pausa > 300) R.soma = 0;
+    if (this.paged){
+      R.soma += Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(R.soma) < 50) return;
+      const frente = R.soma > 0; R.trava = agora; R.soma = 0;
+      frente ? this.next() : this.prev();
+      return;
+    }
+    if (Math.abs(dy) <= Math.abs(dx) || !dy) return;
+    const lado = this.naBorda(dy > 0);
+    if (!lado){ R.armado = false; R.soma = 0; return; }
+    if (pausa > 250) R.armado = true;              // parou na borda e rolou de novo
+    this.borda(lado, lado === 'fim' ? 'Role mais para seguir ao próximo capítulo' : 'Role mais para voltar ao capítulo anterior');
+    if (!R.armado) return;
+    R.soma += dy;
+    if (Math.abs(R.soma) < 160) return;
+    R.trava = agora; R.soma = 0; R.armado = false; this.borda();
+    lado === 'fim' ? this.next() : this.prev();
+  },
+  /* 'fim' ou 'ini' se a rolagem nessa direção já bateu na borda e há capítulo além */
+  naBorda(frente){
+    const r = this.view.renderer, i = this.sec, n = this.book.sections.length;
+    if (frente) return r.viewSize - r.end <= 2 && i != null && i < n - 1 ? 'fim' : null;
+    return r.start <= 2 && i > 0 ? 'ini' : null;
+  },
+  toqueIni(e){
+    if (!this.scroll || e.touches.length > 1){ this.tq = null; return; }
+    this.tq = { y: e.touches[0].screenY, fim: this.naBorda(true), ini: this.naBorda(false) };
+  },
+  toqueMove(e){
+    const q = this.tq; if (!q) return;
+    const d = q.y - e.touches[0].screenY, lado = d > 0 ? q.fim : q.ini;
+    if (!lado || Math.abs(d) < 30){ this.borda(); return; }
+    const solta = Math.abs(d) >= 130;
+    this.borda(lado, (solta ? 'Solte para ' : 'Puxe para ') + (lado === 'fim' ? 'seguir ao próximo capítulo' : 'voltar ao capítulo anterior'), solta);
+  },
+  toqueFim(e){
+    const q = this.tq; this.tq = null; if (!q) return;
+    this.borda();
+    const s = e.view && e.view.getSelection && e.view.getSelection();
+    if (s && !s.isCollapsed) return;
+    const d = q.y - e.changedTouches[0].screenY;
+    if (Math.abs(d) < 130) return;
+    if (d > 0 && q.fim) this.next(); else if (d < 0 && q.ini) this.prev();
+  },
+  borda(lado, txt, pronto){
+    let el = this.bordaEl;
+    if (!lado){ if (el) el.classList.remove('on'); return; }
+    if (!el || !el.isConnected){ el = this.bordaEl = h('div', { class: 'rd-borda', 'aria-hidden': 'true' }); $('#rdStage').append(el); }
+    el.textContent = txt; el.dataset.lado = lado; el.classList.toggle('pronto', !!pronto); el.classList.add('on');
+    clearTimeout(this.bordaT); this.bordaT = setTimeout(() => el.classList.remove('on'), 1600);
+  },
   async next(){ selbar.hide(); await esmaecendo(() => this.view.next()); },
   async prev(){ selbar.hide(); await esmaecendo(() => this.view.prev()); },
   gotoPct(p){ return this.view.goToFraction(p); },

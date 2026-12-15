@@ -1501,3 +1501,10 @@ main.wrap > .view.on{margin-bottom:46px}
   .fechar-dia .fd-lista{order:1}
   .fechar-dia .fd-acoes{order:2;margin-top:16px}
 }
+
+/* Rolagem: aviso na borda do capítulo (roda ou puxão leva ao seguinte) */
+.rd-borda{position:absolute;left:50%;z-index:4;padding:7px 14px;border-radius:999px;background:var(--rd-elev);color:var(--rd-ink);font-size:13px;line-height:1.2;white-space:nowrap;box-shadow:var(--rd-sombra);opacity:0;pointer-events:none;transform:translate(-50%,6px);transition:opacity .18s var(--ease),transform .18s var(--ease),background .15s}
+.rd-borda[data-lado="fim"]{bottom:16px}
+.rd-borda[data-lado="ini"]{top:16px;transform:translate(-50%,-6px)}
+.rd-borda.on{opacity:1;transform:translate(-50%,0)}
+.rd-borda.pronto{background:var(--rd-ink);color:var(--rd-bg)}
