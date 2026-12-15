@@ -51,7 +51,7 @@
   --r-xl:21px; --r-lg:16px; --r-md:14px; --r-sm:9px;
   --gap:14px;
   --pad:clamp(18px,3vw,52px);
-  --max:1640px;
+  --max:1180px;           /* a coluna fica centrada e mais perto da largura da barra de navegação */
   --barra:66px;            /* a ilha: 14px do topo + 52px */
   --ctl:40px;             /* altura de todo campo e botão */
   --ctl-p:32px;           /* o mesmo, pequeno */
@@ -1176,3 +1176,14 @@ kbd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;backgr
   #v-hoje .dia-cultura .track .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #v-hoje .dia-cultura .track .eyebrow::before{display:inline-block;margin-right:7px;vertical-align:middle}
 }
+
+/* Semana: em cada dia, a hora e a duração em cima, o nome embaixo com a largura
+   toda; palavras só quebram em sílaba, com hífen (antes partiam em qualquer letra) */
+.week .slot{display:grid;grid-template-columns:7px minmax(0,1fr) auto;column-gap:7px;row-gap:1px;align-items:baseline}
+.week .slot i{grid-row:1;align-self:center;margin-top:0}
+.week .slot-text{display:contents}
+.week .slot-at{grid-column:2;grid-row:1}
+.week .slot-min{grid-column:3;grid-row:1;font-size:12px}
+.week .slot-name{grid-column:2 / -1;grid-row:2;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+/* item sem horário: o nome sobe para a primeira linha */
+.week .slot:not(:has(.slot-at)) .slot-name{grid-row:1;grid-column:2}
