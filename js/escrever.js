@@ -336,6 +336,7 @@ function quickSwitch(opc = {}){
   /* comandos: só aparecem quando o que se digita bate com eles */
   const ACOES = soNotas ? [] : [
     { t: 'Adicionar livros', hay: 'adicionar livro epub pdf txt importar', agora: true, go: () => { go('ler'); $('#bookFile').click(); } },
+    { t: 'Iniciar a tarefa de agora', hay: 'agora tarefa iniciar cronometro play rotina', go: () => iniciarAgora() },
     { t: 'Começar um bloco de foco', hay: 'foco pomodoro cronometro timer concentrar', go: () => focusSetup() },
     { t: 'Revisar cartões', hay: 'revisar cartoes repeticao espacada', go: () => go('revisar') },
     { t: 'Gravar uma aula', hay: 'gravar aula transcrever microfone', go: () => go('aulas') },
@@ -360,6 +361,14 @@ function quickSwitch(opc = {}){
     ];
     items = (q ? all.filter(x => norm(x.t).includes(q)).concat(all.filter(x => !norm(x.t).includes(q) && norm(x.hay).includes(q))) : all).slice(0, soNotas ? 200 : 12);
     if (q.length >= 2) items.unshift(...ACOES.filter(a => norm(a.t + ' ' + a.hay).includes(q)).slice(0, 4));
+    /* o texto das marcações (livros e aulas): o trecho abre no lugar exato */
+    if (!soNotas && q.length >= 3){
+      const marcas = live('hl').filter(x => x.text && norm(x.text).includes(q)).slice(0, 5).map(x => {
+        const de = x.lesson ? getI('lessons', x.lesson) : getI('books', x.book);
+        return { t: '“' + clip(x.text, 70) + '”', sub: 'marcação' + (de ? ' · ' + clip(de.title || de.name || '', 30) : ''), go: () => openSource({ t: 'hl', id: x.id, book: x.book }) };
+      });
+      items.splice(Math.min(items.length, 6), 0, ...marcas);
+    }
     if (!soNotas) items.push({ t: 'Nota do dia', sub: fmtDay(Date.now()), go: () => openDiary() });
     if (inp.value.trim()) items.push({ t: `Nova nota “${clip(inp.value.trim(), 50)}”`, sub: 'criar', go: () => newNote(`# ${inp.value.trim()}\n\n`) });
     else items.push({ t: 'Nova nota', sub: 'criar', go: () => newNote('') });

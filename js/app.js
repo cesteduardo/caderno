@@ -549,6 +549,9 @@ $('#diaryOpen').addEventListener('click', () => {
   const [v, a] = location.hash.slice(1).split('/');
   go(VIEWS[v] ? v : 'hoje', a && decodeURIComponent(a));
   setSyncStatus(sync.token ? 'ok' : 'off');
+  /* atalho do app instalado: ?acao=agora inicia a tarefa de agora */
+  const acao = new URLSearchParams(location.search).get('acao');
+  if (acao){ history.replaceState(null, '', location.pathname + location.hash); if (acao === 'agora') setTimeout(iniciarAgora, 300); }
   syncNow();
   await resumePending();
   for (const l of live('lessons')) if ((l.pend || []).length && !l.err) for (const ms of l.pend) TQ.add(l.id, ms);

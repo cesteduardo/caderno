@@ -287,6 +287,14 @@ function tiqueTarefa(){
     el.classList.toggle('passou-do-tempo', ms > tt.min * 60e3);
   });
   if (typeof FC === 'undefined' || !FC.end) document.title = t ? `▶ ${fmtCrono(tempoTarefa(id))} · ${t.name}` : (document.title.startsWith('▶') ? 'Caderno' : document.title);
+  /* chegou ao fim do bloco ainda rodando: avisa uma vez, com Concluir (antes ficava contando em silêncio) */
+  if (t){
+    const S = inicioAgenda(id, todayKey()), chave = todayKey() + ':' + id;
+    if (S != null && Date.now() >= S + t.min * 60e3 && !(tiqueTarefa.avisou ||= new Set()).has(chave)){
+      tiqueTarefa.avisou.add(chave);
+      toast(`“${t.name}” chegou ao fim do horário.`, 'Concluir', () => concluirTarefa(id));
+    }
+  }
   if (t && currentView === 'hoje' && (tiqueTarefa.n = (tiqueTarefa.n || 0) + 1) % 30 === 0) paintTodayStats();
 }
 setInterval(() => { if (tarefaRodando() || document.querySelector('[data-crono]')) tiqueTarefa(); }, 1000);
@@ -491,6 +499,65 @@ async function renderPintura(){
         q.lic ? h('span', { class: 'pintura-lic', text: q.lic }) : null)));
 }
 
+/* Iniciar a tarefa de agora (atalho do app instalado e Ctrl+O): a de horário
+   em curso; sem nenhuma, diz qual é a próxima */
+function iniciarAgora(){
+  const k = todayKey(), done = (state.log[k] && state.log[k].done) || {};
+  const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+  const ts = tasksFor(k).filter(t => atMin(t.at) != null && !(t.id in done)).sort((a, b) => atMin(a.at) - atMin(b.at));
+  const agora = ts.find(t => atMin(t.at) <= m && m < atMin(t.at) + t.min);
+  if (currentView !== 'hoje' || viewDay !== k){ viewDay = k; go('hoje'); }
+  if (agora){ if (tarefaRodando(k) !== agora.id) iniciarTarefa(agora.id); toast(`▶ ${agora.name}: até ${fmtAt(atMin(agora.at) + agora.min)}.`); return; }
+  const prox = ts.find(t => atMin(t.at) > m);
+  toast(prox ? `Nenhuma tarefa agora. A próxima é ${prox.name}, às ${fmtAt(atMin(prox.at))}.` : 'Nenhuma tarefa com horário pela frente hoje.');
+}
+
+/* ---------- Fechar o dia ----------
+   Depois do último bloco com horário (ou às 22h), o Hoje mostra as tarefas
+   que ficaram sem marcar, cada uma com "Fiz"; "Fechar o dia" encerra (e para
+   os cronômetros abertos). Na manhã seguinte, até o meio-dia, o mesmo para
+   o dia anterior que não foi fechado. Fechado fica guardado no aparelho. */
+const diaFechado = k => { try { return localStorage.getItem('caderno-fechado-' + k) === '1'; } catch (e) { return false; } };
+function pendentesDo(k){ const done = (state.log[k] && state.log[k].done) || {}; return tasksFor(k).filter(t => !(t.id in done)).sort((a, b) => (atMin(a.at) ?? 1e4) - (atMin(b.at) ?? 1e4)); }
+/* o fim do último bloco com horário (nos dias úteis, o Trabalho às 21h30) */
+function fimDosBlocos(k){ const ts = tasksFor(k).filter(t => atMin(t.at) != null); return ts.length ? Math.max(...ts.map(t => atMin(t.at) + t.min)) : 21 * 60; }
+function fecharDia(k){
+  const e = entryFor(k);
+  for (const [id, r] of Object.entries(e.run || {})) if (r.ini){ r.ms = tempoTarefa(id, k); r.ini = null; }
+  try { localStorage.setItem('caderno-fechado-' + k, '1'); } catch (err) {}
+  const st = dayStats(k);
+  e.t = Date.now(); save('log');
+  toast(`Dia fechado: ${st.doneCount} de ${st.tasks.length} ${st.tasks.length === 1 ? 'tarefa feita' : 'tarefas feitas'}.`);
+  renderToday();
+}
+function marcarFeita(k, t){
+  const e = entryFor(k), r = e.run && e.run[t.id];
+  const ms = r ? tempoTarefa(t.id, k) : 0;
+  if (r) r.ini = null;
+  e.done[t.id] = ms >= 60e3 ? { min: Math.round(ms / 60e3), area: t.area, real: true } : { min: t.min, area: t.area };
+  e.t = Date.now(); save('log'); renderToday();
+}
+function renderFecharDia(){
+  const box = $('#fecharDia'); if (!box) return;
+  const hoje = todayKey(), agora = new Date(), m = agora.getHours() * 60 + agora.getMinutes(), ontem = shift(hoje, -1);
+  let k = null, titulo = '';
+  if (viewDay === hoje){
+    if (m < 12 * 60 && ontem >= inicioPlano() && !diaFechado(ontem) && pendentesDo(ontem).length){ k = ontem; titulo = 'Ontem ficou em aberto'; }
+    else if (m >= Math.min(fimDosBlocos(hoje), 22 * 60) && !diaFechado(hoje) && pendentesDo(hoje).length){ k = hoje; titulo = 'Fechar o dia'; }
+  }
+  box.hidden = !k; if (!k) return;
+  const pend = pendentesDo(k), total = tasksFor(k).length;
+  box.replaceChildren(
+    h('div', { class: 'fd-cab' },
+      h('div', {}, h('h2', { text: titulo }),
+        h('p', { text: `${total - pend.length} de ${total} marcadas. Marque o que você fez e não registrou; o que sobrar conta como não feito.` })),
+      h('button', { class: 'btn small', type: 'button', text: k === hoje ? 'Fechar o dia' : 'Fechar ontem', onclick: () => fecharDia(k) })),
+    h('ul', { class: 'fd-lista' }, pend.map(t => h('li', { style: tint(t.area) },
+      h('i'), h('span', { class: 'fd-nome', text: t.name }),
+      h('span', { class: 'fd-min', text: (t.at ? fmtAt(atMin(t.at)) + ' · ' : '') + t.min + ' min' }),
+      h('button', { class: 'fd-fiz', type: 'button', 'aria-label': 'Fiz: ' + t.name, onclick: () => marcarFeita(k, t) }, ico('check'), 'Fiz')))));
+}
+
 /* ---------- HOJE ---------- */
 function renderToday(){
   if (typeof renderStudyToday === 'function') renderStudyToday();
@@ -510,6 +577,7 @@ function renderToday(){
 
   renderTrack();
   renderPintura();
+  renderFecharDia();
   if (typeof renderAgenda === 'function') renderAgenda();
   const list = $('#todayList');
   list.replaceChildren();
@@ -555,11 +623,16 @@ function renderToday(){
       h('span', { class: 'task-min', text: minFeitos != null ? `${minFeitos} de ${t.min} min` : t.min + ' min', title: minFeitos != null ? 'Minutos cronometrados' : null }));
     box.addEventListener('change', () => {
       if (box.checked && isToday){ concluirTarefa(t.id); return; }
-      const e = entryFor(viewDay);
+      const e = entryFor(viewDay), dia = viewDay;
+      /* desmarcar guarda o registro (com os minutos cronometrados) e oferece Desfazer */
+      const antes = !box.checked ? e.done[t.id] : null;
       if (box.checked) e.done[t.id] = { min: t.min, area: t.area }; else delete e.done[t.id];
       row.classList.toggle('done', box.checked);
       e.t = Date.now();
       save('log'); renderToday();
+      if (antes) toast(`“${t.name}” desmarcada${antes.real ? ` (${antes.min} min cronometrados)` : ''}.`, 'Desfazer', () => {
+        const e2 = entryFor(dia); e2.done[t.id] = antes; e2.t = Date.now(); save('log'); renderToday();
+      });
     });
     return row;
   };

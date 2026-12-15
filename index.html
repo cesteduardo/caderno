@@ -91,6 +91,9 @@ try { const d = document.documentElement.dataset, l = localStorage;
       </div>
     </header>
 
+    <!-- fechar o dia: as tarefas que ficaram sem marcar, à noite (ou as de ontem, de manhã) -->
+    <section class="card fechar-dia" id="fecharDia" hidden aria-label="Fechar o dia"></section>
+
     <!-- a cultura do dia, lado a lado: o álbum e a pintura (do acervo do Paints) -->
     <div class="dia-cultura">
       <section class="track" id="track" hidden></section>

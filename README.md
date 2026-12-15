@@ -245,3 +245,14 @@ Ponto de restauração antes desta rodada: commit `5ee839a`.
   um lembrete (não é proibida).
 - **Foco** com um nome só ("Começar um bloco", o modo como detalhe).
 - **Anel do Hoje** leva ao Progresso e mostra a sequência de dias.
+
+## Uso, terceira rodada (15/12/2026)
+
+- **Fechar o dia**: depois do último bloco com horário (ou às 22h), o Hoje mostra as
+  tarefas sem marcar, cada uma com "Fiz"; "Fechar o dia" encerra e para cronômetros
+  abertos. Na manhã seguinte, até o meio-dia, "Ontem ficou em aberto" faz o mesmo.
+- **Cronômetro** que chega ao fim do bloco ainda rodando avisa uma vez, com "Concluir".
+- **Desmarcar** uma tarefa feita oferece Desfazer (com os minutos cronometrados).
+- **Ctrl+O** acha também o texto das marcações e abre o trecho no lugar exato.
+- **Tarefa de agora**: ação no Ctrl+O e atalho do app instalado (`?acao=agora`);
+  os atalhos do ícone também levam a Ler e Revisar.

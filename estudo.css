@@ -1449,3 +1449,20 @@ main.wrap > .view.on{margin-bottom:46px}
 .task.agora{background:color-mix(in srgb,var(--c,var(--acento)) 7%,transparent);box-shadow:inset 3px 0 0 var(--c,var(--acento))}
 .task-agora{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;vertical-align:2px;
   font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c,var(--acento));background:color-mix(in srgb,var(--c,var(--acento)) 14%,transparent)}
+
+/* ===== Fechar o dia ===== */
+.fechar-dia{margin:0 0 var(--gap);border:1.5px solid color-mix(in srgb,var(--acento) 35%,transparent);background:color-mix(in srgb,var(--acento) 5%,var(--surface))}
+.fechar-dia[hidden]{display:none}
+.fd-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.fd-cab h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
+.fd-cab p{margin-top:3px;font-size:14.5px;line-height:1.5;color:var(--r2);max-width:60ch}
+.fd-lista{list-style:none;display:flex;flex-direction:column;gap:6px}
+.fd-lista li{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--cartao);box-shadow:var(--shadow)}
+.fd-lista i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.fd-nome{flex:1;min-width:0;font-size:15px;font-weight:500}
+.fd-min{flex:none;font-size:13px;color:var(--r3);font-variant-numeric:tabular-nums}
+.fd-fiz{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;
+  color:var(--c,var(--acento));background:color-mix(in srgb,var(--c,var(--acento)) 13%,transparent)}
+.fd-fiz svg.ic{width:16px;height:16px;stroke-width:2.6}
+@media (hover:hover) and (pointer:fine){ .fd-fiz:hover{background:color-mix(in srgb,var(--c,var(--acento)) 24%,transparent)} }
+@media (max-width:760px){ .fd-cab .btn{width:100%} .fd-min{display:none} .fd-fiz{height:40px} }
