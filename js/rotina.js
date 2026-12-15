@@ -225,7 +225,9 @@ const corrida = k => (state.log[k] && state.log[k].run) || {};
 /* A agenda manda na hora: numa tarefa com horário, rodando depois do início
    marcado, o tempo decorrido é "agora − horário de início" (o Trabalho das
    10h30, às 17h, tem 6h30), não o tempo desde o toque no ▶. Começou antes do
-   horário: conta do toque. Pausada: congela. Sem horário: cronômetro comum. */
+   horário: conta do toque. Pausada: congela. Sem horário: cronômetro comum.
+   A conta pela agenda para no fim do bloco (o Terço das 5h40 nunca passa de
+   25 min por ela), e um valor pausado maior que o bloco é lido no tamanho dele. */
 function inicioAgenda(id, k){
   const t = state.routine.find(x => x.id === id), a = t && atMin(t.at);
   if (a == null) return null;
@@ -234,12 +236,19 @@ function inicioAgenda(id, k){
 }
 function tempoTarefa(id, k = todayKey()){
   const r = corrida(k)[id]; if (!r) return 0;
+  const S = inicioAgenda(id, k), t = S != null ? state.routine.find(x => x.id === id) : null;
+  const D = t ? t.min * 60e3 : null;                    // o tamanho do bloco na agenda
   if (r.ini){
-    const S = inicioAgenda(id, k), agora = Date.now();
-    if (S != null && agora >= S) return Math.max(agora - S, r.ini >= S ? 0 : (r.ms || 0) + agora - r.ini);
+    const agora = Date.now();
+    if (S != null && agora >= S){
+      const pelaAgenda = Math.min(agora, S + D) - S;     // do início ao fim do bloco, e para no fim
+      return r.ini >= S ? pelaAgenda : Math.max(pelaAgenda, (r.ms || 0) + agora - r.ini);   // começou antes: conta do toque
+    }
     return (r.ms || 0) + agora - r.ini;
   }
-  return r.ms || 0;
+  /* pausada: um tempo maior que o bloco só pode ter vindo da conta sem limite
+     (pausa muito depois do fim do bloco); lê-se no tamanho do bloco */
+  return S != null && D && (r.ms || 0) > D ? D : (r.ms || 0);
 }
 const tarefaRodando = (k = todayKey()) => Object.keys(corrida(k)).find(id => corrida(k)[id].ini) || null;
 const fmtCrono = ms => { const s = Math.floor(ms / 1000), hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); };
