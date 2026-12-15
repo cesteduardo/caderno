@@ -183,6 +183,29 @@
    "days": [
     0
    ]
+  },
+  {
+   "id": "linux-t",
+   "notes": {},
+   "area": "linux",
+   "name": "Linux · terminal",
+   "min": 30,
+   "days": [
+    2,
+    4
+   ],
+   "when": "manha"
+  },
+  {
+   "id": "linux-lab",
+   "notes": {},
+   "area": "linux",
+   "name": "Linux · laboratório",
+   "min": 45,
+   "days": [
+    5
+   ],
+   "when": "manha"
   }
  ],
  "plans": [
@@ -1228,80 +1251,245 @@
    "id": "p-linux",
    "area": "linux",
    "name": "Linux",
-   "goal": "Aprender usando: o terminal entra nas sessões de programação, sem horário próprio por enquanto.",
-   "guide": null,
+   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Terça e quinta às 8h20 (30 min) e sexta às 8h (45 min, laboratório).",
+   "guide": [
+    [
+     "Sessão de 30 min · ter e qui",
+     [
+      "5 min: reler a nota da última sessão",
+      "20 min: um tópico da fase, praticando no terminal",
+      "5 min: anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
+     ]
+    ],
+    [
+     "Laboratório de 45 min · sex",
+     [
+      "Um problema de verdade, numa VM ou numa toolbox",
+      "Exemplos: um serviço do systemd, um timer de backup, abrir uma porta no firewalld, quebrar e consertar o boot"
+     ]
+    ],
+    [
+     "Regras",
+     [
+      "Experimento arriscado vai para uma VM (GNOME Boxes) ou toolbox, nunca direto no sistema principal",
+      "Antes de rodar um comando da internet, leia o man de cada parte",
+      "Não desligue o SELinux: aprenda a resolver o que ele bloqueia",
+      "Travou? Mostre ao Claude o comando e a saída inteira, e peça a explicação, não só a solução"
+     ]
+    ]
+   ],
+   "guideTitulo": "Guia de estudo",
+   "guideSub": "Sessões, laboratório e regras",
    "status": "manutencao",
    "phases": [
     {
-     "name": "Base",
-     "hours": 10,
+     "name": "Terminal de verdade · 4 sem",
+     "hours": 7,
      "steps": [
       {
        "id": "p-linux-0-0",
-       "text": "Navegação, caminhos e permissões",
+       "text": "Atalhos do Bash (Ctrl+R, Ctrl+A/E, !!, !$) e um ~/.bashrc seu",
        "done": false
       },
       {
        "id": "p-linux-0-1",
-       "text": "Pipes e redirecionamento",
+       "text": "Pipes, redirecionamento (2>&1, tee) e xargs",
        "done": false
       },
       {
        "id": "p-linux-0-2",
-       "text": "grep, find e less",
+       "text": "Texto no terminal: grep -E, sed, awk e sort | uniq -c",
+       "done": false
+      },
+      {
+       "id": "p-linux-0-3",
+       "text": "Achar coisas: find com -exec, locate e rg (ripgrep)",
+       "done": false
+      },
+      {
+       "id": "p-linux-0-4",
+       "text": "Ler manuais: man, --help, tldr e /usr/share/doc",
        "done": false
       }
      ]
     },
     {
-     "name": "Shell",
-     "hours": 15,
+     "name": "Fedora por dentro · 6 sem",
+     "hours": 10,
      "steps": [
       {
        "id": "p-linux-1-0",
-       "text": "Variáveis, condicionais e laços em Bash",
+       "text": "Hierarquia de pastas: /etc, /var, /usr, /proc e /sys",
        "done": false
       },
       {
        "id": "p-linux-1-1",
-       "text": "3 scripts úteis para o seu dia",
+       "text": "Usuários, grupos, sudo, permissões especiais e ACL",
+       "done": false
+      },
+      {
+       "id": "p-linux-1-2",
+       "text": "dnf além do install: history, undo, repoquery, COPR e RPM Fusion",
+       "done": false
+      },
+      {
+       "id": "p-linux-1-3",
+       "text": "Flatpak e toolbox: apps e ambientes isolados",
+       "done": false
+      },
+      {
+       "id": "p-linux-1-4",
+       "text": "SELinux sem desligar: contextos, restorecon, audit2why e booleans",
+       "done": false
+      },
+      {
+       "id": "p-linux-1-5",
+       "text": "firewalld: zonas, serviços e portas com firewall-cmd",
        "done": false
       }
      ]
     },
     {
-     "name": "Administração",
-     "hours": 15,
+     "name": "systemd e o sistema vivo · 5 sem",
+     "hours": 9,
      "steps": [
       {
        "id": "p-linux-2-0",
-       "text": "systemd e journalctl",
+       "text": "Unidades: status, enable, mask e um serviço escrito por você",
        "done": false
       },
       {
        "id": "p-linux-2-1",
-       "text": "Processos e recursos",
+       "text": "journalctl: filtrar por unidade, boot, prioridade e tempo",
        "done": false
       },
       {
        "id": "p-linux-2-2",
-       "text": "Rede e SSH com chaves",
+       "text": "Timers do systemd no lugar do cron",
+       "done": false
+      },
+      {
+       "id": "p-linux-2-3",
+       "text": "Processos e recursos: ps, htop, kill, nice e /proc",
+       "done": false
+      },
+      {
+       "id": "p-linux-2-4",
+       "text": "Boot: GRUB, kernel anterior, dmesg e modo de emergência",
        "done": false
       }
      ]
     },
     {
-     "name": "Automação",
-     "hours": 10,
+     "name": "Shell scripting · 5 sem",
+     "hours": 9,
      "steps": [
       {
        "id": "p-linux-3-0",
-       "text": "Backup com rsync e um timer do systemd",
+       "text": "set -euo pipefail, variáveis, aspas e expansões",
        "done": false
       },
       {
        "id": "p-linux-3-1",
+       "text": "Condicionais, laços, funções e códigos de saída",
+       "done": false
+      },
+      {
+       "id": "p-linux-3-2",
+       "text": "getopts e trap: um script com opções e limpeza",
+       "done": false
+      },
+      {
+       "id": "p-linux-3-3",
+       "text": "ShellCheck em tudo o que escrever",
+       "done": false
+      },
+      {
+       "id": "p-linux-3-4",
+       "text": "3 scripts para o seu dia: backup, limpeza e relatório",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Rede, SSH e containers · 5 sem",
+     "hours": 9,
+     "steps": [
+      {
+       "id": "p-linux-4-0",
+       "text": "ip, ss, nmcli, dig e curl -v",
+       "done": false
+      },
+      {
+       "id": "p-linux-4-1",
+       "text": "SSH com chaves, ~/.ssh/config e túneis",
+       "done": false
+      },
+      {
+       "id": "p-linux-4-2",
+       "text": "rsync para cópia e backup",
+       "done": false
+      },
+      {
+       "id": "p-linux-4-3",
+       "text": "Podman sem root: rodar, construir uma imagem e subir como serviço (Quadlet)",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Armazenamento e recuperação · 4 sem",
+     "hours": 7,
+     "steps": [
+      {
+       "id": "p-linux-5-0",
+       "text": "lsblk, blkid, mount e /etc/fstab",
+       "done": false
+      },
+      {
+       "id": "p-linux-5-1",
+       "text": "Btrfs (o padrão do Fedora): subvolumes e snapshots",
+       "done": false
+      },
+      {
+       "id": "p-linux-5-2",
+       "text": "LVM: criar, estender e redimensionar",
+       "done": false
+      },
+      {
+       "id": "p-linux-5-3",
+       "text": "Recuperar um sistema que não sobe: live USB e chroot",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Rumo ao RHCSA · 6 sem",
+     "hours": 10,
+     "steps": [
+      {
+       "id": "p-linux-6-0",
+       "text": "Laboratório com duas VMs no GNOME Boxes ou no virt-manager",
+       "done": false
+      },
+      {
+       "id": "p-linux-6-1",
+       "text": "Percorrer os objetivos do RHCSA (EX200), um por um",
+       "done": false
+      },
+      {
+       "id": "p-linux-6-2",
+       "text": "Ansible básico: inventário, comandos ad-hoc e um playbook",
+       "done": false
+      },
+      {
+       "id": "p-linux-6-3",
        "text": "Dotfiles versionados no Git",
+       "done": false
+      },
+      {
+       "id": "p-linux-6-4",
+       "text": "Simulado cronometrado: tarefas do RHCSA sem consulta",
        "done": false
       }
      ]
@@ -1557,6 +1745,41 @@
     "kind": "YouTube",
     "url": "https://www.youtube.com/results?search_query=Learn%20Linux%20TV",
     "desc": "Linux e administração de sistemas."
+   },
+   {
+    "area": "linux",
+    "name": "The Linux Command Line",
+    "kind": "Livro gratuito",
+    "url": "https://linuxcommand.org/tlcl.php",
+    "desc": "De William Shotts: do terminal ao shell scripting, para ler em ordem."
+   },
+   {
+    "area": "linux",
+    "name": "Documentação do Fedora",
+    "kind": "Documentação",
+    "url": "https://docs.fedoraproject.org/en-US/docs/",
+    "desc": "dnf, SELinux, firewalld e systemd do jeito do Fedora."
+   },
+   {
+    "area": "linux",
+    "name": "Objetivos do RHCSA (EX200)",
+    "kind": "Rumo",
+    "url": "https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam",
+    "desc": "A lista do que um administrador de sistemas precisa saber fazer."
+   },
+   {
+    "area": "linux",
+    "name": "OverTheWire · Bandit",
+    "kind": "Prática",
+    "url": "https://overthewire.org/wargames/bandit/",
+    "desc": "Desafios no terminal, por SSH, nível a nível."
+   },
+   {
+    "area": "linux",
+    "name": "ArchWiki",
+    "kind": "Referência",
+    "url": "https://wiki.archlinux.org/",
+    "desc": "A melhor referência de Linux que existe, útil também no Fedora."
    }
   ],
   "sugeridas": {
@@ -1630,10 +1853,11 @@
     "when": "manha"
    },
    "linux": {
-    "name": "Linux no terminal",
+    "name": "Linux · terminal",
     "min": 30,
     "days": [
-     6
+     2,
+     4
     ]
    }
   },

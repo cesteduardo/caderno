@@ -504,7 +504,8 @@ $('#diaryOpen').addEventListener('click', () => {
   await loadE();
   /* sem sincronização, os ajustes pessoais da rotina valem já (com ela, depois de mesclar com o Gist) */
   /* a rotina do repositório (data/rotina.json) entra antes dos ajustes */
-  if (state.semente !== SEMENTE || !(state.ajustes || []).includes('planos-2026-12-14')) await carregarRotina();
+  /* a semente (data/rotina.json) é lida quando ela mudou ou quando há algum ajuste pendente que precise dela */
+  if (state.semente !== SEMENTE || AJUSTES.some(([id]) => !(state.ajustes || []).includes(id))) await carregarRotina();
   if (!sync.token){ const a = semearRotina(state), b = ajustesPessoais(state); if (a || b) saveLocal(); }
   afterRemoteMerge = () => { if (currentView === 'aula' && LIVE.l) return; refreshView(); };
   const [v, a] = location.hash.slice(1).split('/');

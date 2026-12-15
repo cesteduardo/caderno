@@ -229,3 +229,5 @@ e depois Ajustes → Backup → Importar backup.
   reorganizar o dia fica em "Todos os blocos".
 
 - **Idiomas pelo Claude (15/12/2026)**: inglês, espanhol e chinês passam a ser estudados com o Claude, não mais no Busuu. O ajuste `idiomas-claude-2026-12-15` (`js/ajustes.js`) troca os nomes nas tarefas, nas etapas dos planos, no recurso e no conselho de idiomas, uma vez, sem mexer em horários, dias ou etapas já feitas; a semente (`data/rotina.json`) já vem assim.
+
+- **Linux na rotina (15/12/2026)**: plano novo de Linux para power user no Fedora, com os objetivos do RHCSA como rumo (sete fases: terminal, Fedora por dentro, systemd, shell scripting, rede/SSH/containers, armazenamento e recuperação, RHCSA). "Linux · terminal" ter e qui às 8h20 (30 min) e "Linux · laboratório" sex às 8h (45 min), postas pelo ajuste `linux-2026-12-15` no primeiro horário livre a partir desses. O app passa a ler `data/rotina.json` sempre que houver ajuste pendente.

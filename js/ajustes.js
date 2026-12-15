@@ -242,12 +242,67 @@ function ajusteIdiomasClaude20261215(s){
   return mudou;
 }
 
+/* 15/12/2026: Linux na rotina, para virar power user no Fedora (pedido do
+   dono). O plano novo (data/rotina.json, p-linux: sete fases rumo ao RHCSA)
+   substitui o antigo, com as etapas feitas mantidas; entram "Linux · terminal"
+   (ter e qui, 30 min, 8h20) e "Linux · laboratório" (sex, 45 min, 8h), cada uma
+   no primeiro horário livre a partir do preferido e antes das 9h55 (se não
+   houver, não entra); e os recursos que faltarem. */
+function ajusteLinux20261215(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const norm = x => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  s.perfil = s.perfil || {};
+  if (Array.isArray(s.perfil.areas) && !s.perfil.areas.some(a => a.id === 'linux')){
+    const a = (d.perfil && d.perfil.areas || []).find(x => x.id === 'linux'); if (a) s.perfil.areas.push(copia(a));
+  }
+  /* 1. o plano */
+  const plano = d.plans.find(p => p.id === 'p-linux');
+  if (plano){
+    const i = (s.plans || []).findIndex(p => p.id === 'p-linux' || p.area === 'linux'), velho = i >= 0 ? s.plans[i] : null;
+    const feitas = new Set();
+    for (const f of (velho && velho.phases) || []) for (const st of f.steps || []) if (st.done) feitas.add(norm(st.text));
+    const p = copia(plano);
+    for (const f of p.phases) for (const st of f.steps) if (feitas.has(norm(st.text))) st.done = true;
+    if (velho){ p.id = velho.id; if (velho.status && velho.status !== 'pausado') p.status = velho.status; s.plans[i] = p; }
+    else (s.plans ||= []).push(p);
+  }
+  /* 2. as tarefas, no primeiro horário livre */
+  const paraMin_ = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const livre = (dias, pref, min, limite = 9 * 60 + 55) => {
+    const ocupado = s.routine.filter(t => paraMin_(t.at) != null && (t.days || []).some(x => dias.includes(x))).map(t => [paraMin_(t.at), paraMin_(t.at) + t.min]);
+    let ini = pref;
+    for (let volta = 0; volta < 20; volta++){
+      const choque = ocupado.find(([a, b]) => ini < b && ini + min > a);
+      if (!choque) break;
+      ini = Math.ceil((choque[1] + 5) / 5) * 5;
+    }
+    return ini + min <= limite ? hhmm(ini) : null;
+  };
+  if (!s.routine.some(t => t.area === 'linux')){
+    const pref = { 'linux-t': 8 * 60 + 20, 'linux-lab': 8 * 60 };
+    for (const t of d.routine.filter(x => x.area === 'linux')){
+      const at = livre(t.days, pref[t.id] || 8 * 60, t.min);
+      if (at) s.routine.push({ ...copia(t), id: s.routine.some(x => x.id === t.id) ? uid() : t.id, at });
+    }
+  }
+  /* 3. recursos e sugerida */
+  const rs = (d.perfil && d.perfil.recursos || []).filter(r => r.area === 'linux');
+  s.perfil.recursos = Array.isArray(s.perfil.recursos) ? s.perfil.recursos : [];
+  for (const r of rs) if (!s.perfil.recursos.some(x => norm(x.name) === norm(r.name))) s.perfil.recursos.push(copia(r));
+  if (d.perfil && d.perfil.sugeridas && d.perfil.sugeridas.linux) s.perfil.sugeridas = { ...(s.perfil.sugeridas || {}), linux: copia(d.perfil.sugeridas.linux) };
+  s.perfil.t = Date.now();
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
   ['horarios-2026-12-06', ajusteHorarios20261206],
   ['planos-2026-12-14', ajustePlanos20261214],
   ['idiomas-claude-2026-12-15', ajusteIdiomasClaude20261215],
+  ['linux-2026-12-15', ajusteLinux20261215],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */
