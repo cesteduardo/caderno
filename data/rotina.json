@@ -1086,7 +1086,7 @@
    "id": "p-body",
    "area": "body",
    "name": "Calistenia",
-   "goal": "1,75 m e 55 kg: ganhar força e massa aos poucos. Três treinos de 45 min de manhã (ter, qui, sáb), depois do café, e 10 min de mobilidade nos outros dias.",
+   "goal": "1,75 m e 55 kg: ganhar massa e força. Três treinos de 1 h de manhã (ter, qui, sáb), fechando com 10 min de mobilidade, e 10 min de mobilidade nos outros dias.",
    "guide": [
     [
      "Aquecimento · 5 min",
@@ -1096,36 +1096,37 @@
      ]
     ],
     [
-     "Treino A · 40 min",
+     "Treino A · 45 min",
      [
-      "Barra fixa (ou negativas de 5 s) + Dips com apoio: 3×5–8 cada",
-      "Agachamento búlgaro + Remada australiana: 3×8–12 cada",
-      "Flexão + Hollow hold: 3×8–12 e 3×20 s"
+      "Barra fixa + Dips: 4×6–10 e 4×6–12",
+      "Agachamento búlgaro + Remada australiana: 4×8–12 e 4×8–15",
+      "Flexão + Elevação de joelhos na barra: 4×8–15 e 4×8–12"
      ]
     ],
     [
-     "Treino B · 40 min",
+     "Treino B · 45 min",
      [
-      "Remada australiana + Pike push-up: 3×8–12 e 3×5–8",
-      "Agachamento (rumo ao pistol) + Ponte de glúteo com uma perna: 3×10 cada",
-      "Flexão inclinada + Prancha lateral: 3×8–12 e 3×30 s"
+      "Remada australiana + Pike push-up: 4×8–15 e 4×6–10",
+      "Agachamento (rumo ao pistol) + Ponte de glúteo com uma perna: 4×6–10 e 4×10–15",
+      "Barra supinada + Flexão fechada: 4×6–10 e 4×8–12"
      ]
     ],
     [
      "Mobilidade · 10 min",
      [
-      "Punhos, ombros e quadril",
+      "No fim de cada treino e sozinha nos outros dias",
       "A partir da fase Base: 2×20 s de parada de mão na parede"
      ]
     ],
     [
      "Regras",
      [
-      "Exercícios em pares (superséries): faz um, descansa 60 s, faz o outro",
-      "Fez todas as séries no topo da faixa com boa técnica? Avance a variação",
-      "Dor articular aguda: pare e troque o exercício",
-      "Coma bem: refeições regulares, com proteína em todas",
-      "Durma 7 a 9 horas: é na recuperação que a força cresce"
+      "Exercícios em pares (superséries): faz um, descansa 60 a 90 s, faz o outro; 4 voltas",
+      "Termine cada série a 1 ou 2 repetições da falha",
+      "Todas as séries no topo da faixa? Versão mais difícil ou 2 a 3 kg na mochila",
+      "Anote as repetições de cada treino",
+      "Coma de 300 a 500 kcal além do que gasta (as caminhadas contam), com 90 a 110 g de proteína por dia",
+      "Durma 7 a 9 horas: é na recuperação que o músculo cresce"
      ]
     ]
    ],

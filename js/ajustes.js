@@ -402,6 +402,19 @@ function ajusteManha20261218b(s){
   aplicaManha(s, MANHA_20261218B, [/escrita liter/i, /^linux/i], TEXTO_SEMANA_20261218B, [/8h às 18h|entre 5h/, TEXTO_SEMANA_20261218]);
 }
 
+/* 18/12/2026: a calistenia passa a mirar massa (pedido do dono): 4 voltas,
+   faixas de repetições, mochila como carga. O plano do Caderno (área body)
+   recebe a meta e o guia novos de data/rotina.json; status e etapas ficam. */
+function ajusteCalisteniaMassa20261218(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  const novo = d.plans.find(p => p.area === 'body');
+  const p = (s.plans || []).find(x => x.id === (novo && novo.id) || x.area === 'body');
+  if (!novo || !p) return;
+  p.goal = novo.goal;
+  p.guide = JSON.parse(JSON.stringify(novo.guide));
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -411,6 +424,7 @@ const AJUSTES = [
   ['linux-2026-12-15', ajusteLinux20261215],
   ['manha-2026-12-18', ajusteManha20261218],
   ['manha-2026-12-18b', ajusteManha20261218b],
+  ['calistenia-massa-2026-12-18', ajusteCalisteniaMassa20261218],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

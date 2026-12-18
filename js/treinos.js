@@ -1,6 +1,6 @@
 /* =====================================================================
    Treinos de calistenia: o detalhe do plano "Calistenia" (data/rotina.json,
-   p-body), para quem está começando. Força em três dias (ter, qui, sáb),
+   p-body), para ganhar massa a partir do começo. Força em três dias (ter, qui, sáb),
    alternando A e B; mobilidade de 10 min nos outros dias.
    Cada exercício: prescrição, uma frase de técnica, a versão mais fácil e
    a mais difícil (é assim que se progride) e uma busca em vídeo.
@@ -18,47 +18,49 @@ const TREINO_AQUECIMENTO = [
   { n: '1 série leve do primeiro exercício', d: 'metade das repetições', t: 'Ensaia o movimento antes das séries que contam.' },
 ];
 
-/* os treinos de força: pares (superséries) — faz o primeiro, descansa 60 s,
-   faz o segundo, descansa 60 s; 3 voltas e passa ao par seguinte */
+/* os treinos de força, para ganhar massa: pares (superséries) — faz o
+   primeiro, descansa 60 a 90 s, faz o segundo, descansa 60 a 90 s; 4 voltas
+   e passa ao par seguinte. Faixas de repetições com progressão dupla: todas
+   as séries no topo da faixa → versão mais difícil ou mais peso na mochila. */
 const TREINOS = {
-  A: { nome: 'Treino A', foco: 'Barra, dips, pernas e core', pares: [
+  A: { nome: 'Treino A', foco: 'Barra, dips, pernas e abdômen', pares: [
     [
-      { n: 'Barra fixa', d: '3×5–8', t: 'Pegada um pouco mais aberta que os ombros, palmas para a frente. Puxe o peito em direção à barra, ombros longe das orelhas; desça até os braços estendidos.',
-        f: 'Negativas: suba com um banco e desça em 5 s (3×4).', df: 'Pausa de 2 s no alto ou mais repetições.', v: 'barra fixa negativa iniciante' },
-      { n: 'Dips com apoio', d: '3×5–8', t: 'Entre duas cadeiras firmes ou paralelas, pés apoiados à frente. Desça até o cotovelo a 90°, ombros baixos; empurre até estender.',
-        f: 'Pés mais perto do corpo (mais peso nas pernas).', df: 'Pés no ar, nas paralelas.', v: 'dips paralela iniciante técnica' },
+      { n: 'Barra fixa', d: '4×6–10', t: 'Pegada um pouco mais aberta que os ombros, palmas para a frente. Puxe o peito em direção à barra, ombros longe das orelhas; desça em 2 a 3 s até os braços estendidos.',
+        f: 'Negativas: suba com um banco e desça em 5 s (4×4).', df: 'Passou de 4×10? Mochila com 2 a 3 kg e volte a 4×6.', v: 'barra fixa negativa iniciante' },
+      { n: 'Dips', d: '4×6–12', t: 'Entre duas cadeiras firmes ou paralelas. Desça até o cotovelo a 90°, ombros baixos, tronco levemente inclinado; empurre até estender.',
+        f: 'Pés apoiados à frente (mais peso nas pernas).', df: 'Pés no ar e, depois, mochila nas costas.', v: 'dips paralela iniciante técnica' },
     ],
     [
-      { n: 'Agachamento búlgaro', d: '3×8–12 por perna', t: 'Peito do pé de trás num banco ou sofá; a perna da frente faz o trabalho. Desça reto, joelho da frente acompanhando o pé.',
-        f: 'Afundo parado, com o pé de trás no chão.', df: 'Segurar uma mochila com livros.', v: 'agachamento búlgaro técnica' },
-      { n: 'Remada australiana', d: '3×8–12', t: 'Deitado sob uma barra baixa ou mesa muito firme, corpo reto da cabeça aos calcanhares. Puxe o peito até a barra, escápulas juntas.',
-        f: 'Joelhos dobrados ou o corpo mais em pé.', df: 'Pés elevados num banco.', v: 'remada australiana como fazer' },
+      { n: 'Agachamento búlgaro', d: '4×8–12 por perna', t: 'Peito do pé de trás num banco ou sofá; a perna da frente faz o trabalho. Desça em 2 a 3 s, joelho da frente acompanhando o pé, e suba firme.',
+        f: 'Afundo parado, com o pé de trás no chão.', df: 'Mochila com livros ou garrafas, nas costas ou abraçada ao peito; aumente aos poucos.', v: 'agachamento búlgaro técnica' },
+      { n: 'Remada australiana', d: '4×8–15', t: 'Deitado sob uma barra baixa ou mesa muito firme, corpo reto da cabeça aos calcanhares. Puxe o peito até a barra, escápulas juntas, segure 1 s.',
+        f: 'Joelhos dobrados ou o corpo mais em pé.', df: 'Pés elevados num banco e, depois, mochila no peito.', v: 'remada australiana como fazer' },
     ],
     [
-      { n: 'Flexão', d: '3×8–12', t: 'Mãos sob os ombros, corpo reto como uma prancha, cotovelos a uns 45° do tronco. Peito até perto do chão.',
-        f: 'Flexão inclinada (mãos numa mesa ou bancada).', df: 'Pés elevados ou descida em 3 s.', v: 'flexão de braço técnica correta' },
-      { n: 'Hollow hold', d: '3×20 s', t: 'Deitado de costas, lombar colada no chão, braços e pernas estendidos um pouco acima do chão. Respire curto e segure.',
-        f: 'Joelhos dobrados (tuck hollow).', df: 'Mais tempo, até 45 s.', v: 'hollow body hold iniciante' },
+      { n: 'Flexão', d: '4×8–15', t: 'Mãos sob os ombros, corpo reto como uma prancha, cotovelos a uns 45° do tronco. Desça em 2 a 3 s, peito até perto do chão.',
+        f: 'Flexão inclinada (mãos numa mesa ou bancada).', df: 'Pés elevados, depois mochila nas costas.', v: 'flexão de braço técnica correta' },
+      { n: 'Elevação de joelhos na barra', d: '4×8–12', t: 'Pendurado na barra, ombros ativos, suba os joelhos até a altura do quadril sem balançar; desça devagar.',
+        f: 'Deitado no chão: joelhos ao peito (4×12).', df: 'Pernas estendidas, até a altura do quadril.', v: 'hanging knee raise técnica' },
     ],
   ] },
-  B: { nome: 'Treino B', foco: 'Remada, ombros, pernas e core', pares: [
+  B: { nome: 'Treino B', foco: 'Remada, ombros, braços e pernas', pares: [
     [
-      { n: 'Remada australiana', d: '3×8–12', t: 'Corpo reto, puxe o peito até a barra, segure 1 s em cima, desça controlando.',
-        f: 'Joelhos dobrados ou o corpo mais em pé.', df: 'Pés elevados num banco.', v: 'remada australiana como fazer' },
-      { n: 'Pike push-up', d: '3×5–8', t: 'Quadril alto, corpo em V invertido, olhar entre as mãos. Desça a cabeça à frente das mãos e empurre: é o caminho da parada de mão.',
+      { n: 'Remada australiana', d: '4×8–15', t: 'Corpo reto, puxe o peito até a barra, segure 1 s em cima, desça em 2 a 3 s.',
+        f: 'Joelhos dobrados ou o corpo mais em pé.', df: 'Pés elevados num banco e, depois, mochila no peito.', v: 'remada australiana como fazer' },
+      { n: 'Pike push-up', d: '4×6–10', t: 'Quadril alto, corpo em V invertido, olhar entre as mãos. Desça a cabeça à frente das mãos e empurre: é o caminho da parada de mão.',
         f: 'Mãos num degrau ou banco.', df: 'Pés elevados num banco.', v: 'pike push up iniciante' },
     ],
     [
-      { n: 'Agachamento rumo ao pistol', d: '3×10 por perna', t: 'Numa perna só, sente devagar num banco alto e levante sem impulso; a outra perna estendida à frente.',
-        f: 'Banco mais alto ou segurando num batente.', df: 'Banco mais baixo, até o pistol completo.', v: 'pistol squat progressão banco' },
-      { n: 'Ponte de glúteo com uma perna', d: '3×10 por perna', t: 'Deitado, um pé no chão perto do glúteo, a outra perna no ar. Suba o quadril apertando o glúteo, sem arquear a lombar.',
-        f: 'Ponte com os dois pés.', df: 'Pé de apoio num banco.', v: 'ponte de glúteo unilateral' },
+      { n: 'Agachamento rumo ao pistol', d: '4×6–10 por perna', t: 'Numa perna só, sente devagar num banco e levante sem impulso; a outra perna estendida à frente.',
+        f: 'Banco mais alto ou segurando num batente.', df: 'Banco mais baixo, até o pistol completo; depois, mochila.', v: 'pistol squat progressão banco' },
+      { n: 'Ponte de glúteo com uma perna', d: '4×10–15 por perna', t: 'Ombros num sofá ou banco, um pé no chão, a outra perna no ar. Suba o quadril apertando o glúteo, segure 1 s, sem arquear a lombar.',
+        f: 'Ponte com os dois pés, deitado no chão.', df: 'Mochila apoiada sobre o quadril.', v: 'hip thrust unilateral sofá' },
     ],
     [
-      { n: 'Flexão inclinada', d: '3×8–12', t: 'Mãos numa mesa ou bancada firme, corpo reto, peito até a borda. Para volume com técnica limpa.',
-        f: 'Superfície mais alta.', df: 'Superfície mais baixa, até o chão.', v: 'flexão inclinada técnica' },
-      { n: 'Prancha lateral', d: '3×30 s por lado', t: 'Cotovelo sob o ombro, corpo em linha reta, quadril alto. Não deixe o quadril cair.',
-        f: 'Joelhos no chão.', df: 'Perna de cima elevada.', v: 'prancha lateral como fazer' },
+      { n: 'Barra supinada', d: '4×6–10', t: 'Palmas voltadas para você, mãos na largura dos ombros. Puxe até o queixo passar a barra; trabalha costas e bíceps.',
+        f: 'Negativas de 5 s ou remada australiana supinada.', df: 'Mochila com 2 a 3 kg.', v: 'chin up iniciante progressão' },
+      { n: 'Flexão fechada', d: '4×8–12', t: 'Mãos na largura dos ombros ou um pouco menos, cotovelos rentes ao corpo: o tríceps faz o trabalho.',
+        f: 'Mãos numa mesa ou bancada.', df: 'Mãos em diamante ou pés elevados.', v: 'flexão fechada tríceps técnica' },
     ],
   ] },
 };
@@ -75,12 +77,14 @@ const TREINO_MOBILIDADE = [
 ];
 
 const TREINO_REGRAS = [
-  ['Como fazer os pares', 'Faz o primeiro exercício, descansa 60 s, faz o segundo, descansa 60 s. Repete 3 vezes e passa ao próximo par.'],
-  ['Quando progredir', 'Fez todas as séries no topo da faixa (ex.: 3×12) com boa técnica? Na próxima vez, passe para a versão mais difícil e volte ao começo da faixa.'],
-  ['Técnica antes do número', 'Pare 1 ou 2 repetições antes de não conseguir mais. Dor nas articulações (não o cansaço do músculo): pare e use a versão mais fácil.'],
-  ['Equipamento', 'Uma barra de porta (ou a de uma praça), duas cadeiras firmes para os dips e uma mesa ou barra baixa e firme para a remada.'],
-  ['Para ganhar massa', 'Coma um pouco além do que gasta, com proteína em todas as refeições (como orientação geral, perto de 1,6 g por kg: uns 90 g por dia). Um nutricionista ajusta ao seu caso.'],
-  ['Recuperação', 'Durma de 7 a 9 horas. É no descanso que a força cresce; por isso há um dia de folga entre os treinos.'],
+  ['Como fazer os pares', 'Faz o primeiro exercício, descansa 60 a 90 s, faz o segundo, descansa de novo. São 4 voltas por par; depois passa ao próximo.'],
+  ['Quanto se esforçar', 'Termine cada série a 1 ou 2 repetições de não conseguir mais. Série confortável não faz crescer; série até a falha em toda volta só cansa.'],
+  ['Quando progredir', 'Fez as 4 séries no topo da faixa (ex.: 4×12) com boa técnica? Na próxima vez, passe à versão mais difícil ou ponha 2 a 3 kg na mochila, e volte ao começo da faixa.'],
+  ['Anote', 'Anote as repetições de cada série (nas Notas ou num papel). É o que diz quando subir de nível e mostra, mês a mês, se está crescendo.'],
+  ['Técnica antes do número', 'Desça em 2 a 3 s, sem embalo. Dor nas articulações (não o cansaço do músculo): pare e use a versão mais fácil.'],
+  ['Equipamento', 'Uma barra de porta (ou a de uma praça), duas cadeiras firmes para os dips, uma mesa ou barra baixa para a remada e uma mochila com livros ou garrafas para pôr peso.'],
+  ['Para ganhar massa', 'Coma de 300 a 500 kcal acima do que gasta, com proteína em todas as refeições (de 1,6 a 2 g por kg: uns 90 a 110 g por dia). As caminhadas de 8 km gastam perto de 330 kcal: some um lanche com proteína todo dia. Pese-se 1 vez por semana; a meta é de 0,5 a 1 kg por mês. Um nutricionista ajusta ao seu caso.'],
+  ['Recuperação', 'Durma de 7 a 9 horas. É no descanso que o músculo cresce; por isso há um dia de folga entre os treinos.'],
 ];
 
 /* qual treino toca no dia: A e B se alternam (semana par: A, B, A;
@@ -116,10 +120,10 @@ function abrirTreino(qual){
     if (aba === 'A' || aba === 'B'){
       const t = TREINOS[aba];
       conteudo = h('div', {},
-        h('p', { class: 'tr-lead', text: `${t.foco}. Uma hora: 5 minutos de aquecimento, três pares de exercícios (3 voltas cada) e, para fechar, os 10 minutos de mobilidade.` }),
+        h('p', { class: 'tr-lead', text: `${t.foco}. Uma hora: 5 minutos de aquecimento, três pares de exercícios (4 voltas cada) e, para fechar, os 10 minutos de mobilidade.` }),
         h('section', { class: 'tr-bloco' }, h('h3', { text: 'Aquecimento · 5 min' }), h('ol', { class: 'tr-lista' }, TREINO_AQUECIMENTO.map(x => exercicioEl(x)))),
         ...t.pares.map((par, i) => h('section', { class: 'tr-bloco' },
-          h('h3', {}, `Par ${i + 1}`, h('span', { text: 'alterne os dois · 3 voltas · 60 s entre eles' })),
+          h('h3', {}, `Par ${i + 1}`, h('span', { text: 'alterne os dois · 4 voltas · 60 a 90 s entre eles' })),
           h('ol', { class: 'tr-lista' }, par.map((x, j) => exercicioEl(x, j + 1))))),
         h('section', { class: 'tr-bloco' }, h('h3', {}, 'Para fechar', h('span', { text: 'mobilidade · 10 min' })),
           h('ol', { class: 'tr-lista' }, TREINO_MOBILIDADE.map((x, i) => exercicioEl(x, i + 1)))));
