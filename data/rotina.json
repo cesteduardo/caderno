@@ -809,7 +809,7 @@
    "id": "p-en",
    "area": "en",
    "name": "Inglês",
-   "goal": "Manter o contato: 20 min de manhã, segunda e sexta às 8h30. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
+   "goal": "Manter o contato: 20 min de manhã, segunda e sexta às 7h40. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1002,7 +1002,7 @@
    "id": "p-es",
    "area": "es",
    "name": "Espanhol",
-   "goal": "Manter o contato: 20 min de manhã, terça e quinta às 8h15, aproveitando a proximidade com o português.",
+   "goal": "Manter o contato: 20 min de manhã, terça e quinta às 7h25, aproveitando a proximidade com o português.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1252,15 +1252,21 @@
    "id": "p-linux",
    "area": "linux",
    "name": "Linux",
-   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Sábado e domingo às 8h20, 45 min: um tópico e um laboratório.",
+   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Segunda, terça, quinta e sexta às 8h15, 30 min; às sextas, laboratório.",
    "guide": [
     [
-     "Sessão de 45 min · sáb e dom, 8h20",
+     "Sessão de 30 min · seg, ter e qui, 8h15",
      [
-      "5 min: reler a nota da última sessão",
-      "25 min: um tópico da fase, praticando no terminal",
-      "15 min: laboratório, um problema de verdade numa VM ou toolbox (um serviço do systemd, um timer de backup, uma porta no firewalld, quebrar e consertar o boot)",
-      "No fim, anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
+      "3 min: reler a nota da última sessão",
+      "22 min: um tópico da fase, praticando no terminal",
+      "5 min: anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
+     ]
+    ],
+    [
+     "Laboratório de 30 min · sex, 8h15",
+     [
+      "Um problema de verdade, numa VM ou numa toolbox",
+      "Exemplos: um serviço do systemd, um timer de backup, abrir uma porta no firewalld, quebrar e consertar o boot"
      ]
     ],
     [
@@ -1495,10 +1501,10 @@
    "id": "p-arte",
    "area": "arte",
    "name": "História da arte",
-   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. De segunda a sexta às 22h10 (20 min) e sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
+   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. Todo dia de manhã: 20 min às 8h50 nos dias úteis e 30 min às 8h15 no fim de semana. A Pintura do dia vira exercício de olhar.",
    "guide": [
     [
-     "Sessão de 20 min · seg a sex, 22h10",
+     "Sessão de 20 min · seg a sex, 8h50",
      [
       "2 min: reler a nota da sessão anterior",
       "15 min: um tópico com o Claude, olhando as obras que ele indicar",
@@ -1506,7 +1512,7 @@
      ]
     ],
     [
-     "Sessão de 30 min · sáb e dom, 21h45",
+     "Sessão de 30 min · sáb e dom, 8h15",
      [
       "5 min: reler a nota da semana",
       "20 min: fechar o tópico da semana com o Claude, com perguntas no fim",
@@ -1733,7 +1739,7 @@
  "perfil": {
   "t": 1796411289849,
   "inicio": "2026-10-06",
-  "textoSemana": "Acorda às 5h50, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos e os idiomas, que fecham até 9h. À noite, só história da arte e Termo. No fim de semana, Linux e a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoSemana": "Acorda às 5h e a noite fica livre, para dormir cedo. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos, os idiomas, o Linux, a história da arte e o Termo, que fecham até 9h10. Sai às 10h em ponto para o Trabalho, das 10h30 às 21h30. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",
@@ -2116,20 +2122,27 @@
     "when": "manha"
    },
    "linux": {
-    "name": "Linux · laboratório",
-    "min": 45,
+    "name": "Linux · terminal",
+    "min": 30,
     "days": [
-     6,
-     0
-    ]
+     1,
+     2,
+     4,
+     5
+    ],
+    "when": "manha"
    },
    "arte": {
     "name": "História da arte · Claude",
-    "min": 30,
+    "min": 20,
     "days": [
-     6,
-     0
-    ]
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "when": "manha"
    }
   },
   "areas": [
