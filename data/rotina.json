@@ -809,7 +809,7 @@
    "id": "p-en",
    "area": "en",
    "name": "Inglês",
-   "goal": "Manter o contato: 20 min de manhã, segunda e sexta às 7h40. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
+   "goal": "Manter o contato: 20 min de manhã, segunda e sexta às 7h50. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1002,7 +1002,7 @@
    "id": "p-es",
    "area": "es",
    "name": "Espanhol",
-   "goal": "Manter o contato: 20 min de manhã, terça e quinta às 7h25, aproveitando a proximidade com o português.",
+   "goal": "Manter o contato: 20 min de manhã, terça e quinta às 7h35, aproveitando a proximidade com o português.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1252,10 +1252,10 @@
    "id": "p-linux",
    "area": "linux",
    "name": "Linux",
-   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Segunda, terça, quinta e sexta às 8h15, 30 min; às sextas, laboratório.",
+   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Segunda, terça, quinta e sexta às 8h25, 30 min; às sextas, laboratório.",
    "guide": [
     [
-     "Sessão de 30 min · seg, ter e qui, 8h15",
+     "Sessão de 30 min · seg, ter e qui, 8h25",
      [
       "3 min: reler a nota da última sessão",
       "22 min: um tópico da fase, praticando no terminal",
@@ -1263,7 +1263,7 @@
      ]
     ],
     [
-     "Laboratório de 30 min · sex, 8h15",
+     "Laboratório de 30 min · sex, 8h25",
      [
       "Um problema de verdade, numa VM ou numa toolbox",
       "Exemplos: um serviço do systemd, um timer de backup, abrir uma porta no firewalld, quebrar e consertar o boot"
@@ -1501,10 +1501,10 @@
    "id": "p-arte",
    "area": "arte",
    "name": "História da arte",
-   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. Todo dia de manhã: 20 min às 8h50 nos dias úteis e 30 min às 8h15 no fim de semana. A Pintura do dia vira exercício de olhar.",
+   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. Todo dia de manhã: 20 min às 9h nos dias úteis e 30 min às 8h25 no fim de semana. A Pintura do dia vira exercício de olhar.",
    "guide": [
     [
-     "Sessão de 20 min · seg a sex, 8h50",
+     "Sessão de 20 min · seg a sex, 9h",
      [
       "2 min: reler a nota da sessão anterior",
       "15 min: um tópico com o Claude, olhando as obras que ele indicar",
@@ -1512,7 +1512,7 @@
      ]
     ],
     [
-     "Sessão de 30 min · sáb e dom, 8h15",
+     "Sessão de 30 min · sáb e dom, 8h25",
      [
       "5 min: reler a nota da semana",
       "20 min: fechar o tópico da semana com o Claude, com perguntas no fim",
@@ -1739,7 +1739,7 @@
  "perfil": {
   "t": 1796411289849,
   "inicio": "2026-10-06",
-  "textoSemana": "Acorda às 5h e a noite fica livre, para dormir cedo. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos, os idiomas, o Linux, a história da arte e o Termo, que fecham até 9h10. Sai às 10h em ponto para o Trabalho, das 10h30 às 21h30. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoSemana": "Acorda às 5h e a noite fica livre, para dormir cedo. Terço e um devocional de Edwards, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos, os idiomas, o Termo, um vídeo da playlist, o Linux e a história da arte, que fecham até 9h20. Sai às 10h em ponto para o Trabalho, das 10h30 às 21h30. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",

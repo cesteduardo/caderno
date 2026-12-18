@@ -54,6 +54,24 @@ estão.
   tempo (com pausa); a barra e o "12:03 de 25 min" acompanham, o título da aba
   mostra o relógio, e o tempo em andamento entra no progresso do dia. Uma tarefa
   por vez; marcar como feita registra os minutos reais. Fica no dia e sincroniza.
+- **Palavra** (`palavra/`, botão de quadrados na barra e **Jogar** na tarefa
+  Termo): o jogo diário de cinco letras do Caderno, em português e em inglês,
+  nos modos solo (6 tentativas), dueto (7), quarteto (9) e sexteto (11). Uma
+  partida por modo, por dia e por idioma; cada idioma tem lista e sorteio
+  próprios (`palavra/pick.js`, o mesmo para todos os aparelhos). Só palavras
+  de verdade: as respostas foram escolhidas à mão, sem onomatopeias, siglas,
+  nomes próprios, plurais ou verbos conjugados, e os palpites também recusam
+  onomatopeias (`palavra/words.json`). Estatísticas por modo e idioma (jogos,
+  vitórias, sequência, melhor sequência, distribuição), modo difícil, alto
+  contraste e só o teclado da tela. No fim, cada palavra traz significado,
+  definição, etimologia e exemplo (`palavra/verbetes.json`, escritos de
+  18 a 24/12/2026; os dias seguintes mostram "em preparação" até serem
+  escritos). Usa a aparência do Caderno e guarda tudo em `caderno-palavra`,
+  neste aparelho. Aberto sozinho (`palavra/index.html`), funciona igual.
+- **Devocional e vídeo do dia**: o devocional de Edwards às 5h30, logo depois
+  do terço, e um vídeo da playlist às 8h20, depois do Termo, um por dia, em ordem (66 em
+  19/12, 67 em 20/12...), voltando ao primeiro depois do 84 (`videoDoDia` em
+  `js/rotina.js`; ajuste `devocional-2026-12-18`).
 - **Álbum do dia**: um álbum de música clássica por dia, todos os dias, da
   discoteca de `js/discoteca.js` (63 gravações de referência de todos os tipos),
   com links para o Spotify e o YouTube Music; a lista inteira está em Recursos.

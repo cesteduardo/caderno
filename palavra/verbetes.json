@@ -1,0 +1,1367 @@
+{
+"pt|alçar": {
+"c": "verbo",
+"s": "levantar, erguer",
+"d": "Pôr em posição mais alta; elevar algo ou alguém, no sentido próprio ou no figurado.",
+"e": "Do latim vulgar *altiare, derivado de altus, “alto”.",
+"x": "Alçou a voz para que o fundo da sala também ouvisse."
+},
+"pt|tocar": {
+"c": "verbo",
+"s": "pôr a mão; fazer soar",
+"d": "Entrar em contato físico com algo; também executar música num instrumento ou fazer soar um sino ou uma campainha.",
+"e": "Do latim vulgar *toccare, “bater”, de formação expressiva.",
+"x": "Tocou o piano devagar, como quem pede licença à casa."
+},
+"pt|frase": {
+"c": "substantivo feminino",
+"s": "enunciado com sentido completo",
+"d": "Unidade de comunicação, com ou sem verbo, que expressa um sentido completo; em música, trecho melódico com unidade própria.",
+"e": "Do latim phrasis, “expressão”, do grego phrásis, de phrázein, “explicar, dizer”.",
+"x": "Uma frase curta, bem colocada, encerrou a discussão."
+},
+"pt|fatal": {
+"c": "adjetivo",
+"s": "que causa a morte; inevitável",
+"d": "Que provoca morte ou ruína; também o que é determinado pelo destino e não se pode evitar.",
+"e": "Do latim fatalis, “do destino”, de fatum, “destino, o que foi dito”.",
+"x": "O descuido de um minuto foi fatal para o projeto."
+},
+"pt|julho": {
+"c": "substantivo masculino",
+"s": "o sétimo mês do ano",
+"d": "Mês do calendário gregoriano, entre junho e agosto, com 31 dias.",
+"e": "Do latim Iulius (mensis), em homenagem a Júlio César, nascido nesse mês.",
+"x": "Em julho, as manhãs do interior começam secas e muito claras."
+},
+"pt|neném": {
+"c": "substantivo de dois gêneros",
+"s": "bebê, criança pequenina",
+"d": "Criança recém-nascida ou de poucos meses; usado também como tratamento carinhoso.",
+"e": "Formação da linguagem infantil, pela repetição de sílaba; variante de nenê.",
+"x": "O neném dormiu no colo antes do fim da música."
+},
+"pt|louca": {
+"c": "adjetivo (feminino de louco)",
+"s": "que perdeu a razão; desmedida",
+"d": "Que age fora do juízo ou da medida comum; também intensa, desenfreada, como em “uma vontade louca”.",
+"e": "De origem incerta; a hipótese mais citada liga a palavra ao árabe lawqa, “tola”.",
+"x": "Deu uma vontade louca de largar tudo e ir ver o mar."
+},
+"pt|ruína": {
+"c": "substantivo feminino",
+"s": "destruição; restos de construção",
+"d": "Estado do que desabou ou se perdeu; também os restos de um edifício destruído e, em sentido figurado, a decadência de alguém.",
+"e": "Do latim ruina, “queda, desmoronamento”, de ruere, “cair”.",
+"x": "Entre as ruínas da capela ainda crescia uma figueira."
+},
+"pt|herói": {
+"c": "substantivo masculino",
+"s": "quem se destaca pela coragem",
+"d": "Pessoa admirada por feitos extraordinários ou por grande coragem; também o protagonista de uma narrativa.",
+"e": "Do latim heros, do grego hḗrōs, nome dos semideuses e guerreiros ilustres.",
+"x": "O herói do romance não vence: apenas não desiste."
+},
+"pt|ganga": {
+"c": "substantivo feminino",
+"s": "parte sem valor do minério; tecido grosso",
+"d": "Material sem valor que acompanha o mineral útil numa jazida; também tecido grosso de algodão, em geral azul ou amarelado.",
+"e": "No sentido de mineração, do alemão Gang, “veio, filão”; a origem do nome do tecido é discutida.",
+"x": "Separaram o ouro da ganga com paciência e água corrente."
+},
+"pt|traça": {
+"c": "substantivo feminino",
+"s": "inseto que rói papel e tecido",
+"d": "Pequeno inseto que se alimenta de papel, livros, roupas e outros materiais, abrindo furos neles.",
+"e": "Derivado de traçar, no antigo sentido de “cortar, roer”.",
+"x": "A traça comeu a margem do livro, mas poupou o poema."
+},
+"pt|lepra": {
+"c": "substantivo feminino",
+"s": "hanseníase",
+"d": "Antigo nome da hanseníase, doença infecciosa crônica que afeta a pele e os nervos; hoje se prefere o termo médico.",
+"e": "Do latim lepra, do grego lépra, de leprós, “escamoso, áspero”.",
+"x": "O hospital que tratava a lepra virou museu e arquivo."
+},
+"pt|dorso": {
+"c": "substantivo masculino",
+"s": "costas; parte de trás",
+"d": "A parte posterior do tronco; por extensão, o lado de cima ou de trás de algo, como o dorso da mão ou de um livro.",
+"e": "Do latim dorsum, “costas”.",
+"x": "Escreveu o título no dorso do caderno com tinta branca."
+},
+"pt|rubro": {
+"c": "adjetivo",
+"s": "vermelho vivo",
+"d": "De cor vermelha intensa, cor de sangue; também corado ou, em sentido figurado, exaltado.",
+"e": "Do latim ruber, “vermelho”.",
+"x": "O céu ficou rubro por um minuto e depois escureceu."
+},
+"pt|flúor": {
+"c": "substantivo masculino",
+"s": "elemento químico",
+"d": "Elemento químico de símbolo F e número atômico 9, gás amarelo-esverdeado muito reativo; seus compostos ajudam a prevenir a cárie.",
+"e": "Do latim fluor, “fluxo”, nome dado à fluorita, usada como fundente na metalurgia.",
+"x": "A pasta de dentes com flúor protege o esmalte."
+},
+"pt|fator": {
+"c": "substantivo masculino",
+"s": "elemento que contribui para um resultado",
+"d": "Aquilo que concorre para produzir um efeito; em matemática, cada um dos termos de uma multiplicação.",
+"e": "Do latim factor, “o que faz, autor”, de facere, “fazer”.",
+"x": "O silêncio da casa foi um fator decisivo para terminar o capítulo."
+},
+"pt|valer": {
+"c": "verbo",
+"s": "ter valor; ter validade",
+"d": "Ter determinado preço ou mérito; ser válido; também servir de ajuda, como em “valer-se de”.",
+"e": "Do latim valere, “ser forte, ter saúde, ter valor”.",
+"x": "A espera valeu cada minuto."
+},
+"pt|verão": {
+"c": "substantivo masculino",
+"s": "a estação mais quente do ano",
+"d": "Estação entre a primavera e o outono, de dias longos e calor; no Hemisfério Sul, de dezembro a março.",
+"e": "Do latim vulgar veranum (tempus), de ver, “primavera”.",
+"x": "O verão chegou com chuva de fim de tarde."
+},
+"pt|abono": {
+"c": "substantivo masculino",
+"s": "quantia extra; justificativa de falta",
+"d": "Valor pago além do salário ou adiantado; também o ato de abonar, de considerar justificada uma falta.",
+"e": "Derivado de abonar, de a- + bom: “tornar bom, garantir”.",
+"x": "O abono de fim de ano chegou antes do previsto."
+},
+"pt|chata": {
+"c": "adjetivo (feminino de chato)",
+"s": "plana; aborrecida",
+"d": "De superfície lisa, sem relevo; no uso popular, que aborrece, enfadonha.",
+"e": "Do latim vulgar *plattus, “plano”, de origem grega (platýs, “largo, plano”).",
+"x": "Foi uma reunião chata, mas terminou cedo."
+},
+"pt|cifra": {
+"c": "substantivo feminino",
+"s": "algarismo; código; quantia",
+"d": "Sinal que representa um número; também escrita secreta, código, e o valor total de algo; em música, notação dos acordes.",
+"e": "Do latim medieval cifra, do árabe ṣifr, “vazio, zero”.",
+"x": "A carta vinha em cifra, e só a avó sabia ler."
+},
+"pt|vapor": {
+"c": "substantivo masculino",
+"s": "gás de um líquido aquecido",
+"d": "Estado gasoso de uma substância que, em condições normais, é líquida ou sólida; também o antigo navio movido a vapor.",
+"e": "Do latim vapor, “exalação, calor”.",
+"x": "O vapor do café subia contra a janela fria."
+},
+"pt|claro": {
+"c": "adjetivo",
+"s": "que tem luz; compreensível",
+"d": "Iluminado, de cor pouco escura; também fácil de entender, evidente.",
+"e": "Do latim clarus, “luminoso, sonoro, ilustre”.",
+"x": "Escreva de modo claro, e o leitor agradece."
+},
+"pt|canil": {
+"c": "substantivo masculino",
+"s": "abrigo de cães",
+"d": "Lugar onde se abrigam, criam ou tratam cães.",
+"e": "Do latim tardio canile, de canis, “cão”.",
+"x": "Adotou no canil um vira-lata de olhos mansos."
+},
+"pt|ronco": {
+"c": "substantivo masculino",
+"s": "ruído grave de quem dorme",
+"d": "Som áspero produzido pela respiração durante o sono; por extensão, ruído grave e contínuo, como o de um motor.",
+"e": "Derivado de roncar, do latim tardio rhonchare, ligado ao grego rhónkhos.",
+"x": "O ronco do avô atravessava a parede como um trem distante."
+},
+"pt|turbo": {
+"c": "substantivo masculino",
+"s": "turbocompressor; impulso",
+"d": "Forma reduzida de turbocompressor, peça que aumenta a potência de um motor; no uso figurado, aceleração.",
+"e": "Do latim turbo, “redemoinho, pião”, por meio de turbina.",
+"x": "Pôs o estudo no turbo na véspera da prova."
+},
+"pt|belga": {
+"c": "adjetivo e substantivo de dois gêneros",
+"s": "da Bélgica",
+"d": "Relativo à Bélgica ou a quem nasceu ou vive nesse país.",
+"e": "Do latim Belgae, nome de um povo do norte da Gália citado por Júlio César.",
+"x": "Comprou um chocolate belga para dividir depois do jantar."
+},
+"pt|adobe": {
+"c": "substantivo masculino",
+"s": "tijolo de barro cru",
+"d": "Tijolo de terra argilosa misturada com palha, seco ao sol, sem ir ao forno.",
+"e": "Do espanhol adobe, do árabe aṭ-ṭūb, “o tijolo”, palavra que remonta ao egípcio antigo.",
+"x": "A casa de adobe guardava o fresco mesmo ao meio-dia."
+},
+"pt|tropa": {
+"c": "substantivo feminino",
+"s": "grupo de soldados; comitiva",
+"d": "Conjunto de militares; também grupo de animais de carga que seguem juntos, como a tropa dos tropeiros.",
+"e": "Do francês troupe, de origem germânica.",
+"x": "A tropa de mulas descia a serra carregada de café."
+},
+"pt|zumbi": {
+"c": "substantivo masculino",
+"s": "morto-vivo; pessoa apática",
+"d": "Na crença popular, cadáver reanimado que vaga sem vontade própria; em sentido figurado, quem anda como sem alma.",
+"e": "Do quimbundo nzumbi, “espírito, alma de morto”.",
+"x": "Depois da noite em claro, passou a manhã como um zumbi."
+},
+"pt|antro": {
+"c": "substantivo masculino",
+"s": "caverna; lugar mal-afamado",
+"d": "Cavidade escura na rocha, toca de animais; em sentido figurado, lugar de má reputação.",
+"e": "Do latim antrum, do grego ántron, “caverna”.",
+"x": "Chamava o escritório desarrumado de antro, mas gostava dele."
+},
+"pt|tampo": {
+"c": "substantivo masculino",
+"s": "tampa larga; superfície de mesa",
+"d": "Peça que fecha um recipiente grande; também a superfície plana de uma mesa e a face de instrumentos como o violão.",
+"e": "Derivado de tampa, palavra de provável origem germânica.",
+"x": "Apoiou os cotovelos no tampo de mármore e esperou."
+},
+"pt|rádio": {
+"c": "substantivo masculino",
+"s": "aparelho receptor; emissora",
+"d": "Aparelho que recebe ondas eletromagnéticas e as transforma em som; também a emissora. Em anatomia, osso do antebraço.",
+"e": "Redução de radiotelefonia, formada a partir do latim radius, “raio”.",
+"x": "O rádio da cozinha tocava a mesma música toda manhã."
+},
+"pt|aluno": {
+"c": "substantivo masculino",
+"s": "quem recebe ensino",
+"d": "Pessoa que estuda sob a orientação de um professor ou numa escola.",
+"e": "Do latim alumnus, “criado, educado”, de alere, “alimentar, criar”.",
+"x": "Todo bom professor continua aluno de alguém."
+},
+"pt|asilo": {
+"c": "substantivo masculino",
+"s": "abrigo; proteção",
+"d": "Lugar de amparo, como uma instituição para idosos; também a proteção que um país dá a quem é perseguido em outro.",
+"e": "Do latim asylum, do grego ásylon, “lugar inviolável”.",
+"x": "Encontrou asilo na biblioteca durante as tardes de chuva."
+},
+"pt|grito": {
+"c": "substantivo masculino",
+"s": "voz alta e forte",
+"d": "Som da voz emitido com força, de dor, alegria, susto ou chamado; também manifestação pública, como o grito de independência.",
+"e": "Derivado de gritar, do latim vulgar *critare, de quiritare, “pedir socorro aos cidadãos”.",
+"x": "Um grito na rua acordou a casa inteira."
+},
+"pt|zerar": {
+"c": "verbo",
+"s": "reduzir a zero",
+"d": "Levar a zero um valor, uma conta ou um marcador; no uso informal, terminar algo por completo.",
+"e": "Derivado de zero, do italiano zero, do árabe ṣifr, “vazio”.",
+"x": "Conseguiu zerar a caixa de entrada antes do almoço."
+},
+"pt|apito": {
+"c": "substantivo masculino",
+"s": "instrumento de sopro agudo",
+"d": "Pequeno instrumento que produz som agudo quando se sopra; também o som que ele emite.",
+"e": "Derivado de apitar, formado a partir de pito, “pequeno tubo”, de origem incerta.",
+"x": "O apito do juiz encerrou a partida sob vaias."
+},
+"pt|coice": {
+"c": "substantivo masculino",
+"s": "golpe com a pata",
+"d": "Golpe dado por cavalos, burros e outros animais com as patas traseiras; por extensão, o tranco de uma arma ao disparar.",
+"e": "Do latim calx, calcis, “calcanhar”.",
+"x": "Levou um coice da égua e aprendeu a respeitá-la."
+},
+"pt|conga": {
+"c": "substantivo feminino",
+"s": "tambor afro-cubano; dança em fila",
+"d": "Tambor alto e estreito, tocado com as mãos; também uma dança em fila, de origem cubana.",
+"e": "Do espanhol de Cuba conga, provavelmente ligado a Congo, região africana.",
+"x": "A conga marcava o ritmo enquanto o resto da banda chegava."
+},
+"pt|quina": {
+"c": "substantivo feminino",
+"s": "aresta; cinco números",
+"d": "Canto formado pelo encontro de duas superfícies; também o conjunto de cinco números acertados na loteria e a casca de onde se extrai o quinino.",
+"e": "No sentido de “cinco”, do latim quini, “cinco de cada vez”; no da casca, do quíchua kina, “casca”.",
+"x": "Bateu o joelho na quina da mesa e riu de dor."
+},
+"pt|censo": {
+"c": "substantivo masculino",
+"s": "recenseamento",
+"d": "Contagem e levantamento de dados de uma população, feitos periodicamente por um órgão oficial.",
+"e": "Do latim census, de censere, “avaliar, recensear”.",
+"x": "O censo mostrou que a cidade envelhecera."
+},
+"pt|mecha": {
+"c": "substantivo feminino",
+"s": "porção de cabelo; pavio",
+"d": "Porção de fios de cabelo, às vezes tingida; também o pavio da vela ou o cordão que se acende para detonar explosivos.",
+"e": "Do francês mèche, do latim vulgar *micca, do grego mýxa, “pavio”.",
+"x": "Uma mecha grisalha caía sobre a testa enquanto escrevia."
+},
+"pt|touro": {
+"c": "substantivo masculino",
+"s": "macho bovino",
+"d": "Macho adulto, não castrado, do gado bovino; em sentido figurado, homem muito forte.",
+"e": "Do latim taurus, do grego taûros.",
+"x": "O touro observava a cerca como quem faz contas."
+},
+"pt|ídolo": {
+"c": "substantivo masculino",
+"s": "imagem cultuada; pessoa admirada",
+"d": "Imagem ou objeto que representa uma divindade e recebe culto; também pessoa muito admirada.",
+"e": "Do latim idolum, do grego eídōlon, “imagem, fantasma”.",
+"x": "O ídolo de infância, visto de perto, era só um homem cansado."
+},
+"pt|loura": {
+"c": "adjetivo (feminino de louro)",
+"s": "de cabelo dourado",
+"d": "Que tem cabelos de cor amarelada ou dourada; também da cor do ouro pálido.",
+"e": "De origem discutida; a hipótese mais aceita liga a palavra ao latim laurus, “loureiro”.",
+"x": "A cerveja loura suava no copo sobre a mesa."
+},
+"pt|corsa": {
+"c": "adjetivo (feminino de corso)",
+"s": "da Córsega",
+"d": "Relativo à Córsega, ilha francesa do Mediterrâneo, ou a quem é natural dela.",
+"e": "Do italiano corso, do latim Corsus.",
+"x": "A cozinha corsa usa castanhas em quase tudo."
+},
+"pt|gênio": {
+"c": "substantivo masculino",
+"s": "talento excepcional; temperamento",
+"d": "Capacidade criadora fora do comum, ou a pessoa que a tem; também o temperamento de alguém, como em “gênio forte”.",
+"e": "Do latim genius, espírito protetor de cada pessoa, ligado a gignere, “gerar”.",
+"x": "Tinha gênio difícil e mão leve para a aquarela."
+},
+"pt|beber": {
+"c": "verbo",
+"s": "ingerir líquido",
+"d": "Engolir um líquido; também consumir bebida alcoólica e, em sentido figurado, absorver, como em “beber nas fontes”.",
+"e": "Do latim bibere.",
+"x": "Bebeu a água devagar, olhando o quintal."
+},
+"pt|lixar": {
+"c": "verbo",
+"s": "polir com lixa",
+"d": "Alisar ou desbastar uma superfície com lixa.",
+"e": "Derivado de lixa, nome de um peixe de pele áspera que antigamente servia para polir.",
+"x": "Lixou a cadeira antiga até a madeira voltar a respirar."
+},
+"pt|cuspe": {
+"c": "substantivo masculino",
+"s": "saliva",
+"d": "Saliva, sobretudo quando lançada para fora da boca.",
+"e": "Derivado de cuspir, do latim conspuere, “cuspir sobre”.",
+"x": "Colou o selo com um pouco de cuspe e muita pressa."
+},
+"pt|cunha": {
+"c": "substantivo feminino",
+"s": "peça triangular para fender ou calçar",
+"d": "Peça de madeira ou metal, em forma de ângulo agudo, usada para rachar, apertar ou firmar.",
+"e": "Do latim cuneus, “cunha”.",
+"x": "Pôs uma cunha sob a porta para o vento não batê-la."
+},
+"pt|penal": {
+"c": "adjetivo",
+"s": "relativo a penas e crimes",
+"d": "Que diz respeito às penas judiciais e aos crimes, como o direito penal e o código penal.",
+"e": "Do latim poenalis, de poena, “castigo, pena”.",
+"x": "Estudou direito penal antes de se descobrir escritor."
+},
+"pt|tonto": {
+"c": "adjetivo",
+"s": "zonzo; tolo",
+"d": "Que sente vertigem, zonzo; também atordoado ou, no uso familiar, tolo.",
+"e": "De origem incerta, provavelmente expressiva.",
+"x": "Levantou rápido demais e ficou tonto por um instante."
+},
+"pt|pônei": {
+"c": "substantivo masculino",
+"s": "cavalo de raça pequena",
+"d": "Cavalo de pequeno porte, de raças de baixa estatura e constituição robusta.",
+"e": "Do inglês pony, provavelmente do francês antigo poulenet, “potrinho”, do latim pullus, “filhote”.",
+"x": "O pônei do sítio só aceitava crianças e cenouras."
+},
+"pt|suíno": {
+"c": "adjetivo e substantivo masculino",
+"s": "porco; relativo ao porco",
+"d": "Relativo ao porco; como substantivo, o próprio porco e os animais de sua família.",
+"e": "Do latim suinus, de sus, “porco”.",
+"x": "A criação de suínos ficava longe da casa, por causa do cheiro."
+},
+"pt|sobre": {
+"c": "preposição",
+"s": "em cima de; acerca de",
+"d": "Indica posição superior, com ou sem contato (“o livro sobre a mesa”), e também assunto (“falar sobre música”).",
+"e": "Do latim super, “em cima, acima”.",
+"x": "Escreveu um ensaio sobre o silêncio das cidades pequenas."
+},
+"pt|rapto": {
+"c": "substantivo masculino",
+"s": "sequestro; arrebatamento",
+"d": "Ato de levar alguém à força ou por engano; em sentido literário, arrebatamento, êxtase.",
+"e": "Do latim raptus, de rapere, “arrebatar, levar à força”.",
+"x": "O romance começa com um rapto e termina com um perdão."
+},
+"pt|porta": {
+"c": "substantivo feminino",
+"s": "abertura de passagem",
+"d": "Abertura numa parede para entrar e sair, e a peça que a fecha; em sentido figurado, meio de acesso, oportunidade.",
+"e": "Do latim porta, “porta da cidade, passagem”.",
+"x": "Deixou a porta entreaberta para o gato voltar."
+},
+"pt|cueca": {
+"c": "substantivo feminino",
+"s": "roupa íntima masculina",
+"d": "Peça de roupa íntima masculina que cobre da cintura ao alto das coxas.",
+"e": "De origem obscura.",
+"x": "Arrumou a mala com três camisas e cuecas para uma semana."
+},
+"pt|praga": {
+"c": "substantivo feminino",
+"s": "maldição; flagelo",
+"d": "Desejo de mal dirigido a alguém; também grande quantidade de insetos ou doenças que destroem plantações e, por extensão, qualquer flagelo.",
+"e": "Do latim plaga, “golpe, ferida”.",
+"x": "A praga de gafanhotos chegou com o vento sul."
+},
+"pt|beira": {
+"c": "substantivo feminino",
+"s": "margem, borda",
+"d": "Parte extrema de algo, como a margem de um rio; em sentido figurado, proximidade de um estado, como em “à beira do choro”.",
+"e": "Redução de ribeira, do latim riparia, de ripa, “margem”.",
+"x": "Sentaram à beira do rio e esperaram a lua."
+},
+"pt|chula": {
+"c": "substantivo feminino",
+"s": "dança e canto populares",
+"d": "Dança e canto populares de origem portuguesa, presentes também no samba de roda do Recôncavo baiano; como adjetivo, feminino de chulo, grosseira.",
+"e": "De origem incerta.",
+"x": "Na roda de samba, alguém puxou uma chula e todos responderam."
+},
+"pt|salsa": {
+"c": "substantivo feminino",
+"s": "erva aromática; gênero musical",
+"d": "Planta aromática usada como tempero, também chamada salsinha; e gênero musical e dança de origem caribenha.",
+"e": "A erva vem provavelmente do latim salsa, “salgada”, pelo uso como tempero; a música, do espanhol salsa, “molho”.",
+"x": "Picou a salsa por último, para não perder o perfume."
+},
+"pt|termo": {
+"c": "substantivo masculino",
+"s": "fim; palavra",
+"d": "Limite ou fim de algo no espaço ou no tempo; também palavra ou expressão, sobretudo técnica, e cada elemento de uma expressão matemática.",
+"e": "Do latim terminus, “limite, marco de fronteira”.",
+"x": "Escolheu cada termo do contrato com cuidado de poeta."
+},
+"pt|caqui": {
+"c": "substantivo masculino",
+"s": "fruta; cor bege-esverdeada",
+"d": "Fruto do caquizeiro, alaranjado, doce e macio quando maduro; também uma cor bege-amarronzada usada em uniformes.",
+"e": "A fruta vem do japonês kaki; a cor, do inglês khaki, do urdu khākī, “cor de poeira”.",
+"x": "O caqui maduro desmanchava na colher."
+},
+"pt|festa": {
+"c": "substantivo feminino",
+"s": "comemoração",
+"d": "Reunião de pessoas para celebrar algo, com comida, música ou dança; também solenidade religiosa ou cívica.",
+"e": "Do latim festa, plural de festum, “dia de festa”.",
+"x": "A festa acabou, mas a conversa na cozinha durou até o sol."
+},
+"pt|senso": {
+"c": "substantivo masculino",
+"s": "juízo; capacidade de julgar",
+"d": "Faculdade de perceber e julgar com acerto, como em “bom senso” e “senso de humor”.",
+"e": "Do latim sensus, “sentido, percepção”, de sentire, “sentir”.",
+"x": "Faltou senso de oportunidade, não talento."
+},
+"pt|curva": {
+"c": "substantivo feminino",
+"s": "linha que se dobra",
+"d": "Linha ou trajetória que muda de direção sem formar ângulo; trecho de estrada que se dobra.",
+"e": "Do latim curva, feminino de curvus, “curvo”.",
+"x": "Depois da curva, a estrada se abria sobre o vale."
+},
+"pt|balsa": {
+"c": "substantivo feminino",
+"s": "embarcação de travessia",
+"d": "Embarcação plana usada para atravessar rios e canais, levando pessoas e veículos; também jangada.",
+"e": "De origem pré-romana, comum ao espanhol balsa.",
+"x": "Esperaram a balsa com o motor desligado e as janelas abertas."
+},
+"pt|vigor": {
+"c": "substantivo masculino",
+"s": "força, energia; validade",
+"d": "Força física ou moral, energia; também validade de uma lei, como em “entrar em vigor”.",
+"e": "Do latim vigor, de vigere, “ter força”.",
+"x": "A lei entrou em vigor no primeiro dia do ano."
+},
+"pt|mitra": {
+"c": "substantivo feminino",
+"s": "chapéu de bispo",
+"d": "Cobertura alta e pontuda usada por bispos em cerimônias; por extensão, a dignidade episcopal.",
+"e": "Do latim mitra, do grego mítra, “faixa, turbante”.",
+"x": "Na procissão, a mitra do bispo balançava acima da multidão."
+},
+"pt|lerdo": {
+"c": "adjetivo",
+"s": "lento, vagaroso",
+"d": "Que se move ou age devagar; também lento para compreender.",
+"e": "De origem incerta, comum ao espanhol lerdo.",
+"x": "O trânsito lerdo deu tempo de ouvir o disco inteiro."
+},
+"pt|baita": {
+"c": "adjetivo de dois gêneros",
+"s": "enorme",
+"d": "De tamanho ou intensidade fora do comum; uso familiar, como em “um baita susto”.",
+"e": "De origem incerta.",
+"x": "Foi um baita susto quando a luz acabou no meio do filme."
+},
+"pt|talha": {
+"c": "substantivo feminino",
+"s": "entalhe; vaso de barro",
+"d": "Obra de escultura em madeira, entalhe; também grande vaso de barro para água ou azeite.",
+"e": "No sentido de entalhe, derivado de talhar, do latim tardio taleare, “cortar”, de talea, “ramo cortado”.",
+"x": "O altar de talha dourada brilhava mesmo com pouca luz."
+},
+"pt|rumar": {
+"c": "verbo",
+"s": "seguir em direção a",
+"d": "Tomar rumo, dirigir-se a algum lugar.",
+"e": "Derivado de rumo, provavelmente do latim rhombus, “losango”, pelas figuras da rosa dos ventos.",
+"x": "Depois do almoço, rumaram para o litoral."
+},
+"pt|apego": {
+"c": "substantivo masculino",
+"s": "afeição, ligação",
+"d": "Afeição forte por alguém ou por algo, às vezes excessiva; dificuldade de se desprender.",
+"e": "Derivado de apegar, de a- + pegar, do latim picare, “untar com pez”.",
+"x": "Tinha um apego antigo à primeira máquina de escrever."
+},
+"pt|parte": {
+"c": "substantivo feminino",
+"s": "porção de um todo",
+"d": "Porção ou fração de um todo; também cada pessoa envolvida num contrato ou processo, e o papel de alguém numa obra musical.",
+"e": "Do latim pars, partis, “parte, porção”.",
+"x": "A melhor parte do livro está nas notas de rodapé."
+},
+"pt|ibero": {
+"c": "adjetivo e substantivo masculino",
+"s": "da Ibéria",
+"d": "Relativo aos iberos, antigo povo da Península Ibérica; por extensão, relativo à península, a Portugal e à Espanha.",
+"e": "Do latim Iberus, do grego Íbēr, nome dado aos habitantes da região do rio Ebro.",
+"x": "A arquitetura ibero-americana mistura igrejas brancas e azulejos."
+},
+"pt|bruma": {
+"c": "substantivo feminino",
+"s": "névoa",
+"d": "Nevoeiro leve, sobretudo sobre o mar; em sentido figurado, aquilo que torna algo vago ou obscuro.",
+"e": "Do latim bruma, “solstício de inverno, o dia mais curto”, de brevissima (dies).",
+"x": "A bruma apagava o morro do outro lado da baía."
+},
+"pt|cozer": {
+"c": "verbo",
+"s": "cozinhar",
+"d": "Preparar um alimento pela ação do calor, sobretudo em líquido fervente; também levar ao forno, como o barro.",
+"e": "Do latim vulgar *cocere, de coquere, “cozinhar”.",
+"x": "Deixou o feijão cozer devagar enquanto lia."
+},
+"pt|tédio": {
+"c": "substantivo masculino",
+"s": "aborrecimento, enfado",
+"d": "Sensação de cansaço e desinteresse diante do que é monótono ou repetitivo.",
+"e": "Do latim taedium, “desgosto, enfado”, de taedere, “enfastiar”.",
+"x": "O tédio de domingo foi o começo do poema."
+},
+"pt|borra": {
+"c": "substantivo feminino",
+"s": "sedimento",
+"d": "Resíduo que se deposita no fundo de um líquido, como a borra do café ou do vinho.",
+"e": "Do latim tardio burra, “lã grosseira, tufo”.",
+"x": "Leu a sorte na borra do café, só para fazer graça."
+},
+"pt|pulga": {
+"c": "substantivo feminino",
+"s": "inseto saltador",
+"d": "Pequeno inseto sem asas, saltador, que se alimenta do sangue de mamíferos e aves.",
+"e": "Do latim vulgar *pulica, de pulex, pulicis.",
+"x": "Ficou com a pulga atrás da orelha depois do telefonema."
+},
+"pt|daqui": {
+"c": "advérbio (contração)",
+"s": "deste lugar; a partir de agora",
+"d": "Contração de de + aqui: deste lugar, a partir deste ponto ou deste momento, como em “daqui a pouco”.",
+"e": "Da preposição de com o advérbio aqui, do latim eccum hic, “eis aqui”.",
+"x": "Daqui a pouco a chuva passa."
+},
+"pt|saxão": {
+"c": "adjetivo e substantivo masculino",
+"s": "povo germânico; da Saxônia",
+"d": "Relativo aos saxões, povo germânico que, com os anglos, ocupou a Grã-Bretanha nos séculos V e VI; também relativo à Saxônia.",
+"e": "Do latim tardio Saxo, Saxonis, de origem germânica, talvez ligado a sax, “faca”.",
+"x": "O inglês guarda muitas palavras de origem saxã."
+},
+"pt|mamãe": {
+"c": "substantivo feminino",
+"s": "mãe, em tom carinhoso",
+"d": "Forma afetuosa de chamar a mãe, sobretudo na fala infantil.",
+"e": "Formação da linguagem infantil a partir de mãe.",
+"x": "Mamãe guardava as cartas numa lata de biscoitos."
+},
+"pt|choro": {
+"c": "substantivo masculino",
+"s": "pranto; gênero musical",
+"d": "Ato de chorar, pranto; também gênero musical instrumental brasileiro, nascido no Rio de Janeiro no fim do século XIX.",
+"e": "Derivado de chorar, do latim plorare, “chorar alto”.",
+"x": "O choro do bandolim entrava pela janela do bar."
+},
+"pt|terno": {
+"c": "adjetivo e substantivo masculino",
+"s": "afetuoso; traje masculino",
+"d": "Como adjetivo, meigo, carinhoso; como substantivo, traje de paletó e calça (às vezes colete) do mesmo tecido.",
+"e": "O adjetivo vem do latim tener, “tenro, delicado”; o traje, do latim ternus, “de três”, pelas três peças.",
+"x": "Usou o terno do casamento e um sorriso terno."
+},
+"pt|grana": {
+"c": "substantivo feminino",
+"s": "dinheiro (informal)",
+"d": "No uso informal, dinheiro.",
+"e": "De origem incerta; talvez do italiano grana, “grão”, que na gíria também significa dinheiro.",
+"x": "Juntou grana o ano inteiro para a viagem."
+},
+"pt|ralar": {
+"c": "verbo",
+"s": "esfregar no ralador; esfolar",
+"d": "Reduzir a pequenos fragmentos esfregando num ralador; também esfolar a pele e, no uso informal, trabalhar duro.",
+"e": "Derivado de ralo, “ralador”, provavelmente do latim radula, de radere, “raspar”.",
+"x": "Ralou o joelho na calçada e ainda ganhou a corrida."
+},
+"en|these": {
+"c": "determiner and pronoun",
+"t": "estes, estas",
+"s": "plural of this",
+"d": "Used to point to people or things close to the speaker, or just mentioned.",
+"e": "From Old English þās, plural of þes, “this”.",
+"x": "These are the pages I want you to read first."
+},
+"en|ramen": {
+"c": "noun",
+"t": "lámen",
+"s": "Japanese noodle soup",
+"d": "A Japanese dish of wheat noodles served in a meat or fish broth, often with vegetables, egg and sliced pork.",
+"e": "From Japanese rāmen, probably from Chinese lāmiàn, “pulled noodles”.",
+"x": "We ate ramen at the counter while the rain kept falling."
+},
+"en|milky": {
+"c": "adjective",
+"t": "leitoso",
+"s": "like milk; cloudy white",
+"d": "Containing or resembling milk, especially in colour; whitish and not clear.",
+"e": "From milk + -y; milk comes from Old English meolc.",
+"x": "The river turned milky after the storm."
+},
+"en|taper": {
+"c": "verb and noun",
+"t": "afunilar; vela fina",
+"s": "to narrow gradually; a thin candle",
+"d": "To become gradually thinner towards one end; as a noun, a slender candle or a gradual narrowing.",
+"e": "From Old English tapor, “candle”, probably from Latin papyrus, the reed used for wicks.",
+"x": "The road tapers into a dirt path near the farm."
+},
+"en|carol": {
+"c": "noun",
+"t": "cântico de Natal",
+"s": "a joyful song, especially at Christmas",
+"d": "A religious or popular song of joy, especially one sung at Christmas.",
+"e": "From Old French carole, a ring dance with singing, of uncertain origin.",
+"x": "Children sang a carol at the door and asked for cake."
+},
+"en|slack": {
+"c": "adjective and noun",
+"t": "frouxo; folga",
+"s": "loose; not tight",
+"d": "Not taut or held tightly; also lacking activity or care. As a noun, the loose part of a rope, or spare capacity.",
+"e": "From Old English slæc, “lax, sluggish”.",
+"x": "Give the rope some slack or it will snap."
+},
+"en|liter": {
+"c": "noun",
+"t": "litro",
+"s": "unit of volume",
+"d": "A metric unit of capacity equal to 1,000 cubic centimetres (US spelling of litre).",
+"e": "From French litre, from litron, an old French measure, ultimately from Greek lítra, a unit of weight.",
+"x": "She drinks a liter of water before noon."
+},
+"en|spear": {
+"c": "noun",
+"t": "lança",
+"s": "long pointed weapon",
+"d": "A weapon with a long shaft and a sharp tip, used for thrusting or throwing; also a pointed shoot, as of asparagus.",
+"e": "From Old English spere, of Germanic origin.",
+"x": "The fisherman lifted his spear and waited for the water to settle."
+},
+"en|burst": {
+"c": "verb and noun",
+"t": "estourar; rompante",
+"s": "to break open suddenly",
+"d": "To break apart suddenly from pressure inside; as a noun, a sudden brief outbreak, such as a burst of laughter.",
+"e": "From Old English berstan, of Germanic origin.",
+"x": "She burst into laughter in the middle of the lecture."
+},
+"en|fiend": {
+"c": "noun",
+"t": "demônio; fanático",
+"s": "evil spirit; devotee",
+"d": "An evil spirit or a very cruel person; informally, someone devoted to something, as in “a crossword fiend”.",
+"e": "From Old English fēond, “enemy”, originally a participle of a verb meaning “to hate”.",
+"x": "He is a crossword fiend and finishes them before breakfast."
+},
+"en|ounce": {
+"c": "noun",
+"t": "onça (unidade de peso)",
+"s": "unit of weight; a tiny amount",
+"d": "A unit of weight equal to about 28 grams; figuratively, a very small amount.",
+"e": "From Old French unce, from Latin uncia, “a twelfth part”.",
+"x": "There wasn’t an ounce of doubt in her voice."
+},
+"en|boast": {
+"c": "verb and noun",
+"t": "gabar-se; ostentar",
+"s": "to brag",
+"d": "To talk with too much pride about oneself; also to possess something worth being proud of.",
+"e": "From Middle English bosten, of uncertain origin.",
+"x": "The town boasts the oldest library in the region."
+},
+"en|every": {
+"c": "determiner",
+"t": "cada, todo",
+"s": "each one of a group",
+"d": "Used to refer to all the members of a group individually, without exception.",
+"e": "From Old English ǣfre ǣlc, “ever each”.",
+"x": "Every morning he writes one page, no more."
+},
+"en|skunk": {
+"c": "noun",
+"t": "cangambá",
+"s": "striped mammal with a strong smell",
+"d": "A black-and-white American mammal that sprays a foul-smelling liquid to defend itself.",
+"e": "From an Algonquian language of New England; compare Abenaki segankw.",
+"x": "A skunk wandered across the campsite and everyone froze."
+},
+"en|meter": {
+"c": "noun",
+"t": "medidor; métrica",
+"s": "measuring device; rhythm of verse",
+"d": "A device that measures and records a quantity, such as electricity used; also the rhythmic pattern of a line of poetry, and the US spelling of metre.",
+"e": "From Greek métron, “measure”, through Latin and French.",
+"x": "The poem keeps a steady meter, like footsteps on a wooden floor."
+},
+"en|fungi": {
+"c": "noun (plural)",
+"t": "fungos",
+"s": "plural of fungus",
+"d": "Organisms such as mushrooms, moulds and yeasts, which feed on organic matter and reproduce by spores.",
+"e": "Plural of Latin fungus, “mushroom”, probably related to Greek spóngos, “sponge”.",
+"x": "After the rain, fungi covered the fallen log."
+},
+"en|flame": {
+"c": "noun",
+"t": "chama",
+"s": "burning gas; passion",
+"d": "The hot glowing gas produced by something burning; figuratively, intense passion.",
+"e": "From Old French flamme, from Latin flamma.",
+"x": "She kept the candle flame steady with her hand."
+},
+"en|tense": {
+"c": "adjective and noun",
+"t": "tenso; tempo verbal",
+"s": "stretched tight; nervous; verb form",
+"d": "Stretched tight or unable to relax; as a noun, the form of a verb that shows time, such as past or present.",
+"e": "The adjective is from Latin tensus, “stretched”; the noun from Old French tens, “time”, from Latin tempus.",
+"x": "The room grew tense when the letter was read aloud."
+},
+"en|petty": {
+"c": "adjective",
+"t": "mesquinho",
+"s": "small-minded; trivial",
+"d": "Of little importance; also showing an unkind concern with small matters.",
+"e": "From French petit, “small”.",
+"x": "It was a petty argument about who had the last word."
+},
+"en|argue": {
+"c": "verb",
+"t": "discutir; argumentar",
+"s": "to disagree; to give reasons",
+"d": "To exchange opposing views, often heatedly; also to give reasons for or against something.",
+"e": "From Old French arguer, from Latin arguere, “to make clear, prove”.",
+"x": "They argue about films but never about books."
+},
+"en|glove": {
+"c": "noun",
+"t": "luva",
+"s": "covering for the hand",
+"d": "A covering for the hand with separate sections for each finger.",
+"e": "From Old English glōf.",
+"x": "She lost one glove and kept the other for a year."
+},
+"en|image": {
+"c": "noun",
+"t": "imagem",
+"s": "picture; impression",
+"d": "A representation of something, such as a picture or photo; also a mental picture, or the impression someone gives.",
+"e": "From Old French image, from Latin imago.",
+"x": "The image of the empty station stayed with him for days."
+},
+"en|dodgy": {
+"c": "adjective",
+"t": "duvidoso, suspeito",
+"s": "dishonest; unreliable",
+"d": "Informal, mainly British: dishonest or untrustworthy; also likely to fail or break.",
+"e": "From dodge + -y; dodge is of unknown origin.",
+"x": "The ladder looked dodgy, so he used the stairs."
+},
+"en|large": {
+"c": "adjective",
+"t": "grande",
+"s": "big",
+"d": "Of considerable size, extent or capacity.",
+"e": "From Old French large, “wide, generous”, from Latin largus, “abundant”.",
+"x": "A large window turned the room into a painting."
+},
+"en|pause": {
+"c": "noun and verb",
+"t": "pausa",
+"s": "a short stop",
+"d": "A temporary stop in action or speech; as a verb, to stop briefly.",
+"e": "From French pause, from Latin pausa, from Greek paûsis, “stopping”.",
+"x": "Her pause before answering said more than the answer."
+},
+"en|barre": {
+"c": "noun",
+"t": "barra (de balé); pestana",
+"s": "ballet handrail; guitar chord",
+"d": "A horizontal bar fixed to a wall, used by dancers for support during exercises; also a guitar chord in which one finger presses several strings.",
+"e": "From French barre, “bar”.",
+"x": "She stretched at the barre before the rehearsal."
+},
+"en|churn": {
+"c": "verb and noun",
+"t": "bater (nata); agitar",
+"s": "to stir violently",
+"d": "To stir milk or cream to make butter; also to move about violently or, of feelings, to be upset.",
+"e": "From Old English cyrin, of Germanic origin.",
+"x": "The sea churned against the rocks all night."
+},
+"en|diary": {
+"c": "noun",
+"t": "diário; agenda",
+"s": "daily record",
+"d": "A book in which one writes about events and thoughts day by day; also a book for appointments.",
+"e": "From Latin diarium, “daily allowance”, from dies, “day”.",
+"x": "He kept a diary of every book he finished."
+},
+"en|deity": {
+"c": "noun",
+"t": "divindade",
+"s": "a god or goddess",
+"d": "A god or goddess, or divine status or nature.",
+"e": "From Old French deite, from Latin deitas, from deus, “god”.",
+"x": "The temple honours a river deity."
+},
+"en|infer": {
+"c": "verb",
+"t": "inferir, deduzir",
+"s": "to conclude from evidence",
+"d": "To reach a conclusion from facts or reasoning rather than from explicit statements.",
+"e": "From Latin inferre, “to bring in”.",
+"x": "From her silence, he inferred the answer was no."
+},
+"en|brace": {
+"c": "verb and noun",
+"t": "preparar-se; apoio, aparelho",
+"s": "to prepare for impact; a support",
+"d": "To prepare oneself for something difficult, or to strengthen something; as a noun, a device that holds or supports, such as dental braces.",
+"e": "From Old French brace, “the two arms”, from Latin bracchia, “arms”.",
+"x": "Brace yourself: the road gets rough after the bridge."
+},
+"en|cause": {
+"c": "noun and verb",
+"t": "causa; causar",
+"s": "reason; to make happen",
+"d": "A person or thing that produces an effect; also a principle people support. As a verb, to make something happen.",
+"e": "From Latin causa, “reason, lawsuit”.",
+"x": "Fatigue was the cause of the mistake."
+},
+"en|harem": {
+"c": "noun",
+"t": "harém",
+"s": "women’s quarters",
+"d": "The separate part of a traditional Muslim household reserved for women; also the women living there.",
+"e": "From Turkish harem, from Arabic ḥaram, “forbidden, sacred place”.",
+"x": "The palace guide stopped at the entrance to the old harem."
+},
+"en|repay": {
+"c": "verb",
+"t": "reembolsar; retribuir",
+"s": "to pay back",
+"d": "To pay back money owed; also to return a favour or kindness.",
+"e": "From re- + pay, from Old French payer, from Latin pacare, “to pacify”.",
+"x": "She repaid the loan in six months."
+},
+"en|condo": {
+"c": "noun",
+"t": "apartamento em condomínio",
+"s": "condominium",
+"d": "Short for condominium: a building of individually owned apartments, or one of those apartments.",
+"e": "Shortening of condominium, from Latin con- + dominium, “ownership”.",
+"x": "They rented a small condo near the beach."
+},
+"en|chief": {
+"c": "noun and adjective",
+"t": "chefe; principal",
+"s": "leader; main",
+"d": "A leader or ruler; as an adjective, most important.",
+"e": "From Old French chief, “head”, from Latin caput.",
+"x": "Her chief concern was finishing the book."
+},
+"en|altar": {
+"c": "noun",
+"t": "altar",
+"s": "table for religious rites",
+"d": "A table or platform used in religious ceremonies, for offerings or for the Eucharist.",
+"e": "From Latin altare, perhaps related to altus, “high”.",
+"x": "Candles burned on the altar long after the service."
+},
+"en|quill": {
+"c": "noun",
+"t": "pena de escrever; espinho",
+"s": "feather pen; spine",
+"d": "A large feather, or a pen made from one; also one of the spines of a porcupine.",
+"e": "Of uncertain origin; compare Middle Low German quiele.",
+"x": "The museum displayed the quill he used to sign the treaty."
+},
+"en|serve": {
+"c": "verb",
+"t": "servir",
+"s": "to work for; to offer food",
+"d": "To perform duties for someone; to present food or drink; in tennis, to start a point.",
+"e": "From Old French servir, from Latin servire, from servus, “slave”.",
+"x": "Serve the soup hot and the bread warm."
+},
+"en|basic": {
+"c": "adjective",
+"t": "básico",
+"s": "fundamental; simple",
+"d": "Forming an essential foundation; also simple, without extras.",
+"e": "From base + -ic; base comes from Greek básis, “step, pedestal”.",
+"x": "Learn the basic chords before you try the solos."
+},
+"en|aloft": {
+"c": "adverb",
+"t": "no alto, no ar",
+"s": "up in the air",
+"d": "Up in the air or overhead; on a ship, up the mast.",
+"e": "From Old Norse á lopt, “in the air”.",
+"x": "The kite stayed aloft until sunset."
+},
+"en|detox": {
+"c": "noun",
+"t": "desintoxicação",
+"s": "removal of toxins; a break",
+"d": "A process of removing toxic substances from the body; informally, a period of abstaining from something harmful, as in “a digital detox”.",
+"e": "Shortening of detoxification, from de- + Greek toxikón, “poison for arrows”.",
+"x": "He began a social media detox on Monday."
+},
+"en|pagan": {
+"c": "noun and adjective",
+"t": "pagão",
+"s": "follower of an ancient or non-mainstream religion",
+"d": "A person holding religious beliefs other than those of the main world religions, especially of ancient polytheistic ones.",
+"e": "From Latin paganus, “villager, rustic”, from pagus, “country district”.",
+"x": "The festival mixes pagan and Christian traditions."
+},
+"en|stair": {
+"c": "noun",
+"t": "degrau; escada",
+"s": "a step",
+"d": "One of a series of steps, or a set of steps, leading from one floor to another.",
+"e": "From Old English stǣger, related to a verb meaning “to climb”.",
+"x": "She sat on the bottom stair and laced her boots."
+},
+"en|ocean": {
+"c": "noun",
+"t": "oceano",
+"s": "great body of salt water",
+"d": "The vast body of salt water that covers most of the Earth, or one of its main divisions.",
+"e": "From Greek Ōkeanós, the great river believed to encircle the world.",
+"x": "The ocean was calm enough to hear the oars."
+},
+"en|basin": {
+"c": "noun",
+"t": "bacia; pia",
+"s": "bowl; river area",
+"d": "A wide, open container for liquid; also the area drained by a river.",
+"e": "From Old French bacin, from Medieval Latin bacchinus.",
+"x": "He washed his face in the cold basin."
+},
+"en|spell": {
+"c": "noun and verb",
+"t": "feitiço; período; soletrar",
+"s": "magic words; a short period; to name letters",
+"d": "A form of words with magic power; a short period of time; as a verb, to name or write the letters of a word in order.",
+"e": "The noun is from Old English spell, “story, speech”; the verb, from Old French espeller.",
+"x": "A spell of cold weather kept us indoors."
+},
+"en|cheer": {
+"c": "noun and verb",
+"t": "aplauso; ânimo; torcer",
+"s": "shout of praise; good spirits",
+"d": "A shout of encouragement or praise; also happiness. As a verb, to shout for joy or to comfort.",
+"e": "From Old French chiere, “face”, from Late Latin cara.",
+"x": "A cheer rose from the stands when she crossed the line."
+},
+"en|linen": {
+"c": "noun",
+"t": "linho; roupa de cama",
+"s": "cloth made from flax",
+"d": "Cloth woven from flax; also household items such as sheets and tablecloths.",
+"e": "From Old English līnen, from līn, “flax”, from Latin linum.",
+"x": "The linen dried in the sun and smelled of the garden."
+},
+"en|ankle": {
+"c": "noun",
+"t": "tornozelo",
+"s": "joint between foot and leg",
+"d": "The joint connecting the foot with the leg.",
+"e": "From Old English ancleow, of Germanic origin.",
+"x": "She twisted her ankle on the cobblestones."
+},
+"en|party": {
+"c": "noun",
+"t": "festa; partido; parte",
+"s": "celebration; group",
+"d": "A social gathering for enjoyment; also a political organization, or a person or group involved in an agreement.",
+"e": "From Old French partie, “part, side”, from Latin partire, “to divide”.",
+"x": "The party ended, but the conversation on the porch went on."
+},
+"en|barge": {
+"c": "noun and verb",
+"t": "barcaça; irromper",
+"s": "flat-bottomed boat; to push in",
+"d": "A long flat-bottomed boat for carrying goods on rivers and canals; as a verb, to move forcefully or rudely.",
+"e": "From Old French barge, from Latin barca.",
+"x": "A barge loaded with sand moved slowly down the river."
+},
+"en|havoc": {
+"c": "noun",
+"t": "devastação, caos",
+"s": "widespread destruction",
+"d": "Great destruction or disorder.",
+"e": "From Anglo-Norman havok, in “cry havoc”, a signal for soldiers to begin plundering.",
+"x": "The storm wreaked havoc on the coast."
+},
+"en|avoid": {
+"c": "verb",
+"t": "evitar",
+"s": "to keep away from",
+"d": "To keep away from someone or something, or to prevent something from happening.",
+"e": "From Old French evuider, “to empty out”.",
+"x": "He avoided the main road and took the river path."
+},
+"en|fatal": {
+"c": "adjective",
+"t": "fatal",
+"s": "causing death; disastrous",
+"d": "Causing death; also leading to failure or disaster.",
+"e": "From Latin fatalis, from fatum, “fate”.",
+"x": "One fatal error ruined the experiment."
+},
+"en|plank": {
+"c": "noun",
+"t": "tábua; prancha (exercício)",
+"s": "long flat piece of wood",
+"d": "A long, thin, flat piece of timber; also an exercise holding the body straight, and a main point of a political programme.",
+"e": "From Old French planke, from Latin planca, “board”.",
+"x": "They crossed the stream on a single plank."
+},
+"en|swami": {
+"c": "noun",
+"t": "suámi, mestre hindu",
+"s": "Hindu religious teacher",
+"d": "A Hindu ascetic or religious teacher; used as a title of respect.",
+"e": "From Hindi svāmī, “master”, from Sanskrit svāmin.",
+"x": "The swami spoke softly about attention and breath."
+},
+"en|gorge": {
+"c": "noun and verb",
+"t": "desfiladeiro; empanturrar-se",
+"s": "narrow valley; to eat greedily",
+"d": "A narrow valley between hills with steep rocky walls; as a verb, to eat a large amount greedily.",
+"e": "From Old French gorge, “throat”, from Latin gurges, “whirlpool”.",
+"x": "The train crossed the gorge on an iron bridge."
+},
+"en|loose": {
+"c": "adjective",
+"t": "solto, frouxo",
+"s": "not firmly fixed",
+"d": "Not firmly or tightly fixed in place; also free from confinement, or not exact.",
+"e": "From Old Norse lauss, “free, loose”.",
+"x": "A loose page fell from the old book."
+},
+"en|leaky": {
+"c": "adjective",
+"t": "que vaza, furado",
+"s": "having a leak",
+"d": "Having a hole or crack that lets liquid or gas escape.",
+"e": "From leak + -y; leak is probably from Middle Dutch.",
+"x": "The leaky roof dripped into a bucket all winter."
+},
+"en|cubic": {
+"c": "adjective",
+"t": "cúbico",
+"s": "cube-shaped; of volume",
+"d": "Having the shape of a cube; also relating to volume, as in cubic metres, or to the third power.",
+"e": "From Greek kubikós, from kúbos, “cube, die”.",
+"x": "The tank holds two cubic metres of water."
+},
+"en|nerve": {
+"c": "noun",
+"t": "nervo; coragem",
+"s": "fibre carrying signals; courage",
+"d": "A bundle of fibres that carries impulses between the brain and the body; also courage or boldness.",
+"e": "From Latin nervus, “sinew, tendon”.",
+"x": "It took nerve to read the poem in front of everyone."
+},
+"en|greet": {
+"c": "verb",
+"t": "cumprimentar; receber",
+"s": "to welcome",
+"d": "To give a word or sign of welcome when meeting someone; also to react to something in a particular way.",
+"e": "From Old English grētan.",
+"x": "The dog greets everyone at the gate."
+},
+"en|demon": {
+"c": "noun",
+"t": "demônio",
+"s": "evil spirit",
+"d": "An evil spirit or devil; informally, a person who does something with great energy.",
+"e": "From Greek daímōn, “deity, guiding spirit”.",
+"x": "He fought his own demons in the pages of his diary."
+},
+"en|hound": {
+"c": "noun and verb",
+"t": "cão de caça; perseguir",
+"s": "hunting dog; to harass",
+"d": "A dog bred for hunting, especially by scent; as a verb, to pursue or harass persistently.",
+"e": "From Old English hund, “dog”.",
+"x": "Reporters hounded the actor for weeks."
+},
+"en|wagon": {
+"c": "noun",
+"t": "carroça; vagão",
+"s": "four-wheeled cart",
+"d": "A vehicle with four wheels for heavy loads, often pulled by horses; also a railway freight car.",
+"e": "From Dutch wagen.",
+"x": "The wagon creaked under the weight of the harvest."
+},
+"en|whisk": {
+"c": "noun and verb",
+"t": "batedor de arame; bater",
+"s": "kitchen utensil for beating",
+"d": "A utensil of wire loops for whipping eggs or cream; as a verb, to beat with it, or to take something away quickly.",
+"e": "From Middle English wisk, of Scandinavian origin.",
+"x": "Whisk the eggs until they turn pale."
+},
+"en|smart": {
+"c": "adjective",
+"t": "inteligente; elegante",
+"s": "clever; neat",
+"d": "Having quick intelligence; also neat and stylish in appearance.",
+"e": "From Old English smeart, “causing sharp pain”.",
+"x": "A smart reply is often a short one."
+},
+"en|posse": {
+"c": "noun",
+"t": "patrulha; turma",
+"s": "group with a shared aim",
+"d": "A group of people summoned by a sheriff to enforce the law; informally, a group of friends.",
+"e": "From Medieval Latin posse comitatus, “force of the county”, from Latin posse, “to be able”.",
+"x": "A posse of children followed the ice cream cart."
+},
+"en|scrub": {
+"c": "verb and noun",
+"t": "esfregar; mato rasteiro",
+"s": "to rub hard to clean; low bushes",
+"d": "To clean by rubbing hard; as a noun, land covered with low trees and bushes.",
+"e": "Probably from Middle Dutch schrobben.",
+"x": "She scrubbed the floor until it shone."
+},
+"en|grade": {
+"c": "noun",
+"t": "nota; série; grau",
+"s": "level; mark",
+"d": "A level of quality or rank; also a mark given for school work, or a year of school.",
+"e": "From French grade, from Latin gradus, “step”.",
+"x": "He got a good grade on his essay about rivers."
+},
+"en|cigar": {
+"c": "noun",
+"t": "charuto",
+"s": "rolled tobacco",
+"d": "A cylinder of tobacco rolled in tobacco leaves for smoking.",
+"e": "From Spanish cigarro, perhaps from a Mayan word for smoking.",
+"x": "The old man lit a cigar and told the story again."
+},
+"en|along": {
+"c": "preposition and adverb",
+"t": "ao longo de; junto",
+"s": "from one end towards the other",
+"d": "Moving in a constant direction on a path; also in company with others.",
+"e": "From Old English andlang, “extending, entire”.",
+"x": "We walked along the river until dark."
+},
+"en|short": {
+"c": "adjective",
+"t": "curto; baixo",
+"s": "of small length",
+"d": "Measuring a small distance from end to end, or lasting a little time; also not tall.",
+"e": "From Old English sceort.",
+"x": "A short story can hold a whole life."
+},
+"en|again": {
+"c": "adverb",
+"t": "de novo",
+"s": "once more",
+"d": "Another time; once more.",
+"e": "From Old English ongēan, “back, in return”.",
+"x": "Read the first line again, slowly."
+},
+"en|among": {
+"c": "preposition",
+"t": "entre",
+"s": "surrounded by; in a group",
+"d": "Surrounded by or in the company of; also being one member of a larger set.",
+"e": "From Old English on gemang, “in a crowd”.",
+"x": "She found the letter among the old receipts."
+},
+"en|basis": {
+"c": "noun",
+"t": "base, fundamento",
+"s": "foundation",
+"d": "The underlying support or starting point for an idea or system; also the regular way something is done, as in “on a daily basis”.",
+"e": "From Latin basis, from Greek básis, “step, pedestal”.",
+"x": "Trust is the basis of any good partnership."
+},
+"en|uncle": {
+"c": "noun",
+"t": "tio",
+"s": "brother of a parent",
+"d": "The brother of one’s father or mother, or the husband of one’s aunt.",
+"e": "From Old French oncle, from Latin avunculus, “maternal uncle”.",
+"x": "My uncle taught me to fish without saying a word."
+},
+"en|spree": {
+"c": "noun",
+"t": "farra, maratona",
+"s": "a burst of unrestrained activity",
+"d": "A short period of doing a lot of something, especially spending, eating or drinking.",
+"e": "Of unknown origin, first recorded in the late 18th century.",
+"x": "She went on a book-buying spree at the fair."
+},
+"en|honey": {
+"c": "noun",
+"t": "mel; querido",
+"s": "sweet substance made by bees",
+"d": "A sweet, sticky fluid made by bees from nectar; also a term of affection.",
+"e": "From Old English hunig.",
+"x": "A spoon of honey in the tea, and the morning softened."
+},
+"en|proxy": {
+"c": "noun",
+"t": "procurador; representante",
+"s": "someone authorised to act for another",
+"d": "The authority to represent someone else, or the person who has it; also something that stands in for another thing.",
+"e": "Contraction of Middle English procuracy, from Latin procuratio, “management”.",
+"x": "He voted by proxy while abroad."
+},
+"en|reuse": {
+"c": "verb",
+"t": "reutilizar",
+"s": "to use again",
+"d": "To use something again, for the same purpose or a new one.",
+"e": "From re-, “again”, + use, from Old French user.",
+"x": "She reuses jam jars for pencils."
+},
+"en|yield": {
+"c": "verb and noun",
+"t": "render; ceder",
+"s": "to produce; to give way",
+"d": "To produce or provide, such as crops or profit; also to give way to pressure or to traffic.",
+"e": "From Old English gieldan, “to pay”.",
+"x": "The old trees still yield sweet apples."
+},
+"en|chord": {
+"c": "noun",
+"t": "acorde; corda (geometria)",
+"s": "notes sounded together",
+"d": "A group of musical notes sounded together; in geometry, a straight line joining two points on a curve.",
+"e": "A respelling of cord, influenced by Greek khordḗ, “gut, string of a lyre”.",
+"x": "One minor chord changed the mood of the whole song."
+},
+"en|slide": {
+"c": "verb and noun",
+"t": "deslizar; escorregador; slide",
+"s": "to move smoothly",
+"d": "To move smoothly along a surface; as a noun, a playground structure for sliding, or a single image in a presentation.",
+"e": "From Old English slīdan.",
+"x": "Let the drawer slide shut on its own."
+},
+"en|birch": {
+"c": "noun",
+"t": "bétula",
+"s": "tree with pale bark",
+"d": "A slender tree with thin, peeling white or silver bark, common in northern regions.",
+"e": "From Old English bierce, of Germanic origin.",
+"x": "Birch trees lined the road like white pencil strokes."
+},
+"en|stout": {
+"c": "adjective and noun",
+"t": "robusto; cerveja escura",
+"s": "sturdy; dark beer",
+"d": "Rather heavily built; also strong and determined. As a noun, a strong dark beer.",
+"e": "From Old French estout, “brave, proud”, of Germanic origin.",
+"x": "A stout wooden door kept out the wind."
+},
+"en|taste": {
+"c": "noun and verb",
+"t": "gosto, paladar; provar",
+"s": "flavour; judgement",
+"d": "The sensation of flavour perceived in the mouth; also the ability to judge what is beautiful or fitting.",
+"e": "From Old French taster, “to touch, try”, probably from Latin taxare.",
+"x": "She has good taste in music and terrible taste in coffee."
+},
+"en|hotel": {
+"c": "noun",
+"t": "hotel",
+"s": "lodging for travellers",
+"d": "An establishment providing rooms, meals and services for travellers.",
+"e": "From French hôtel, from Old French hostel, from Latin hospitale.",
+"x": "The hotel window opened onto a quiet square."
+},
+"en|swirl": {
+"c": "verb and noun",
+"t": "redemoinho; rodopiar",
+"s": "to move in a spiral",
+"d": "To move in a twisting or spiralling pattern; as a noun, a spiral shape.",
+"e": "Probably of Low German or Dutch origin.",
+"x": "Milk swirled into the coffee like smoke."
+},
+"en|trunk": {
+"c": "noun",
+"t": "tronco; baú; porta-malas",
+"s": "main stem of a tree",
+"d": "The main woody stem of a tree; also a large storage box, an elephant’s nose, and (in the US) the luggage space of a car.",
+"e": "From Old French tronc, from Latin truncus.",
+"x": "They found old letters in the trunk in the attic."
+}
+}

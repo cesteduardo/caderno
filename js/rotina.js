@@ -645,8 +645,15 @@ function renderToday(){
       onclick: ev => { ev.preventDefault(); ev.stopPropagation(); abrirTreino(/mobilidade/i.test(t.name) ? 'mob' : treinoDoDia(viewDay)); } },
       ico('list-tree'), h('span', { text: /mobilidade/i.test(t.name) ? 'Exercícios' : 'Treino ' + treinoDoDia(viewDay).replace('mob', 'A') })) : null;
     /* tarefa com endereço (ex.: o Termo): um botão abre o site */
-    const link = !treino && /^https:\/\//.test(t.url || '') ? h('a', { class: 'task-treino', href: t.url, target: '_blank', rel: 'noopener', title: 'Abrir ' + t.url.replace(/^https:\/\/|\/$/g, ''), 'aria-label': (t.urlRotulo || 'Abrir') + ': ' + t.name,
-      onclick: ev => ev.stopPropagation() }, ico('arrow-up-right'), h('span', { text: t.urlRotulo || 'Abrir' })) : null;
+    /* o Termo do Caderno (palavra/): abre o jogo por cima, sem sair do app */
+    const jogo = !treino && t.url === 'caderno:palavra' && typeof CadernoPalavra === 'object' ? h('button', { class: 'task-treino', type: 'button', title: 'Abrir a Palavra, o jogo do dia', 'aria-label': (t.urlRotulo || 'Jogar') + ': ' + t.name,
+      onclick: ev => { ev.preventDefault(); ev.stopPropagation(); CadernoPalavra.abrir(); } }, ico('grid-2x2'), h('span', { text: t.urlRotulo || 'Jogar' })) : null;
+    /* vídeo do dia: um da playlist por dia, em ordem, voltando ao primeiro depois do último */
+    const vd = !treino && !jogo ? videoDoDia(t, viewDay) : null;
+    const video = vd ? h('a', { class: 'task-treino', href: vd.url, target: '_blank', rel: 'noopener', title: `Vídeo ${vd.n} de ${vd.total} da playlist`, 'aria-label': `${t.urlRotulo || 'Assistir'}: vídeo ${vd.n} de ${vd.total}`,
+      onclick: ev => ev.stopPropagation() }, ico('play'), h('span', { text: `${t.urlRotulo || 'Assistir'} · ${vd.n}` })) : null;
+    const link = jogo || video || (!treino && /^https:\/\//.test(t.url || '') ? h('a', { class: 'task-treino', href: t.url, target: '_blank', rel: 'noopener', title: 'Abrir ' + t.url.replace(/^https:\/\/|\/$/g, ''), 'aria-label': (t.urlRotulo || 'Abrir') + ': ' + t.name,
+      onclick: ev => ev.stopPropagation() }, ico('arrow-up-right'), h('span', { text: t.urlRotulo || 'Abrir' })) : null);
     const minFeitos = isDone && done[t.id].real ? done[t.id].min : null;
     /* a tarefa que está acontecendo agora (pela agenda): destaque e etiqueta, a ponte com o "Agora" da Agenda */
     const agoraM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
@@ -1526,3 +1533,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 /* a inicialização fica em js/app.js, depois dos outros módulos */
+
+/* Vídeo do dia (tarefa com t.playlist): o n-ésimo da playlist para o dia
+   mostrado, contando a partir de playlist.primeiro em playlist.inicio. */
+function videoDoDia(t, dia){
+  const p = t && t.playlist;
+  if (!p || !/^[\w-]+$/.test(p.id || '') || !(p.total > 0)) return null;
+  const um = k => { const [a, m, d] = k.split('-').map(Number); return Date.UTC(a, m - 1, d); };
+  const passados = Math.round((um(dia) - um(p.inicio)) / 864e5);
+  const n = ((((p.primeiro - 1) + passados) % p.total) + p.total) % p.total + 1;
+  return { n, total: p.total, url: `https://www.youtube.com/watch?list=${p.id}&index=${n}` };
+}

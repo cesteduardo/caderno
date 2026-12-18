@@ -584,6 +584,69 @@ function ajusteManha20261218d(s){
   for (const k of ['en', 'es', 'linux', 'arte']) if (sg[k]) s.perfil.sugeridas[k] = JSON.parse(JSON.stringify(sg[k]));
 }
 
+/* 18/12/2026: o Termo passa a ser a Palavra, o jogo do próprio Caderno
+   (palavra/): solo, dueto, quarteto e sexteto, em português e em inglês,
+   só com palavras de verdade. O botão Jogar abre o jogo por cima do app. */
+function ajustePalavra20261218(s){
+  const t = s.routine.find(x => /\btermo\b/i.test(x.name || ''));
+  if (t) Object.assign(t, { url: 'caderno:palavra', urlRotulo: 'Jogar' });
+}
+
+/* 18/12/2026, à noite: um devocional de Jonathan Edwards logo depois do
+   terço e um vídeo da playlist por dia (pedido do dono). O devocional entra
+   às 5h30 (10 min) e o resto da manhã anda 10 minutos; o vídeo (5 min) fica
+   às 8h20, entre o Termo e o bloco seguinte, todos os dias.
+     05:00 acordar · 05:05 Terço · 05:30 Devocional · 05:40 Espresso · 05:55 Escrita
+     06:30 Mobilidade (seg, qua, sex, dom) · Calistenia 60 (ter, qui, sáb)
+     seg  06:45 freeCodeCamp (60) · 07:50 Inglês · 08:25 Linux
+     ter/qui 07:35 Espanhol · 08:25 Linux
+     qua  06:45 EFESC (60) · 08:25 freeCodeCamp (30)
+     sex  06:45 EFESC (60) · 07:50 Inglês · 08:25 Linux (laboratório)
+     todo dia 08:10 Termo (10) · 08:20 Vídeo do dia (5)
+     seg a sex 09:00 História da arte (20)
+     sáb  08:25 História da arte (30) · 09:05 Sessão longa (90) · 10:45 Design (45)
+     dom  06:45 Leitura de um conto · 08:25 História da arte (30)
+   O vídeo segue a playlist em ordem, um por dia, a partir do 66 em 19/12;
+   depois do último (84) volta ao primeiro (videoDoDia, em rotina.js). */
+const PLAYLIST_20261218 = { id: 'PL7joaGZBv-VixZc0euvqaifGhHMa0Z2pG', total: 84, primeiro: 66, inicio: '2026-12-19' };
+const MANHA_20261218E = [
+  ['terco',    /ter[çc]o/i,            'Rezar o terço',              'fe',     25, AJ_TODOS,        '05:05'],
+  ['edwards',  /devocional/i,          'Devocional · Edwards',       'fe',     10, AJ_TODOS,        '05:30'],
+  ['espresso', /espresso|expresso/i,   'Espresso, música e pintura', 'musica', 15, AJ_TODOS,        '05:40'],
+  ['r1',       /escrita/i,             'Escrita literária',          'esc',    30, AJ_TODOS,        '05:55'],
+  ['r4',       /mobilidade/i,          'Mobilidade',                 'body',   10, [1, 3, 5, 0],    '06:30'],
+  ['r2',       /calistenia/i,          'Calistenia · força',         'body',   60, [2, 4, 6],       '06:30'],
+  ['r3',       /efe?sc/i,              'Aula da EFESC',              'esc',    60, [3, 5],          '06:45'],
+  ['r5',       /freecodecamp/i,        'Programação · freeCodeCamp', 'web',    60, [1],             '06:45'],
+  ['r5q',      /freecodecamp/i,        'Programação · freeCodeCamp', 'web',    30, [3],             '08:25'],
+  ['r7',       /ingl[êe]s/i,           'Inglês · Claude',            'en',     20, [1, 5],          '07:50'],
+  ['r11',      /espanhol/i,            'Espanhol · Claude',          'es',     20, [2, 4],          '07:35'],
+  ['linux-t',  /^linux/i,              'Linux · terminal',           'linux',  30, [1, 2, 4, 5],    '08:25'],
+  ['termo',    /\btermo\b/i,           'Termo',                      'lazer',  10, AJ_TODOS,        '08:10'],
+  ['video',    /v[íi]deo do dia/i,     'Vídeo do dia',               'fe',      5, AJ_TODOS,        '08:20'],
+  ['arte-u',   /hist[óo]ria da arte/i, 'História da arte · Claude',  'arte',   20, [...AJ_UTEIS],   '09:00'],
+  ['arte',     /hist[óo]ria da arte/i, 'História da arte · Claude',  'arte',   30, [6, 0],          '08:25'],
+  ['r8',       /sess[ãa]o longa/i,     'Programação · sessão longa', 'web',    90, [6],             '09:05'],
+  ['r9',       /design/i,              'Estudo de design',           'design', 45, [6],             '10:45'],
+  ['r12',      /conto/i,               'Leitura de um conto',        'esc',    30, [0],             '06:45'],
+];
+const TEXTO_SEMANA_20261218E = 'Acorda às 5h e a noite fica livre, para dormir cedo. Terço e um devocional de Edwards, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos, os idiomas, o Termo, um vídeo da playlist, o Linux e a história da arte, que fecham até 9h20. Sai às 10h em ponto para o Trabalho, das 10h30 às 21h30. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+function ajusteDevocional20261218(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  aplicaManha(s, MANHA_20261218E, [/escrita liter/i, /^linux/i, /ingl[êe]s/i, /espanhol/i, /hist[óo]ria da arte/i, /devocional/i, /v[íi]deo do dia/i],
+    TEXTO_SEMANA_20261218E, [TEXTO_SEMANA_20261218D, TEXTO_SEMANA_20261218C]);
+  const v = s.routine.find(t => /v[íi]deo do dia/i.test(t.name || ''));
+  if (v) Object.assign(v, { playlist: { ...PLAYLIST_20261218 }, urlRotulo: 'Assistir' });
+  /* metas e guias que citam horário */
+  for (const id of ['p-en', 'p-es', 'p-linux', 'p-arte']){
+    const novo = d.plans.find(p => p.id === id), p = (s.plans || []).find(x => x.id === id || (novo && x.area === novo.area));
+    if (!novo || !p) continue;
+    p.goal = novo.goal;
+    if (novo.guide) p.guide = JSON.parse(JSON.stringify(novo.guide));
+  }
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -600,6 +663,8 @@ const AJUSTES = [
   ['arte-uteis-2026-12-18', ajusteArteUteis20261218],
   ['manha-2026-12-18c', ajusteManha20261218c],
   ['manha-2026-12-18d', ajusteManha20261218d],
+  ['palavra-2026-12-18', ajustePalavra20261218],
+  ['devocional-2026-12-18', ajusteDevocional20261218],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */
