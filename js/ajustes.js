@@ -329,7 +329,11 @@ const MANHA_20261218 = [
   ['r11',       /espanhol/i,          'Espanhol · Claude',          'es',     20, [6],          '11:35'],
   ['r12',       /conto/i,             'Leitura de um conto',        'esc',    30, [0],          '08:00'],
 ];
-function ajusteManha20261218(s){
+/* Aplica uma manhã inteira: cada linha [id, nome procurado, nome novo, área,
+   min, dias, horário, quando?] acha a tarefa pelo id ou pelo nome (e dias) e
+   lhe dá duração, dias e horário; a que falta é criada. As tarefas cujo nome
+   bate com `sai` e que não estão na lista saem da rotina. */
+function aplicaManha(s, lista, sai, texto, textosVelhos){
   s.perfil = s.perfil || {};
   if (!(Array.isArray(s.perfil.areas) && s.perfil.areas.length)) s.perfil.areas = JSON.parse(JSON.stringify(AREAS_PADRAO));
   if (!s.perfil.areas.some(a => a.id === 'musica')) s.perfil.areas.push({ id: 'musica', name: 'Música', color: '#de4040' });
@@ -337,7 +341,7 @@ function ajusteManha20261218(s){
   const mesmosDias = (a, b) => Array.isArray(a) && a.length === b.length && b.every(d => a.includes(d));
   const cruza = (a, b) => Array.isArray(a) && a.some(d => b.includes(d));
   const usadas = new Set();
-  for (const [id, re, nome, area, min, dias, at] of MANHA_20261218){
+  for (const [id, re, nome, area, min, dias, at, when = 'manha'] of lista){
     const livre = x => !usadas.has(x) && re.test(x.name || '');
     let t = s.routine.find(x => livre(x) && x.id === id)
          || s.routine.find(x => livre(x) && mesmosDias(x.days, dias))
@@ -347,16 +351,56 @@ function ajusteManha20261218(s){
       s.routine.push(t);
     }
     usadas.add(t);
-    Object.assign(t, { min, days: [...dias], at, when: 'manha' });
+    Object.assign(t, { min, days: [...dias], at, when });
   }
-  /* a escrita de ter/qui virou a diária; outras tarefas de escrita literária sem uso saem */
-  s.routine = s.routine.filter(t => usadas.has(t) || !/escrita liter/i.test(t.name || ''));
+  s.routine = s.routine.filter(t => usadas.has(t) || !sai.some(re => re.test(t.name || '')));
   const trab = s.routine.find(x => /^\s*trabalho\b/i.test(x.name || ''));
   if (trab && !trab.at) trab.at = '10:30';
-  if (!s.perfil.textoSemana || /8h às 18h|entre 5h/.test(s.perfil.textoSemana)) s.perfil.textoSemana = TEXTO_SEMANA_20261218;
+  if (!s.perfil.textoSemana || textosVelhos.some(v => typeof v === 'string' ? s.perfil.textoSemana === v : v.test(s.perfil.textoSemana))) s.perfil.textoSemana = texto;
   s.perfil.t = Date.now();
 }
+function ajusteManha20261218(s){
+  /* a escrita de ter/qui virou a diária; outras tarefas de escrita literária sem uso saem */
+  aplicaManha(s, MANHA_20261218, [/escrita liter/i], TEXTO_SEMANA_20261218, [/8h às 18h|entre 5h/]);
+}
 const TEXTO_SEMANA_20261218 = 'Acorda às 6h30 e sai às 10h em ponto para o Trabalho, das 10h30 às 21h30. Terço, espresso com música e escrita todos os dias; depois o corpo e dois blocos de estudo, e às 9h35 a manhã fecha. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+
+/* 18/12/2026, à noite: acordar às 6h e dormir às 23h30 (pedido do dono).
+   O Linux sai da manhã e vira 20 min depois do trabalho, das 22h10 às 22h30,
+   de segunda a sexta (o laboratório deixa de existir como bloco próprio). O
+   tempo ganho vai para a calistenia (60 min) e para se arrumar: os estudos da
+   manhã fecham até 9h10, e a saída é às 10h em ponto.
+     06:00 acordar · 06:05 Terço · 06:30 Espresso e música · 06:45 Escrita (30)
+     07:20 Mobilidade (seg, qua, sex, dom) · Calistenia 60 (ter, qui, sáb)
+     seg  07:35 freeCodeCamp (60)
+     ter/qui 08:25 Inglês (15)
+     qua  07:35 EFESC (60) · 08:40 freeCodeCamp (30)
+     sex  07:35 EFESC (60)
+     sáb  08:30 Sessão longa (90) · 10:10 Design (45) · 11:00 Inglês · 11:25 Espanhol
+     dom  07:35 Leitura de um conto
+     seg a sex 22:10 Linux · terminal (20) */
+const MANHA_20261218B = [
+  ['terco',    /ter[çc]o/i,          'Rezar o terço',              'fe',     25, AJ_TODOS,     '06:05'],
+  ['espresso', /espresso|expresso/i, 'Espresso e música',          'musica', 15, AJ_TODOS,     '06:30'],
+  ['r1',       /escrita/i,           'Escrita literária',          'esc',    30, AJ_TODOS,     '06:45'],
+  ['r4',       /mobilidade/i,        'Mobilidade',                 'body',   10, [1, 3, 5, 0], '07:20'],
+  ['r2',       /calistenia/i,        'Calistenia · força',         'body',   60, [2, 4, 6],    '07:20'],
+  ['r3',       /efe?sc/i,            'Aula da EFESC',              'esc',    60, [3, 5],       '07:35'],
+  ['r5',       /freecodecamp/i,      'Programação · freeCodeCamp', 'web',    60, [1],          '07:35'],
+  ['r5q',      /freecodecamp/i,      'Programação · freeCodeCamp', 'web',    30, [3],          '08:40'],
+  ['r7',       /ingl[êe]s/i,         'Inglês · Claude',            'en',     15, [2, 4],       '08:25'],
+  ['r8',       /sess[ãa]o longa/i,   'Programação · sessão longa', 'web',    90, [6],          '08:30'],
+  ['r9',       /design/i,            'Estudo de design',           'design', 45, [6],          '10:10'],
+  ['r10',      /ingl[êe]s/i,         'Inglês · Claude',            'en',     20, [6],          '11:00'],
+  ['r11',      /espanhol/i,          'Espanhol · Claude',          'es',     20, [6],          '11:25'],
+  ['r12',      /conto/i,             'Leitura de um conto',        'esc',    30, [0],          '07:35'],
+  ['linux-t',  /^linux/i,            'Linux · terminal',           'linux',  20, AJ_UTEIS,     '22:10', 'noite'],
+];
+const TEXTO_SEMANA_20261218B = 'Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, 20 minutos de Linux. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+function ajusteManha20261218b(s){
+  /* o Linux vira um bloco só, à noite: os outros blocos de Linux saem */
+  aplicaManha(s, MANHA_20261218B, [/escrita liter/i, /^linux/i], TEXTO_SEMANA_20261218B, [/8h às 18h|entre 5h/, TEXTO_SEMANA_20261218]);
+}
 
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
@@ -366,6 +410,7 @@ const AJUSTES = [
   ['idiomas-claude-2026-12-15', ajusteIdiomasClaude20261215],
   ['linux-2026-12-15', ajusteLinux20261215],
   ['manha-2026-12-18', ajusteManha20261218],
+  ['manha-2026-12-18b', ajusteManha20261218b],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

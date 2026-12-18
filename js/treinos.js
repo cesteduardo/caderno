@@ -116,14 +116,16 @@ function abrirTreino(qual){
     if (aba === 'A' || aba === 'B'){
       const t = TREINOS[aba];
       conteudo = h('div', {},
-        h('p', { class: 'tr-lead', text: `${t.foco}. Uns 45 minutos: 5 de aquecimento e três pares de exercícios, 3 voltas cada.` }),
+        h('p', { class: 'tr-lead', text: `${t.foco}. Uma hora: 5 minutos de aquecimento, três pares de exercícios (3 voltas cada) e, para fechar, os 10 minutos de mobilidade.` }),
         h('section', { class: 'tr-bloco' }, h('h3', { text: 'Aquecimento · 5 min' }), h('ol', { class: 'tr-lista' }, TREINO_AQUECIMENTO.map(x => exercicioEl(x)))),
         ...t.pares.map((par, i) => h('section', { class: 'tr-bloco' },
           h('h3', {}, `Par ${i + 1}`, h('span', { text: 'alterne os dois · 3 voltas · 60 s entre eles' })),
-          h('ol', { class: 'tr-lista' }, par.map((x, j) => exercicioEl(x, j + 1))))));
+          h('ol', { class: 'tr-lista' }, par.map((x, j) => exercicioEl(x, j + 1))))),
+        h('section', { class: 'tr-bloco' }, h('h3', {}, 'Para fechar', h('span', { text: 'mobilidade · 10 min' })),
+          h('ol', { class: 'tr-lista' }, TREINO_MOBILIDADE.map((x, i) => exercicioEl(x, i + 1)))));
     } else if (aba === 'mob'){
       conteudo = h('div', {},
-        h('p', { class: 'tr-lead', text: 'Dez minutos, na ordem, sem pressa: um exercício emenda no outro. Nos dias sem treino de força.' }),
+        h('p', { class: 'tr-lead', text: 'Dez minutos, na ordem, sem pressa: um exercício emenda no outro. Sozinha nos dias sem treino de força e, nos outros, no fim do treino.' }),
         h('section', { class: 'tr-bloco' }, h('ol', { class: 'tr-lista' }, TREINO_MOBILIDADE.map((x, i) => exercicioEl(x, i + 1)))));
     } else {
       conteudo = h('div', {}, h('dl', { class: 'tr-regras' }, TREINO_REGRAS.map(([a, b]) => h('div', {}, h('dt', { text: a }), h('dd', { text: b })))),
