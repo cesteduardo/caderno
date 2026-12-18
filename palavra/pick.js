@@ -22,13 +22,17 @@
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return cache[k] = a;
   }
+  /* Palavras que escaparam do filtro (nomes próprios, estrangeirismos):
+     ficam fora do sorteio sem mudar a ordem das outras, nem os dias já
+     escritos. */
+  const FORA = new Set(['marte', 'guiné', 'perro', 'rasca', 'carte', 'dixie', 'sonny', 'congo', 'rhine', 'morse']);
   /* 13 palavras por dia e idioma: 1 do solo, 2 do dueto, 4 do quarteto, 6 do sexteto. */
   function dayWords(list, lang, dn) {
     const N = list.length, out = [];
     let i = dn * 13;
     while (out.length < 13) {
       const c = Math.floor(i / N), p = ((i % N) + N) % N, w = list[perm(N, lang, c)[p]];
-      if (!out.includes(w)) out.push(w);
+      if (!out.includes(w) && !FORA.has(w)) out.push(w);
       i++;
     }
     return out;

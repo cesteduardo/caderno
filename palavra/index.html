@@ -606,8 +606,10 @@ function textos() {
   $('#ajudaCorpo').innerHTML = tt.ajudaHtml();
 }
 const limpa = () => { cur = ['', '', '', '', '']; pos = 0; };
-$('#idioma').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === S.lang) return; S.lang = b.dataset.l; limpa(); grava(); textos(); desenha(); });
-$('#modos').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; S.modo = +b.dataset.m; limpa(); grava(); desenha(); });
+/* depois de um clique de mouse ou toque, o foco sai do botão: o Enter volta a ser do jogo */
+const solta = e => { if (e.detail > 0) e.target.closest('button')?.blur(); };
+$('#idioma').addEventListener('click', e => { solta(e); const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === S.lang) return; S.lang = b.dataset.l; limpa(); grava(); textos(); desenha(); });
+$('#modos').addEventListener('click', e => { solta(e); const b = e.target.closest('[data-m]'); if (!b) return; S.modo = +b.dataset.m; limpa(); grava(); desenha(); });
 $('#bAjuda').onclick = () => abre('#dAjuda');
 $('#bEst').onclick = () => estatisticas();
 $('#bAj').onclick = () => { aparencia(); abre('#dAj'); };
