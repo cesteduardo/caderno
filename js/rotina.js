@@ -494,7 +494,8 @@ async function renderPintura(){
       q.ouvir ? h('p', { class: 'pintura-ouvir' }, h('span', { text: 'Para ouvir junto' }),
         h('a', { href: q.ouvir.url, target: '_blank', rel: 'noopener', text: `${q.ouvir.t}${q.ouvir.c ? ', ' + q.ouvir.c : ''} ↗` })) : null,
       h('div', { class: 'pintura-links' },
-        h('a', { href: 'https://grbrands.com.br/paints/', target: '_blank', rel: 'noopener', text: 'Abrir o Paints ↗' }),
+        q.wikiart ? h('a', { href: q.wikiart, target: '_blank', rel: 'noopener', text: 'WikiArt ↗' })
+          : h('a', { href: 'https://grbrands.com.br/paints/', target: '_blank', rel: 'noopener', text: 'Abrir o Paints ↗' }),
         h('a', { href: q.url, target: '_blank', rel: 'noopener', text: 'Commons ↗' }),
         q.lic ? h('span', { class: 'pintura-lic', text: q.lic }) : null)));
 }
