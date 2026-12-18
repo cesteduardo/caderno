@@ -1252,21 +1252,14 @@
    "id": "p-linux",
    "area": "linux",
    "name": "Linux",
-   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Terça e quinta às 8h20 (30 min) e sexta às 8h (45 min, laboratório).",
+   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. De segunda a sexta, às 22h10, 20 min no terminal.",
    "guide": [
     [
-     "Sessão de 30 min · ter e qui",
+     "Sessão de 20 min · seg a sex, 22h10",
      [
-      "5 min: reler a nota da última sessão",
-      "20 min: um tópico da fase, praticando no terminal",
-      "5 min: anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
-     ]
-    ],
-    [
-     "Laboratório de 45 min · sex",
-     [
-      "Um problema de verdade, numa VM ou numa toolbox",
-      "Exemplos: um serviço do systemd, um timer de backup, abrir uma porta no firewalld, quebrar e consertar o boot"
+      "2 min: reler a nota da última sessão",
+      "15 min: um tópico da fase, praticando no terminal (às sextas, um problema de verdade numa VM ou toolbox)",
+      "3 min: anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
      ]
     ],
     [
@@ -1496,12 +1489,242 @@
      ]
     }
    ]
+  },
+  {
+   "id": "p-arte",
+   "area": "arte",
+   "name": "História da arte",
+   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. Sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
+   "guide": [
+    [
+     "Sessão de 30 min · sáb e dom",
+     [
+      "5 min: reler a nota da sessão anterior",
+      "20 min: o tópico da fase com o Claude, olhando as obras que ele indicar (abra cada uma, em tamanho grande)",
+      "5 min: anotar na nota “História da arte” uma obra, uma ideia e uma pergunta"
+     ]
+    ],
+    [
+     "Como pedir ao Claude",
+     [
+      "“Seja meu professor de história da arte. Hoje: <tópico>. Dê o contexto em poucas linhas, indique quatro obras-chave e me faça descrever cada uma antes de explicar.”",
+      "No fim, peça três perguntas e que ele corrija as suas respostas",
+      "Com a Pintura do dia: “O que esta obra tem do período dela? O que ela anuncia do que vem depois?”"
+     ]
+    ],
+    [
+     "Livro de apoio",
+     [
+      "A História da Arte, de E. H. Gombrich: um capítulo acompanha cada tópico, na ordem do plano"
+     ]
+    ],
+    [
+     "Regras",
+     [
+      "Olhar antes de ler: dois minutos diante da obra antes de qualquer explicação",
+      "Nomes, datas e obras que importam viram cartões no Revisar",
+      "Dúvida de atribuição ou data? Peça ao Claude a fonte e confira no museu ou na WikiArt"
+     ]
+    ]
+   ],
+   "guideTitulo": "Guia de estudo",
+   "guideSub": "Sessões, como estudar com o Claude e regras",
+   "status": "base",
+   "phases": [
+    {
+     "name": "Antiguidade · 6 sem",
+     "hours": 6,
+     "steps": [
+      {
+       "id": "p-arte-0-0",
+       "text": "Arte pré-histórica: Lascaux, Altamira e as Vênus",
+       "done": false
+      },
+      {
+       "id": "p-arte-0-1",
+       "text": "Egito: a regra da frontalidade e a arte para a eternidade",
+       "done": false
+      },
+      {
+       "id": "p-arte-0-2",
+       "text": "Grécia: do arcaico ao clássico (Partenon, Policleto, Praxíteles)",
+       "done": false
+      },
+      {
+       "id": "p-arte-0-3",
+       "text": "Helenismo e Roma: Laocoonte, retratos e Pompeia",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Idade Média · 6 sem",
+     "hours": 6,
+     "steps": [
+      {
+       "id": "p-arte-1-0",
+       "text": "Bizâncio: mosaicos de Ravena e os ícones",
+       "done": false
+      },
+      {
+       "id": "p-arte-1-1",
+       "text": "Românico: igrejas de pedra e manuscritos iluminados",
+       "done": false
+      },
+      {
+       "id": "p-arte-1-2",
+       "text": "Gótico: catedrais, vitrais e escultura (Chartres, Notre-Dame)",
+       "done": false
+      },
+      {
+       "id": "p-arte-1-3",
+       "text": "Giotto e Duccio: o fim da Idade Média na pintura",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Renascimento · 8 sem",
+     "hours": 8,
+     "steps": [
+      {
+       "id": "p-arte-2-0",
+       "text": "Florença: Brunelleschi, Masaccio, Donatello e a perspectiva",
+       "done": false
+      },
+      {
+       "id": "p-arte-2-1",
+       "text": "Alto Renascimento: Leonardo, Michelangelo e Rafael",
+       "done": false
+      },
+      {
+       "id": "p-arte-2-2",
+       "text": "Veneza: Bellini, Giorgione e Ticiano, a pintura da cor",
+       "done": false
+      },
+      {
+       "id": "p-arte-2-3",
+       "text": "Norte: Van Eyck, Bosch, Dürer e Bruegel",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Barroco e século XVIII · 6 sem",
+     "hours": 6,
+     "steps": [
+      {
+       "id": "p-arte-3-0",
+       "text": "Caravaggio e Bernini: luz, drama e movimento",
+       "done": false
+      },
+      {
+       "id": "p-arte-3-1",
+       "text": "Espanha e Flandres: Velázquez e Rubens",
+       "done": false
+      },
+      {
+       "id": "p-arte-3-2",
+       "text": "Holanda: Rembrandt, Vermeer e a pintura da vida comum",
+       "done": false
+      },
+      {
+       "id": "p-arte-3-3",
+       "text": "Rococó e Neoclassicismo: Watteau, Fragonard e David",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Século XIX · 8 sem",
+     "hours": 8,
+     "steps": [
+      {
+       "id": "p-arte-4-0",
+       "text": "Romantismo: Goya, Delacroix, Turner e Friedrich",
+       "done": false
+      },
+      {
+       "id": "p-arte-4-1",
+       "text": "Realismo: Courbet, Millet e Daumier (e Doré, ilustrador do século)",
+       "done": false
+      },
+      {
+       "id": "p-arte-4-2",
+       "text": "Impressionismo: Manet, Monet, Renoir, Degas e Morisot",
+       "done": false
+      },
+      {
+       "id": "p-arte-4-3",
+       "text": "Pós-impressionismo: Cézanne, Van Gogh, Gauguin e Seurat",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Século XX · 8 sem",
+     "hours": 8,
+     "steps": [
+      {
+       "id": "p-arte-5-0",
+       "text": "Fauvismo e Expressionismo: Matisse, Munch e Kirchner",
+       "done": false
+      },
+      {
+       "id": "p-arte-5-1",
+       "text": "Cubismo: Picasso e Braque",
+       "done": false
+      },
+      {
+       "id": "p-arte-5-2",
+       "text": "Abstração: Kandinsky, Malevich e Mondrian",
+       "done": false
+      },
+      {
+       "id": "p-arte-5-3",
+       "text": "Dadá, Surrealismo e Bauhaus: a ponte com o design",
+       "done": false
+      },
+      {
+       "id": "p-arte-5-4",
+       "text": "Depois de 1945: expressionismo abstrato, pop e minimalismo",
+       "done": false
+      }
+     ]
+    },
+    {
+     "name": "Brasil · 4 sem",
+     "hours": 4,
+     "steps": [
+      {
+       "id": "p-arte-6-0",
+       "text": "Barroco mineiro: Aleijadinho e Mestre Ataíde",
+       "done": false
+      },
+      {
+       "id": "p-arte-6-1",
+       "text": "Academia Imperial: Victor Meirelles, Pedro Américo e Almeida Júnior",
+       "done": false
+      },
+      {
+       "id": "p-arte-6-2",
+       "text": "Modernismo: Anita Malfatti, Tarsila, Di Cavalcanti e a Semana de 22",
+       "done": false
+      },
+      {
+       "id": "p-arte-6-3",
+       "text": "Portinari, o concretismo e o neoconcretismo (Lygia Clark, Hélio Oiticica)",
+       "done": false
+      }
+     ]
+    }
+   ]
   }
  ],
  "perfil": {
   "t": 1796411289849,
   "inicio": "2026-10-06",
-  "textoSemana": "Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, 20 minutos de Linux. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoSemana": "Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, 20 minutos de Linux e, no fim de semana, história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",
@@ -1781,6 +2004,34 @@
     "kind": "Referência",
     "url": "https://wiki.archlinux.org/",
     "desc": "A melhor referência de Linux que existe, útil também no Fedora."
+   },
+   {
+    "area": "arte",
+    "name": "Claude",
+    "kind": "Professor",
+    "url": "https://claude.ai/",
+    "desc": "Aulas por período, com as obras na tela: contexto, leitura guiada das imagens e perguntas no fim."
+   },
+   {
+    "area": "arte",
+    "name": "A História da Arte, de Gombrich",
+    "kind": "Livro de apoio",
+    "url": "https://pt.wikipedia.org/wiki/A_Hist%C3%B3ria_da_Arte",
+    "desc": "O clássico de E. H. Gombrich, das cavernas à arte moderna, escrito para quem começa."
+   },
+   {
+    "area": "arte",
+    "name": "Google Arts & Culture",
+    "kind": "Acervo",
+    "url": "https://artsandculture.google.com/",
+    "desc": "Obras em altíssima resolução, dos principais museus do mundo."
+   },
+   {
+    "area": "arte",
+    "name": "WikiArt",
+    "kind": "Acervo",
+    "url": "https://www.wikiart.org/pt",
+    "desc": "Obras organizadas por artista, estilo e período."
    }
   ],
   "sugeridas": {
@@ -1855,10 +2106,21 @@
    },
    "linux": {
     "name": "Linux · terminal",
+    "min": 20,
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "arte": {
+    "name": "História da arte · Claude",
     "min": 30,
     "days": [
-     2,
-     4
+     6,
+     0
     ]
    }
   },
@@ -1912,6 +2174,11 @@
     "id": "linux",
     "name": "Linux",
     "color": "#5458d6"
+   },
+   {
+    "id": "arte",
+    "name": "História da arte",
+    "color": "#a65b3a"
    }
   ]
  }

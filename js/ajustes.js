@@ -428,6 +428,46 @@ function ajusteTermo20261218(s){
   Object.assign(t, { min: 10, days: [...AJ_TODOS], at: '22:30', when: 'noite', url: 'https://term.ooo/', urlRotulo: 'Jogar' });
 }
 
+/* 18/12/2026: história da arte com o Claude, sábado e domingo à noite (pedido
+   do dono): área e plano novos (data/rotina.json, p-arte, sete fases das
+   cavernas ao modernismo brasileiro), a tarefa às 21h45 (30 min) e os
+   recursos. De carona, o plano de Linux passa a descrever o horário novo
+   (20 min às 22h10, de segunda a sexta). */
+const TEXTO_SEMANA_ARTE = 'Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, 20 minutos de Linux e, no fim de semana, história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+function ajusteArte20261218(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  const copia = o => JSON.parse(JSON.stringify(o));
+  s.perfil = s.perfil || {};
+  if (!(Array.isArray(s.perfil.areas) && s.perfil.areas.length)) s.perfil.areas = copia(AREAS_PADRAO);
+  const area = (d.perfil.areas || []).find(a => a.id === 'arte');
+  if (area && !s.perfil.areas.some(a => a.id === 'arte')) s.perfil.areas.push(copia(area));
+  s.plans = Array.isArray(s.plans) ? s.plans : [];
+  for (const id of ['p-arte', 'p-linux']){
+    const novo = d.plans.find(p => p.id === id); if (!novo) continue;
+    const i = s.plans.findIndex(p => p.id === id || p.area === novo.area);
+    if (i < 0){ s.plans.push(copia(novo)); continue; }
+    if (id === 'p-linux'){ s.plans[i].goal = novo.goal; s.plans[i].guide = copia(novo.guide); }
+  }
+  if (!s.routine.some(t => t.area === 'arte'))
+    s.routine.push({ id: s.routine.some(t => t.id === 'arte') ? uid() : 'arte', area: 'arte', name: 'História da arte · Claude', min: 30, days: [6, 0], at: '21:45', when: 'noite', notes: {} });
+  const norm = x => (x || '').toLowerCase();
+  s.perfil.recursos = Array.isArray(s.perfil.recursos) ? s.perfil.recursos : [];
+  for (const r of (d.perfil.recursos || []).filter(r => r.area === 'arte'))
+    if (!s.perfil.recursos.some(x => x.area === 'arte' && norm(x.name) === norm(r.name))) s.perfil.recursos.push(copia(r));
+  if (s.perfil.textoSemana === TEXTO_SEMANA_20261218B) s.perfil.textoSemana = TEXTO_SEMANA_ARTE;
+  s.perfil.sugeridas = { ...(s.perfil.sugeridas || {}), arte: copia(d.perfil.sugeridas.arte), linux: copia(d.perfil.sugeridas.linux) };
+  s.perfil.t = Date.now();
+}
+
+/* 18/12/2026: o café da manhã ganha a Pintura do dia (pedido do dono):
+   "Espresso e música" passa a "Espresso, música e pintura". Horário, dias,
+   duração e histórico ficam. */
+function ajusteEspressoPintura20261218(s){
+  const t = s.routine.find(x => /espresso|expresso/i.test(x.name || ''));
+  if (t) t.name = 'Espresso, música e pintura';
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -439,6 +479,8 @@ const AJUSTES = [
   ['manha-2026-12-18b', ajusteManha20261218b],
   ['calistenia-massa-2026-12-18', ajusteCalisteniaMassa20261218],
   ['termo-2026-12-18', ajusteTermo20261218],
+  ['arte-2026-12-18', ajusteArte20261218],
+  ['espresso-pintura-2026-12-18', ajusteEspressoPintura20261218],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */
