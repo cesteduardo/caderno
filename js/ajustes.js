@@ -415,6 +415,19 @@ function ajusteCalisteniaMassa20261218(s){
   p.guide = JSON.parse(JSON.stringify(novo.guide));
 }
 
+/* 18/12/2026: 10 minutos de Termo (o Wordle em português) todo dia, às
+   22h30, logo depois do Linux e uma hora antes de dormir (pedido do dono).
+   Fica numa área própria, Lazer, para não contar como estudo; a tarefa tem
+   o endereço do jogo, e o Hoje mostra o botão Jogar. */
+function ajusteTermo20261218(s){
+  s.perfil = s.perfil || {};
+  if (!(Array.isArray(s.perfil.areas) && s.perfil.areas.length)) s.perfil.areas = JSON.parse(JSON.stringify(AREAS_PADRAO));
+  if (!s.perfil.areas.some(a => a.id === 'lazer')){ s.perfil.areas.push({ id: 'lazer', name: 'Lazer', color: '#e0812b' }); s.perfil.t = Date.now(); }
+  let t = s.routine.find(x => /\btermo\b/i.test(x.name || ''));
+  if (!t){ t = { id: s.routine.some(x => x.id === 'termo') ? uid() : 'termo', area: 'lazer', name: 'Termo', notes: {} }; s.routine.push(t); }
+  Object.assign(t, { min: 10, days: [...AJ_TODOS], at: '22:30', when: 'noite', url: 'https://term.ooo/', urlRotulo: 'Jogar' });
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -425,6 +438,7 @@ const AJUSTES = [
   ['manha-2026-12-18', ajusteManha20261218],
   ['manha-2026-12-18b', ajusteManha20261218b],
   ['calistenia-massa-2026-12-18', ajusteCalisteniaMassa20261218],
+  ['termo-2026-12-18', ajusteTermo20261218],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

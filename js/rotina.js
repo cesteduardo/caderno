@@ -642,6 +642,9 @@ function renderToday(){
     const treino = t.area === 'body' && typeof abrirTreino === 'function' ? h('button', { class: 'task-treino', type: 'button', title: 'Ver os exercícios', 'aria-label': 'Ver os exercícios de ' + t.name,
       onclick: ev => { ev.preventDefault(); ev.stopPropagation(); abrirTreino(/mobilidade/i.test(t.name) ? 'mob' : treinoDoDia(viewDay)); } },
       ico('list-tree'), h('span', { text: /mobilidade/i.test(t.name) ? 'Exercícios' : 'Treino ' + treinoDoDia(viewDay).replace('mob', 'A') })) : null;
+    /* tarefa com endereço (ex.: o Termo): um botão abre o site */
+    const link = !treino && /^https:\/\//.test(t.url || '') ? h('a', { class: 'task-treino', href: t.url, target: '_blank', rel: 'noopener', title: 'Abrir ' + t.url.replace(/^https:\/\/|\/$/g, ''), 'aria-label': (t.urlRotulo || 'Abrir') + ': ' + t.name,
+      onclick: ev => ev.stopPropagation() }, ico('arrow-up-right'), h('span', { text: t.urlRotulo || 'Abrir' })) : null;
     const minFeitos = isDone && done[t.id].real ? done[t.id].min : null;
     /* a tarefa que está acontecendo agora (pela agenda): destaque e etiqueta, a ponte com o "Agora" da Agenda */
     const agoraM = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
@@ -653,7 +656,7 @@ function renderToday(){
         run ? h('span', { class: 'task-sub crono-txt', text: '' }) : note ? h('span', { class: 'task-sub', text: note }) : null,
         run ? h('i', { class: 'task-prog' }) : null),
       t.required ? h('span', { class: 'req', text: 'Obrigatório' }) : null,
-      treino,
+      treino || link,
       play,
       h('span', { class: 'task-min', text: minFeitos != null ? `${minFeitos} de ${t.min} min` : t.min + ' min', title: minFeitos != null ? 'Minutos cronometrados' : null }));
     box.addEventListener('change', () => {
