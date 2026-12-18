@@ -20,7 +20,7 @@ const AGENDA = [
 /* De onde vem a agenda: os horários das tarefas da rotina (editáveis em
    Rotina → Editar rotina), com os marcos que não são tarefa (Acordar).
    Sem nenhuma tarefa com horário, vale state.perfil.agenda ou a lista acima. */
-const MARCOS = [{ hora: '05:30', nome: 'Acordar' }];
+const MARCOS = [{ hora: '06:30', nome: 'Acordar' }];
 const somaHora = (hhmm, min) => { const t = paraMin(hhmm) + (min || 0); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 const agendaBase = () => {
   const comHora = (state.routine || []).filter(t => /^\d{1,2}:\d{2}$/.test(t.at || ''));
