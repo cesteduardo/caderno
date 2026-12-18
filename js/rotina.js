@@ -482,7 +482,8 @@ async function renderPintura(){
   box.hidden = !q; if (!q) return;
   const img = h('img', { src: q.img, alt: `${q.t}, de ${q.a}`, loading: 'lazy', decoding: 'async', width: q.w || null, height: q.h || null,
     onerror: () => fig.classList.add('sem-imagem') });
-  const fig = h('a', { class: 'pintura-fig', href: q.url, target: '_blank', rel: 'noopener', title: 'Ver a obra no Wikimedia Commons' }, img);
+  const commons = /wikimedia\.org/.test(q.url || '');
+  const fig = h('a', { class: 'pintura-fig', href: q.url, target: '_blank', rel: 'noopener', title: commons ? 'Ver a obra no Wikimedia Commons' : 'Ver a obra na WikiArt' }, img);
   box.replaceChildren(fig,
     h('div', { class: 'pintura-txt' },
       h('div', { class: 'pintura-cab' },
@@ -496,7 +497,7 @@ async function renderPintura(){
       h('div', { class: 'pintura-links' },
         q.wikiart ? h('a', { href: q.wikiart, target: '_blank', rel: 'noopener', text: 'WikiArt ↗' })
           : h('a', { href: 'https://grbrands.com.br/paints/', target: '_blank', rel: 'noopener', text: 'Abrir o Paints ↗' }),
-        h('a', { href: q.url, target: '_blank', rel: 'noopener', text: 'Commons ↗' }),
+        commons ? h('a', { href: q.url, target: '_blank', rel: 'noopener', text: 'Commons ↗' }) : null,
         q.lic ? h('span', { class: 'pintura-lic', text: q.lic }) : null)));
 }
 
