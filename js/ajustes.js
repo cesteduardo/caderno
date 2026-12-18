@@ -468,6 +468,21 @@ function ajusteEspressoPintura20261218(s){
   if (t) t.name = 'Espresso, música e pintura';
 }
 
+/* 18/12/2026: história da arte também nos dias úteis (pedido do dono): 20 min
+   às 22h45, depois do Linux e do Termo, com 25 min de folga antes de dormir.
+   O fim de semana fica como está (21h45, 30 min); meta e guia do plano
+   passam a descrever os dois ritmos. */
+const TEXTO_SEMANA_ARTE2 = 'Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, Linux, Termo e história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+function ajusteArteUteis20261218(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  if (!s.routine.some(t => t.area === 'arte' && (t.days || []).includes(1)))
+    s.routine.push({ id: s.routine.some(t => t.id === 'arte-u') ? uid() : 'arte-u', area: 'arte', name: 'História da arte · Claude', min: 20, days: [...AJ_UTEIS], at: '22:45', when: 'noite', notes: {} });
+  const novo = d.plans.find(p => p.id === 'p-arte'), p = (s.plans || []).find(x => x.id === 'p-arte' || x.area === 'arte');
+  if (novo && p){ p.goal = novo.goal; p.guide = JSON.parse(JSON.stringify(novo.guide)); }
+  if (s.perfil && [TEXTO_SEMANA_ARTE, TEXTO_SEMANA_20261218B].includes(s.perfil.textoSemana)){ s.perfil.textoSemana = TEXTO_SEMANA_ARTE2; s.perfil.t = Date.now(); }
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -481,6 +496,7 @@ const AJUSTES = [
   ['termo-2026-12-18', ajusteTermo20261218],
   ['arte-2026-12-18', ajusteArte20261218],
   ['espresso-pintura-2026-12-18', ajusteEspressoPintura20261218],
+  ['arte-uteis-2026-12-18', ajusteArteUteis20261218],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

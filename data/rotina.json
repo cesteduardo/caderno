@@ -1494,14 +1494,22 @@
    "id": "p-arte",
    "area": "arte",
    "name": "História da arte",
-   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. Sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
+   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. De segunda a sexta às 22h45 (20 min) e sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
    "guide": [
     [
-     "Sessão de 30 min · sáb e dom",
+     "Sessão de 20 min · seg a sex, 22h45",
      [
-      "5 min: reler a nota da sessão anterior",
-      "20 min: o tópico da fase com o Claude, olhando as obras que ele indicar (abra cada uma, em tamanho grande)",
-      "5 min: anotar na nota “História da arte” uma obra, uma ideia e uma pergunta"
+      "2 min: reler a nota da sessão anterior",
+      "15 min: um tópico com o Claude, olhando as obras que ele indicar",
+      "3 min: anotar uma obra, uma ideia e uma pergunta"
+     ]
+    ],
+    [
+     "Sessão de 30 min · sáb e dom, 21h45",
+     [
+      "5 min: reler a nota da semana",
+      "20 min: fechar o tópico da semana com o Claude, com perguntas no fim",
+      "5 min: anotar na nota “História da arte” o que ficou da semana"
      ]
     ],
     [
@@ -1724,7 +1732,7 @@
  "perfil": {
   "t": 1796411289849,
   "inicio": "2026-10-06",
-  "textoSemana": "Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, 20 minutos de Linux e, no fim de semana, história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoSemana": "Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, Linux, Termo e história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",
