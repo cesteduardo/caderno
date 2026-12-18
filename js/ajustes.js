@@ -483,6 +483,56 @@ function ajusteArteUteis20261218(s){
   if (s.perfil && [TEXTO_SEMANA_ARTE, TEXTO_SEMANA_20261218B].includes(s.perfil.textoSemana)){ s.perfil.textoSemana = TEXTO_SEMANA_ARTE2; s.perfil.t = Date.now(); }
 }
 
+/* 18/12/2026, à noite: acordar às 5h50; idiomas de manhã, Linux no fim de
+   semana e a noite só com história da arte e Termo (pedido do dono).
+     05:50 acordar · 05:55 Terço · 06:20 Espresso, música e pintura · 06:35 Escrita
+     07:10 Mobilidade (seg, qua, sex, dom) · Calistenia 60 (ter, qui, sáb)
+     seg  07:25 freeCodeCamp (60) · 08:30 Inglês (20)
+     ter/qui 08:15 Espanhol (20)
+     qua  07:25 EFESC (60) · 08:30 freeCodeCamp (30)
+     sex  07:25 EFESC (60) · 08:30 Inglês (20)
+     sáb  08:20 Linux (45) · 09:15 Sessão longa (90) · 10:55 Design (45)
+     dom  07:25 Leitura de um conto · 08:20 Linux (45)
+     noite: seg a sex 22:10 História da arte (20) · sáb e dom 21:45 (30) · 22:30 Termo
+   Saem o Inglês e o Espanhol de sábado (os idiomas foram para a semana). */
+const MANHA_20261218C = [
+  ['terco',    /ter[çc]o/i,          'Rezar o terço',              'fe',     25, AJ_TODOS,        '05:55'],
+  ['espresso', /espresso|expresso/i, 'Espresso, música e pintura', 'musica', 15, AJ_TODOS,        '06:20'],
+  ['r1',       /escrita/i,           'Escrita literária',          'esc',    30, AJ_TODOS,        '06:35'],
+  ['r4',       /mobilidade/i,        'Mobilidade',                 'body',   10, [1, 3, 5, 0],    '07:10'],
+  ['r2',       /calistenia/i,        'Calistenia · força',         'body',   60, [2, 4, 6],       '07:10'],
+  ['r3',       /efe?sc/i,            'Aula da EFESC',              'esc',    60, [3, 5],          '07:25'],
+  ['r5',       /freecodecamp/i,      'Programação · freeCodeCamp', 'web',    60, [1],             '07:25'],
+  ['r5q',      /freecodecamp/i,      'Programação · freeCodeCamp', 'web',    30, [3],             '08:30'],
+  ['r7',       /ingl[êe]s/i,         'Inglês · Claude',            'en',     20, [1, 5],          '08:30'],
+  ['r11',      /espanhol/i,          'Espanhol · Claude',          'es',     20, [2, 4],          '08:15'],
+  ['linux-t',  /^linux/i,            'Linux · laboratório',        'linux',  45, [6, 0],          '08:20'],
+  ['r8',       /sess[ãa]o longa/i,   'Programação · sessão longa', 'web',    90, [6],             '09:15'],
+  ['r9',       /design/i,            'Estudo de design',           'design', 45, [6],             '10:55'],
+  ['r12',      /conto/i,             'Leitura de um conto',        'esc',    30, [0],             '07:25'],
+  ['arte-u',   /hist[óo]ria da arte/i, 'História da arte · Claude', 'arte',  20, [...AJ_UTEIS],   '22:10', 'noite'],
+  ['arte',     /hist[óo]ria da arte/i, 'História da arte · Claude', 'arte',  30, [6, 0],          '21:45', 'noite'],
+];
+const TEXTO_SEMANA_20261218C = 'Acorda às 5h50, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos e os idiomas, que fecham até 9h. À noite, só história da arte e Termo. No fim de semana, Linux e a sessão longa. Constância por anos vale mais que intensidade por semanas.';
+function ajusteManha20261218c(s){
+  const d = ROTINA_DADOS;
+  if (!d || !Array.isArray(d.plans)) throw new Error('data/rotina.json ainda não carregou');
+  aplicaManha(s, MANHA_20261218C, [/escrita liter/i, /^linux/i, /ingl[êe]s/i, /espanhol/i, /hist[óo]ria da arte/i],
+    TEXTO_SEMANA_20261218C, [/8h às 18h|entre 5h/, TEXTO_SEMANA_20261218, TEXTO_SEMANA_20261218B, TEXTO_SEMANA_ARTE, TEXTO_SEMANA_ARTE2]);
+  const lx = s.routine.find(t => /^linux/i.test(t.name || ''));
+  if (lx) lx.name = 'Linux · laboratório';                      // 45 min: tópico e laboratório
+  /* metas e guias que citam horário */
+  for (const id of ['p-en', 'p-es', 'p-linux', 'p-arte']){
+    const novo = d.plans.find(p => p.id === id), p = (s.plans || []).find(x => x.id === id || (novo && x.area === novo.area));
+    if (!novo || !p) continue;
+    p.goal = novo.goal;
+    if (novo.guide) p.guide = JSON.parse(JSON.stringify(novo.guide));
+  }
+  const sg = d.perfil && d.perfil.sugeridas || {};
+  s.perfil.sugeridas = { ...(s.perfil.sugeridas || {}) };
+  for (const k of ['en', 'es', 'linux']) if (sg[k]) s.perfil.sugeridas[k] = JSON.parse(JSON.stringify(sg[k]));
+}
+
 const AJUSTES = [
   ['manha-2026-11-27', ajusteManha20261127],
   ['rotina-2026-12-06', ajusteRotina20261206],
@@ -497,6 +547,7 @@ const AJUSTES = [
   ['arte-2026-12-18', ajusteArte20261218],
   ['espresso-pintura-2026-12-18', ajusteEspressoPintura20261218],
   ['arte-uteis-2026-12-18', ajusteArteUteis20261218],
+  ['manha-2026-12-18c', ajusteManha20261218c],
 ];
 
 /* Aplica no estado s o que ainda não foi aplicado; diz se mudou algo */

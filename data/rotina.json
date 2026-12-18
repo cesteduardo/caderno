@@ -809,7 +809,7 @@
    "id": "p-en",
    "area": "en",
    "name": "Inglês",
-   "goal": "Manter o contato: 15 min em duas noites e 20 min no sábado. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
+   "goal": "Manter o contato: 20 min de manhã, segunda e sexta às 8h30. Comece pelo teste de nível: as fases que você já domina podem ser marcadas de cara.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1002,7 +1002,7 @@
    "id": "p-es",
    "area": "es",
    "name": "Espanhol",
-   "goal": "Manter contato aos sábados, aproveitando a proximidade com o português.",
+   "goal": "Manter o contato: 20 min de manhã, terça e quinta às 8h15, aproveitando a proximidade com o português.",
    "guide": null,
    "status": "manutencao",
    "phases": [
@@ -1252,14 +1252,15 @@
    "id": "p-linux",
    "area": "linux",
    "name": "Linux",
-   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. De segunda a sexta, às 22h10, 20 min no terminal.",
+   "goal": "Do usuário ao power user: entender e administrar o Fedora como quem trabalha com Linux, com os objetivos do RHCSA (a certificação de administrador da Red Hat) como rumo. Sábado e domingo às 8h20, 45 min: um tópico e um laboratório.",
    "guide": [
     [
-     "Sessão de 20 min · seg a sex, 22h10",
+     "Sessão de 45 min · sáb e dom, 8h20",
      [
-      "2 min: reler a nota da última sessão",
-      "15 min: um tópico da fase, praticando no terminal (às sextas, um problema de verdade numa VM ou toolbox)",
-      "3 min: anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
+      "5 min: reler a nota da última sessão",
+      "25 min: um tópico da fase, praticando no terminal",
+      "15 min: laboratório, um problema de verdade numa VM ou toolbox (um serviço do systemd, um timer de backup, uma porta no firewalld, quebrar e consertar o boot)",
+      "No fim, anotar na nota “Linux” os comandos que valeram; o que precisar decorar vira cartão no Revisar"
      ]
     ],
     [
@@ -1494,10 +1495,10 @@
    "id": "p-arte",
    "area": "arte",
    "name": "História da arte",
-   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. De segunda a sexta às 22h45 (20 min) e sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
+   "goal": "Atravessar a história da arte das cavernas ao século XX, um período por vez, com o Claude como professor e as obras na tela. De segunda a sexta às 22h10 (20 min) e sábado e domingo às 21h45 (30 min). A Pintura do dia vira exercício de olhar.",
    "guide": [
     [
-     "Sessão de 20 min · seg a sex, 22h45",
+     "Sessão de 20 min · seg a sex, 22h10",
      [
       "2 min: reler a nota da sessão anterior",
       "15 min: um tópico com o Claude, olhando as obras que ele indicar",
@@ -1732,7 +1733,7 @@
  "perfil": {
   "t": 1796411289849,
   "inicio": "2026-10-06",
-  "textoSemana": "Acorda às 6h, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo e os estudos, que fecham até 9h10. Na volta, Linux, Termo e história da arte. Sábado com a sessão longa. Constância por anos vale mais que intensidade por semanas.",
+  "textoSemana": "Acorda às 5h50, sai às 10h em ponto para o Trabalho, das 10h30 às 21h30, e dorme às 23h30. Terço, espresso com música e pintura e escrita todos os dias; depois o corpo, os estudos e os idiomas, que fecham até 9h. À noite, só história da arte e Termo. No fim de semana, Linux e a sessão longa. Constância por anos vale mais que intensidade por semanas.",
   "textoRecursos": "Poucos recursos, bem escolhidos. Os canais são em inglês, então também contam como prática de escuta.",
   "conselho": {
    "rotulo": "Idiomas",
@@ -2080,12 +2081,12 @@
    },
    "en": {
     "name": "Inglês · Claude",
-    "min": 15,
+    "min": 20,
     "days": [
-     2,
-     4
+     1,
+     5
     ],
-    "when": "noite"
+    "when": "manha"
    },
    "zh": {
     "name": "Chinês · Claude",
@@ -2099,8 +2100,10 @@
     "name": "Espanhol · Claude",
     "min": 20,
     "days": [
-     6
-    ]
+     2,
+     4
+    ],
+    "when": "manha"
    },
    "body": {
     "name": "Calistenia · força",
@@ -2113,14 +2116,11 @@
     "when": "manha"
    },
    "linux": {
-    "name": "Linux · terminal",
-    "min": 20,
+    "name": "Linux · laboratório",
+    "min": 45,
     "days": [
-     1,
-     2,
-     3,
-     4,
-     5
+     6,
+     0
     ]
    },
    "arte": {
