@@ -140,6 +140,9 @@ estão.
     21 de dez” embaixo (com o ano, se for de outro). Sai do Continuar lendo; reler
     não tira a marca, “Ler de novo” tira. A busca acha os dois.
   - Marcações em 6 cores e 4 estilos (marca-texto, sublinhado, ondulado, tachado).
+    Com o mouse, clicar numa palavra a seleciona e abre o menu de marcar (o
+    clique não vira a página: setas e roda viram); no celular, tocar nas
+    laterais vira e segurar seleciona (`palavraEm`, em `js/leitor.js`).
     O menu de marcar aparece assim que o dedo ou o mouse solta a seleção (com
     as alças do celular ou Shift+setas, depois de 260 ms sem mudança).
     Marcar por cima de marcações existentes junta tudo numa só, com a cor e o

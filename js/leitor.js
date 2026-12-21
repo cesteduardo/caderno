@@ -909,7 +909,7 @@ function panelAa(){
     pdf ? campo('Página', seg('Página', [['rolar', 'Rolagem'], ['uma', 'Uma por vez']], RS.pdfPagina || 'rolar', v => { RS.pdfPagina = v; }))
         : campo('Página', seg('Página', [['pagina', 'Uma'], ['dupla', 'Duas'], ['rolar', 'Rolagem']], RS.layout, v => { RS.layout = v; })),
     umaPorVez ? campo('Virar', seg('Passagem das páginas', [['deslizar', 'Deslizar'], ['esmaecer', 'Esmaecer'], ['direto', 'Direto']], passagem(), v => { RS.passagem = v; })) : null,
-    umaPorVez ? dica(!pdf && RS.layout === 'dupla' ? 'Duas páginas só em tela larga; no celular continua uma.' : 'Vire tocando nas laterais, arrastando ou com as setas.') : null,
+    umaPorVez ? dica(!pdf && RS.layout === 'dupla' ? 'Duas páginas só em tela larga; no celular continua uma.' : (matchMedia('(pointer: fine)').matches ? 'Vire com as setas ou a roda do mouse; clicar numa palavra a seleciona para marcar.' : 'Vire tocando nas laterais ou arrastando; segure numa palavra para marcar.')) : null,
     /* 5. tela */
     chave('Manter a tela acesa', 'Enquanto o livro estiver aberto', RS.awake, v => { RS.awake = v; }, v => wantAwake(v)),
     /* ritmo de leitura: de onde vem o tempo que falta */
@@ -1142,6 +1142,48 @@ function trFollow(){
   clearTimeout(trFollow.t); trFollow.t = setTimeout(() => { if (RD.tr) rdRefresh('tr'); }, 500);
 }
 
+/* Palavra sob o ponto (x, y) de um documento, como um Range; null se o
+   ponto cai em espaço vazio (margem, entre parágrafos) ou em pontuação. */
+const segPalavra = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('pt', { granularity: 'word' }) : null;
+function palavraEm(doc, x, y){
+  let node = null, off = 0;
+  if (doc.caretRangeFromPoint){ const r = doc.caretRangeFromPoint(x, y); if (r){ node = r.startContainer; off = r.startOffset; } }
+  else if (doc.caretPositionFromPoint){ const p = doc.caretPositionFromPoint(x, y); if (p){ node = p.offsetNode; off = p.offset; } }
+  if (!node || node.nodeType !== 3) return null;
+  const t = node.data;
+  /* o cursor fica antes ou depois da letra clicada: confere qual das duas está sob o ponto */
+  const sob = i => {
+    if (i < 0 || i >= t.length) return false;
+    const q = doc.createRange(); q.setStart(node, i); q.setEnd(node, i + 1);
+    for (const rc of q.getClientRects()) if (x >= rc.left - 1 && x <= rc.right + 1 && y >= rc.top - 2 && y <= rc.bottom + 2) return true;
+    return false;
+  };
+  const i = sob(off) ? off : sob(off - 1) ? off - 1 : -1;
+  if (i < 0) return null;
+  let a = -1, z = -1;
+  if (segPalavra){
+    for (const s of segPalavra.segment(t)) if (i >= s.index && i < s.index + s.segment.length){ if (s.isWordLike){ a = s.index; z = s.index + s.segment.length; } break; }
+  } else {
+    const L = /[\p{L}\p{N}'’-]/u;
+    if (L.test(t[i])){ a = i; z = i + 1; while (a > 0 && L.test(t[a - 1])) a--; while (z < t.length && L.test(t[z])) z++; }
+  }
+  if (a < 0) return null;
+  const r = doc.createRange(); r.setStart(node, a); r.setEnd(node, z);
+  return r;
+}
+/* Com o mouse, clicar numa palavra a seleciona e abre o menu de marcar; o
+   clique não vira a página (para isso há as setas e a roda). No celular,
+   tocar nas laterais continua virando, e segurar continua selecionando. */
+function cliqueNaPalavra(e, doc, aoSelecionar){
+  if (e.pointerType ? e.pointerType !== 'mouse' : rdPonteiro !== 'mouse') return false;
+  const r = palavraEm(doc, e.clientX, e.clientY);
+  if (r){ const s = doc.getSelection(); s.removeAllRanges(); s.addRange(r); aoSelecionar(); return true; }
+  if (!selbar.el.hidden) selbar.hide();
+  return true;                                  // espaço vazio com o mouse: não vira a página
+}
+let rdPonteiro = '';
+addEventListener('pointerdown', e => { rdPonteiro = e.pointerType; }, true);
+
 /* ---------- toques, gestos e teclado (comuns) ---------- */
 function stageInput(stage, eng){
   let sx = 0, sy = 0, st = 0;
@@ -1163,6 +1205,7 @@ function stageInput(stage, eng){
     if (m){ const x = getI('hl', m.dataset.h); if (x){ selbar.show(m.getBoundingClientRect(), hlActions(x)); return; } }
     const ph = eng.hitHl && eng.hitHl(e);
     if (ph){ selbar.show(ph[1] ? ph[1].getBoundingClientRect() : { left: e.clientX, top: e.clientY, bottom: e.clientY, width: 0 }, hlActions(ph[0])); return; }
+    if (cliqueNaPalavra(e, document, () => eng.onSelect())) return;
     if (!selbar.el.hidden){ selbar.hide(); return; }
     if (!eng.paged){ toggleChrome(); return; }
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
