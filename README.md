@@ -143,6 +143,10 @@ estão.
     Com o mouse, clicar numa palavra a seleciona e abre o menu de marcar (o
     clique não vira a página: setas e roda viram); no celular, tocar nas
     laterais vira e segurar seleciona (`palavraEm`, em `js/leitor.js`).
+    **Caneta** (barra do leitor, tecla M; ideia do Readest): ligada, o trecho
+    é marcado assim que a seleção termina, com a última cor e o último estilo,
+    sem menu; a bolinha no botão mostra a cor. Ajuste pelas alças ou pelo
+    teclado mostra o menu, e clicar numa marcação abre as opções dela.
     O menu de marcar aparece assim que o dedo ou o mouse solta a seleção (com
     as alças do celular ou Shift+setas, depois de 260 ms sem mudança).
     Marcar por cima de marcações existentes junta tudo numa só, com a cor e o

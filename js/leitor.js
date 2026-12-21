@@ -209,6 +209,38 @@ const RD = { book: null, eng: null, el: $('#reader'), chromeTimer: 0 };
 function rdFerr(id, icone, rotulo, titulo, acao){
   return h('button', { class: 'rd-ferr', type: 'button', id, title: titulo, 'aria-label': rotulo, onclick: acao }, ico(icone), h('span', { class: 'rot', text: rotulo }));
 }
+/* Caneta (ideia do Readest, “Instant highlight”): ligada, o trecho é
+   marcado assim que a seleção termina (ao soltar o dedo ou o mouse, ou ao
+   clicar numa palavra), com a última cor e o último estilo, sem menu.
+   Ajuste pelas alças ou pelo teclado mostra o menu de sempre, para nada
+   ser marcado no meio do ajuste. Clicar numa marcação continua abrindo as
+   opções dela. Tecla M liga e desliga. */
+function canetaBtn(){
+  const b = rdFerr('rdBcaneta', 'pencil', 'Caneta', 'Caneta: marca o trecho assim que você termina de selecionar, com a última cor (tecla M)', () => canetaTroca());
+  b.setAttribute('aria-pressed', String(!!RS.caneta));
+  b.append(h('i', { class: 'caneta-cor dot-' + (PEN.color || 'am'), 'aria-hidden': 'true' }));
+  return b;
+}
+function canetaTroca(){
+  RS.caneta = !RS.caneta; saveRS();
+  const b = $('#rdBcaneta'); if (b) b.replaceWith(canetaBtn());
+  toast(RS.caneta ? 'Caneta ligada: selecione e o trecho fica marcado.' : 'Caneta desligada: selecionar mostra o menu.');
+}
+/* Os motores chamam isto ao terminar uma seleção, no lugar do menu direto */
+function mostraSelecao(rect, base){
+  if (RS.caneta && RD.soltou){
+    RD.marcouEm = Date.now();
+    const x = base.make(PEN.color, PEN.style);
+    getSelection().removeAllRanges(); RD.eng && RD.eng.deselect && RD.eng.deselect();
+    selbar.hide();
+    setTimeout(() => rdRefresh('hl'), 0);
+    const b = $('#rdBcaneta'); if (b) b.replaceWith(canetaBtn());
+    return x;
+  }
+  selbar.show(rect, selActions(base));
+}
+/* seleção terminada por um gesto (soltar, clique na palavra): a Caneta pode agir */
+function soltou(fn){ RD.soltou = true; try { fn(); } finally { RD.soltou = false; } }
 function buildReader(){
   const el = RD.el;
   el.replaceChildren(
@@ -220,6 +252,7 @@ function buildReader(){
         rdFerr('rdBtoc', 'list-tree', 'Sumário', 'Sumário', () => lado('toc')),
         rdFerr('rdBhl', 'highlighter', 'Marcações', 'Marcações e notas do livro', () => lado('hl')),
         rdFerr('rdBbusca', 'search', 'Buscar', 'Buscar no livro (Ctrl+F)', () => lado('busca')),
+        canetaBtn(),
         h('span', { class: 'rd-sep', 'aria-hidden': 'true' }),
         /* OCR: só nos PDFs; o ícone acende quando a página na tela é escaneada e ainda não foi lida */
         h('button', { class: 'rd-ferr', type: 'button', id: 'rdBocr', hidden: true, title: 'Reconhecer o texto (OCR)', 'aria-label': 'OCR', onclick: () => RD.eng && RD.eng.menuOcr && RD.eng.menuOcr() }, ico('scan-text'), h('span', { class: 'rot', text: 'OCR' })),
@@ -1176,8 +1209,9 @@ function palavraEm(doc, x, y){
    tocar nas laterais continua virando, e segurar continua selecionando. */
 function cliqueNaPalavra(e, doc, aoSelecionar){
   if (e.pointerType ? e.pointerType !== 'mouse' : rdPonteiro !== 'mouse') return false;
+  if (Date.now() - (RD.marcouEm || 0) < 500) return true;     // o clique que fecha um arraste já marcado pela Caneta
   const r = palavraEm(doc, e.clientX, e.clientY);
-  if (r){ const s = doc.getSelection(); s.removeAllRanges(); s.addRange(r); aoSelecionar(); return true; }
+  if (r){ const s = doc.getSelection(); s.removeAllRanges(); s.addRange(r); soltou(aoSelecionar); return true; }
   if (!selbar.el.hidden) selbar.hide();
   return true;                                  // espaço vazio com o mouse: não vira a página
 }
@@ -1217,6 +1251,7 @@ function rdTecla(e){
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'f'){ e.preventDefault(); lado('busca', RD.lado === 'busca'); setTimeout(() => $('#rdLado input[type=search]')?.focus(), 30); return; }
   if (e.key === 'Escape'){ if (RD.el.classList.contains('cheia')) telaCheia(false); else if (RD.aa || RD.folha) popLayer(); else if (RD.lado) ladoFechar(); else if (RD.tr) trFechar(); return; }
   if (rdSobreposto()) return;
+  if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); canetaTroca(); return; }
   if (['ArrowRight', 'PageDown', ' '].includes(e.key) && (RD.eng.paged || (RD.eng.scroll && e.key !== 'ArrowRight'))){ e.preventDefault(); RD.eng.next(); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key) && (RD.eng.paged || (RD.eng.scroll && e.key !== 'ArrowLeft'))){ e.preventDefault(); RD.eng.prev(); }
 }
@@ -1234,7 +1269,7 @@ document.addEventListener('pointerup', e => {
   if (!RD.eng || RD.eng === FolioEngine) return;           // o EPUB cuida disso dentro do capítulo
   if (!(e.target.closest && e.target.closest('#rdStage'))) return;   // só no texto: tocar no menu não o redesenha
   clearTimeout(selT);
-  selT = setTimeout(() => RD.eng && RD.eng.onSelect(), 0);
+  selT = setTimeout(() => RD.eng && soltou(() => RD.eng.onSelect()), 0);
 });
 
 /* =====================================================================
@@ -1499,7 +1534,7 @@ const FlowEngine = {
     const rects = r.getClientRects(), last = rects[rects.length - 1] || r.getBoundingClientRect();
     const overlaps = hlOf(this.b.id).filter(x => x.s === this.sec && x.a < b && x.b > a);
     const ch = this.chapter(this.sec, a);
-    selbar.show(last, selActions({ text, texto: textoLimpo(s), ref: { chap: ch && ch.l }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(a, b),
+    mostraSelecao(last, ({ text, texto: textoLimpo(s), ref: { chap: ch && ch.l }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(a, b),
       make: (color, style) => {
         if (overlaps.length){
           /* junta com as que encosta: o trecho vai do começo mais cedo ao fim mais tarde */

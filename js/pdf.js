@@ -676,7 +676,7 @@ const PdfEngine = {
     const overlaps = hlOf(this.b.id).filter(x => x.page === n && x.rects.some(q => rects.some(p => meets(p, q))));
     /* contexto para o tradutor: os parágrafos da página (do PDF ou do OCR) */
     const ctx = (this.paras[n] || []).join('\n\n').slice(0, 4000);
-    selbar.show(last, selActions({ text, texto: textoLimpo(s), ref: { page: n }, overlaps, ctx, erase: () => removeHls(overlaps),
+    mostraSelecao(last, ({ text, texto: textoLimpo(s), ref: { page: n }, overlaps, ctx, erase: () => removeHls(overlaps),
       make: (color, style) => {
         /* No PDF o trecho é um conjunto de retângulos: dá para juntar com
            segurança quando a seleção nova cobre as antigas (fica a nova) ou

@@ -213,7 +213,7 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
     doc.addEventListener('keydown', rdTecla);
     /* menu de marcar: na hora ao soltar o dedo ou o mouse; com as alças ou o teclado, após 260 ms de calma */
     doc.addEventListener('selectionchange', () => { clearTimeout(this.selT); this.selT = setTimeout(() => this.onSelect(doc, index), 260); });
-    doc.addEventListener('pointerup', () => { clearTimeout(this.selT); this.selT = setTimeout(() => this.onSelect(doc, index), 0); });
+    doc.addEventListener('pointerup', () => { clearTimeout(this.selT); this.selT = setTimeout(() => soltou(() => this.onSelect(doc, index)), 0); });
     doc.addEventListener('pointerdown', e => { rdPonteiro = e.pointerType; }, true);   // o clique dentro do capítulo também diz se foi mouse
     doc.addEventListener('click', e => this.onClick(e, doc, index));
     doc.addEventListener('copy', copiaLimpa);     // Ctrl+C e o Copiar do sistema saem com os parágrafos
@@ -222,9 +222,16 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
     doc.addEventListener('touchmove', e => this.toqueMove(e), { passive: true });
     doc.addEventListener('touchend', e => this.toqueFim(e), { passive: true });
   },
+  /* O foliate pode disparar várias “relocate” seguidas numa virada (cada
+     passo do arraste, cada ajuste): só a última de cada quadro atualiza o
+     rodapé, a posição guardada e a tradução (ideia do Readest). */
   onRelocate(d){
     if (!this.loc && this.view) requestAnimationFrame(() => this.view && this.view.classList.remove('chegando'));
     this.loc = d;
+    this.relocPend = d;
+    if (!this.relocRaf) this.relocRaf = requestAnimationFrame(() => { this.relocRaf = 0; const x = this.relocPend; this.relocPend = null; if (x && this.view) this.aplicaRelocate(x); });
+  },
+  aplicaRelocate(d){
     const [rot, tit] = this.rodape(d);
     savePos({ cfi: d.cfi }, d.fraction || 0, rot, tit);
     const chap = $('#rdChap'); if (chap) chap.textContent = (d.tocItem && d.tocItem.label || '').replace(/\s+/g, ' ').trim();
@@ -454,7 +461,7 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
       return a && antes(a.startContainer, a.startOffset, r.endContainer, r.endOffset) && antes(r.startContainer, r.startOffset, a.endContainer, a.endOffset);
     });
     const sel = r.cloneRange();
-    selbar.show(this.telaRect(r, doc), selActions({ text, texto: textoLimpo(s), ref: { chap: this.capDe(i, sel) }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(i, doc, sel, overlaps),
+    mostraSelecao(this.telaRect(r, doc), ({ text, texto: textoLimpo(s), ref: { chap: this.capDe(i, sel) }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(i, doc, sel, overlaps),
       make: (color, style) => {
         const velhas = overlaps.filter(x => this.faixa(x, doc));
         if (velhas.length){

@@ -251,6 +251,10 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .rd-ferr:hover,.rd-btn:hover{color:var(--rd-ink);background:var(--rd-pre)}
 .rd-ferr:active,.rd-btn:active{transform:scale(.95)}
 .rd-ferr[aria-pressed="true"]{color:var(--acento);background:color-mix(in srgb,var(--acento) 12%,transparent)}
+/* Caneta: a bolinha mostra a cor que vai marcar */
+#rdBcaneta{position:relative}
+#rdBcaneta .caneta-cor{position:absolute;background:var(--hc);left:21px;top:7px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px var(--rd-bg)}
+#rdBcaneta[aria-pressed="false"] .caneta-cor{display:none}
 .rd-voltar{padding-left:3px}
 .ico-aa{font:600 17px/1 "Inter",sans-serif;letter-spacing:-.03em}
 .rd-aa-btn{padding:0 9px}
