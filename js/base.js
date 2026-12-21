@@ -81,6 +81,28 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) grava
 
 const live = col => Object.values(E[col]).filter(x => !x.del);
 const getI = (col, id) => { const x = E[col][id]; return x && !x.del ? x : null; };
+/* Scripts que só fazem falta em certas horas carregam quando chamados
+   (uma vez só, na ordem pedida). O motor de leitura (EPUB, PDF e tradução,
+   ~85 KB) só serve com um livro aberto: carrega ao abrir ou importar um
+   livro e, de folga, alguns segundos depois de o Caderno abrir, para o
+   primeiro livro abrir na hora sem pesar na abertura do app. */
+const scriptsP = {};
+function carregaScript(src){
+  return scriptsP[src] ||= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false;
+    s.onload = () => res();
+    s.onerror = () => { delete scriptsP[src]; s.remove(); rej(new Error('não carregou ' + src)); };
+    document.head.append(s);
+  });
+}
+const MOTOR_LEITURA = ['js/folio.js', 'js/pdf.js', 'js/traduzir.js'];
+const carregaMotor = () => Promise.all(MOTOR_LEITURA.map(carregaScript));
+addEventListener('load', () => setTimeout(() => {
+  const vai = () => carregaMotor().catch(() => {});
+  'requestIdleCallback' in window ? requestIdleCallback(vai, { timeout: 10000 }) : vai();
+}, 4000));
+
 /* hlVer muda a cada marcação gravada ou apagada: o índice de marcações
    por livro (hlOf, em leitor.js) só se refaz quando ele muda */
 let hlVer = 0;

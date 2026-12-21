@@ -276,6 +276,8 @@ async function openBook(id){
       [{ label: 'Fechar' }, nuvem ? null : { label: 'Abrir Ajustes', onclick: () => go('ajustes', 'sync') }, { label: 'Escolher arquivo', primary: true, onclick: () => $('#bookFile').click() }].filter(Boolean));
     return;
   }
+  try { await carregaMotor(); }
+  catch (e) { toast('Não consegui carregar o leitor. Confira a internet e tente de novo.', 'Tentar de novo', () => openBook(id)); return; }
   RD.book = b;
   buildReader();
   applyRS();

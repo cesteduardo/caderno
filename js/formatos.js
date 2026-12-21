@@ -426,7 +426,7 @@ async function importBook(file, onStep){
   let folio = false;
   if (kind === 'PDF') r = await parsePdf(file);
   else if (kind === 'ZIP' || kind === 'MOBI' || kind === 'FB2'){
-    try { r = await folioInfo(file); folio = true; }
+    try { await carregaMotor(); r = await folioInfo(file); folio = true; }
     catch (e) {
       console.warn('foliate não leu', e);
       if (kind !== 'ZIP') throw new Error('não consegui ler este ' + (kind === 'MOBI' ? 'MOBI/AZW3' : 'FB2') + '.');

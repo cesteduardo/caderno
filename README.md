@@ -24,7 +24,12 @@ e sincroniza em até 90 s, ou na hora ao fechar o livro ou sair do app; antes
 cada página virada fazia uma sincronização completa, com um commit no
 `caderno-dados`. O compactador (JSZip) só carrega ao importar EPUB no leitor
 antigo ou exportar as notas. A Pintura do dia lê o acervo em blocos de 50
-(`data/pinturas/`, gerados por `tools/pinturas.py`): ~35 KB por dia, não 307 KB.
+(`data/pinturas/`, gerados por `tools/pinturas.py`): ~35 KB por dia, não 307 KB. O motor de
+leitura (`js/folio.js`, `js/pdf.js`, `js/traduzir.js`, ~85 KB) não entra na
+abertura: carrega ao abrir ou importar um livro (`carregaMotor`, em `js/base.js`)
+e, de folga, uns segundos depois de o Caderno abrir. Os outros arquivos ficam
+na abertura porque se chamam entre si (o Hoje usa agenda, treinos e discoteca;
+aulas, revisão e notas se usam umas às outras).
 
 **Caderno pessoal.** Desde 27/11/2026 o Caderno é de uso só do dono: o link não
 é divulgado e ninguém mais usa o app. O repositório continua público (por causa
