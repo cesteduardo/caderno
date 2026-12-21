@@ -19,6 +19,13 @@ botões têm uma altura só (`--ctl`, 40 px), seletores e buscas no mesmo desenh
 (seta e lupa finas), e o leitor usa as mesmas peças do resto (barra, segmentados,
 botões de ícone).
 
+**Leve.** A posição de leitura (a cada página) grava no aparelho em até 2 s
+e sincroniza em até 90 s, ou na hora ao fechar o livro ou sair do app; antes
+cada página virada fazia uma sincronização completa, com um commit no
+`caderno-dados`. O compactador (JSZip) só carrega ao importar EPUB no leitor
+antigo ou exportar as notas. A Pintura do dia lê o acervo em blocos de 50
+(`data/pinturas/`, gerados por `tools/pinturas.py`): ~35 KB por dia, não 307 KB.
+
 **Caderno pessoal.** Desde 27/11/2026 o Caderno é de uso só do dono: o link não
 é divulgado e ninguém mais usa o app. O repositório continua público (por causa
 do GitHub Pages), mas isso não impede guardar coisas pessoais: rotina, planos,

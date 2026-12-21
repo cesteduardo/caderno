@@ -38,4 +38,15 @@ if EXTRAS.exists():
     pinturas += [p for p in json.loads(EXTRAS.read_text(encoding='utf-8')) if p['id'] not in ids]
 
 SAIDA.write_text(json.dumps({'fonte': URL, 'pinturas': pinturas}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+
+# O Caderno lê em blocos de 50 (data/pinturas/0.json, 1.json...), mais o
+# índice com o total: um dia baixa ~35 KB em vez do acervo inteiro.
+POR = 50
+pasta = SAIDA.with_name('pinturas')
+pasta.mkdir(exist_ok=True)
+for f in pasta.glob('*.json'):
+    f.unlink()
+for c in range(0, len(pinturas), POR):
+    (pasta / f'{c // POR}.json').write_text(json.dumps(pinturas[c:c + POR], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+(pasta / 'indice.json').write_text(json.dumps({'n': len(pinturas), 'por': POR}), encoding='utf-8')
 print(f'{len(pinturas)} pinturas → {SAIDA} ({SAIDA.stat().st_size // 1024} KB)')

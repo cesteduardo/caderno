@@ -458,13 +458,16 @@ function renderTrack(){
    domínio público ou licença aberta do Wikimedia Commons. A cópia compacta
    fica em data/pinturas.json (tools/pinturas.py). A ordem é embaralhada uma
    vez, com semente fixa: o mesmo dia dá a mesma obra em todo aparelho, dias
-   seguidos não repetem o pintor, e só volta a primeira depois de todas. */
-let PINTURAS = null;
+   seguidos não repetem o pintor, e só volta a primeira depois de todas.
+   O acervo vem em blocos de 50 (data/pinturas/N.json) e um índice com o
+   total: o dia baixa só o bloco da sua obra (~35 KB, não 307 KB). */
+let PIN_IDX = null;
+const PIN_BLOCO = {};
 async function pinturaDoDia(k){
-  if (!PINTURAS){
-    try { PINTURAS = (await (await fetch('data/pinturas.json')).json()).pinturas || []; } catch (e) { PINTURAS = []; }
+  if (!PIN_IDX){
+    try { PIN_IDX = await (await fetch('data/pinturas/indice.json')).json(); } catch (e) { return null; }   // sem rede: tenta de novo depois
   }
-  const n = PINTURAS.length; if (!n) return null;
+  const n = PIN_IDX.n, por = PIN_IDX.por; if (!n) return null;
   if (!pinturaDoDia.ordem || pinturaDoDia.ordem.length !== n){
     let x = 20260101; const rnd = () => { x |= 0; x = x + 0x6D2B79F5 | 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const o = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
@@ -472,8 +475,12 @@ async function pinturaDoDia(k){
   }
   const [y, m, d] = k.split('-').map(Number);
   const dia = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5);
-  const i = ((dia % n) + n) % n;
-  return { ...PINTURAS[pinturaDoDia.ordem[i]], i, total: n };
+  const i = ((dia % n) + n) % n, idx = pinturaDoDia.ordem[i], c = Math.floor(idx / por);
+  if (!PIN_BLOCO[c]){
+    try { PIN_BLOCO[c] = await (await fetch(`data/pinturas/${c}.json`)).json(); } catch (e) { return null; }
+  }
+  const q = PIN_BLOCO[c][idx % por];
+  return q ? { ...q, i, total: n } : null;
 }
 async function renderPintura(){
   const box = $('#pintura'); if (!box) return;
@@ -1374,11 +1381,21 @@ async function syncNow(){
   })();
   return syncing;
 }
-function schedulePush(){
+/* Mudança comum: sincroniza em 3 s. Mudança lenta (posição de leitura):
+   em até 90 s, sem adiar uma sincronização já marcada. Ao esconder o app
+   (trocar de app, bloquear a tela), o que estiver pendente vai na hora. */
+let pushQuando = 0;
+function schedulePush(lento){
   if (!sync.token) return;
+  const ms = lento ? 90000 : 3000, quando = Date.now() + ms;
+  if (pushTimer && pushQuando <= quando) return;
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(syncNow, 3000);
+  pushQuando = quando;
+  pushTimer = setTimeout(() => { pushTimer = null; syncNow(); }, ms);
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && pushTimer && sync.token){ clearTimeout(pushTimer); pushTimer = null; syncNow(); }
+});
 
 // Redesenha a aba atual depois de receber dados de outro aparelho
 function refreshView(){

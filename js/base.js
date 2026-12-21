@@ -60,20 +60,31 @@ async function loadE(){
   if (v && typeof v === 'object') E = { ...emptyE(), ...v };
   for (const c of COLS) E[c] ||= {};
 }
-let eTimer;
-function saveE(now){
+/* Gravar copia o estado inteiro (livros, marcações, notas, aulas): por
+   isso espera um pouco. “lento” é para o que muda o tempo todo e pode
+   esperar, como a posição de leitura a cada página: grava no aparelho em
+   até 2 s e sincroniza em até 90 s (ou na hora, ao sair do app). Antes,
+   cada página virada gravava tudo e disparava uma sincronização completa
+   (um commit no GitHub por página). */
+let eTimer, eLento = false;
+function saveE(now, lento){
+  const go_ = () => { eTimer = null; eLento = false; DB.set('estudo', E); if (typeof schedulePush === 'function') schedulePush(lento); };
+  if (now){ clearTimeout(eTimer); return go_(); }
+  if (lento && eTimer && !eLento) return;              // já há uma gravação normal marcada: ela leva junto
   clearTimeout(eTimer);
-  const go_ = () => { DB.set('estudo', E); if (typeof schedulePush === 'function') schedulePush(); };
-  if (now) go_(); else eTimer = setTimeout(go_, 400);
+  eLento = !!lento;
+  eTimer = setTimeout(go_, lento ? 2000 : 400);
 }
-addEventListener('pagehide', () => { if (eTimer){ clearTimeout(eTimer); DB.set('estudo', E); } });
+const gravaJa = () => { if (eTimer){ clearTimeout(eTimer); eTimer = null; DB.set('estudo', E); if (typeof schedulePush === 'function') schedulePush(); } };
+addEventListener('pagehide', gravaJa);
+document.addEventListener('visibilitychange', () => { if (document.hidden) gravaJa(); });
 
 const live = col => Object.values(E[col]).filter(x => !x.del);
 const getI = (col, id) => { const x = E[col][id]; return x && !x.del ? x : null; };
 /* hlVer muda a cada marcação gravada ou apagada: o índice de marcações
    por livro (hlOf, em leitor.js) só se refaz quando ele muda */
 let hlVer = 0;
-function putI(col, item){ item.u = Date.now(); E[col][item.id] = item; if (col === 'hl') hlVer++; saveE(); return item; }
+function putI(col, item, lento){ item.u = Date.now(); E[col][item.id] = item; if (col === 'hl') hlVer++; saveE(false, lento); return item; }
 function delI(col, id){ E[col][id] = { id, u: Date.now(), del: 1 }; if (col === 'hl') hlVer++; saveE(); }
 
 /* Mescla dois estados: por item, vale o de u maior. Revisões por dia
@@ -101,10 +112,11 @@ function mergeE(a, b){
    devolve o texto a enviar, ou null se o Gist já está igual. */
 let afterRemoteMerge = null;
 function estudoForSync(remote){
-  const merged = remote ? mergeE(E, remote) : E;
+  if (!remote) return JSON.stringify(E);        // nada a mesclar: uma conversão só, não duas
+  const merged = mergeE(E, remote);
   const m = JSON.stringify(merged);
   if (m !== JSON.stringify(E)){ E = merged; saveE(true); afterRemoteMerge && afterRemoteMerge(); }
-  return remote && m === JSON.stringify(remote) ? null : m;
+  return m === JSON.stringify(remote) ? null : m;
 }
 
 /* ---------- Datas e textos ---------- */

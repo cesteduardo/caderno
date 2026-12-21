@@ -187,7 +187,7 @@ function marksMdOf(kind, it){
     list.map(hlMd).join('\n') + (marks.length ? '\n' + marks.map(m => `- ${fmtClock(m.ms)} ${[m.text, m.note].filter(Boolean).join(': ')}`).join('\n') + '\n' : '');
 }
 async function exportZip(){
-  if (typeof JSZip === 'undefined'){ toast('O compactador ainda está carregando. Tente de novo.'); return; }
+  try { await carregaZip(); } catch (e) { toast(e.message); return; }
   const zip = new JSZip(), used = new Set();
   const name = (dir, t) => { let base = fileSafe(t) || 'Nota', f = `${dir}${base}.md`, i = 2; while (used.has(norm(f))) f = `${dir}${base} ${i++}.md`; used.add(norm(f)); return f; };
   let n = 0;

@@ -301,7 +301,8 @@ async function openBook(id){
 function closeReader(){
   try { RD.eng && RD.eng.close(); } catch (e) {}
   if (RD.el.classList.contains('cheia')) telaCheia(false);
-  if (RD.book){ RD.book.last = Date.now(); putI('books', RD.book); }
+  clearTimeout(savePos.t);
+  if (RD.book){ RD.book.last = Date.now(); putI('books', RD.book); }      // fechou o livro: a posição sincroniza já
   RD.el.hidden = true; RD.el.replaceChildren(); RD.el.classList.remove('dividido', 'com-lado', 'com-tr');
   delete document.body.dataset.rdtheme;
   RD.book = null; RD.eng = null;
@@ -348,7 +349,7 @@ function savePos(pos, pct, label, titulo){
   if (!b) return;
   b.pos = pos; b.pct = Math.max(0, Math.min(1, pct)); b.last = Date.now();
   clearTimeout(savePos.t);
-  savePos.t = setTimeout(() => putI('books', b), 800);
+  savePos.t = setTimeout(() => putI('books', b, true), 800);
   $('#rdRange').value = Math.round(b.pct * 1000);
   const el = $('#rdPos');
   el.textContent = label || Math.round(b.pct * 100) + '%';

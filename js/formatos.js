@@ -32,6 +32,20 @@ async function sniff(file){
   return 'TXT?';
 }
 
+/* O compactador (JSZip, 95 KB) só é preciso para importar EPUB no leitor
+   antigo e para exportar as notas: carrega na primeira vez que for usado,
+   não a cada abertura do Caderno. */
+let zipP = null;
+function carregaZip(){
+  if (typeof JSZip !== 'undefined') return Promise.resolve();
+  return zipP ||= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'vendor/jszip.min.js';
+    s.onload = () => res();
+    s.onerror = () => { zipP = null; s.remove(); rej(new Error('O compactador não carregou. Confira a internet e tente de novo.')); };
+    document.head.append(s);
+  });
+}
 const libReady = (name, test) => new Promise((res, rej) => {
   let n = 0;
   (function w(){ if (test()) return res(); if (++n > 150) return rej(new Error(name + ' não carregou.')); setTimeout(w, 100); })();
@@ -178,7 +192,7 @@ function sectionize(units, max){
 
 /* ---------- EPUB ---------- */
 async function parseEpub(file, onStep){
-  await libReady('O leitor de EPUB', () => typeof JSZip !== 'undefined');
+  await carregaZip();
   let z;
   try { z = await JSZip.loadAsync(file); }
   catch (e) { throw new Error('o arquivo não é um EPUB válido (zip corrompido ou incompleto).'); }
