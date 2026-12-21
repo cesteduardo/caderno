@@ -68,10 +68,30 @@ async function renderBooks(){
       h('h2', { text: 'Nenhum livro ainda.' }),
       h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização (em Ajustes), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, as marcações e as notas.' })));
   } else {
-    /* livros concluídos descem para uma prateleira própria, sem sumir da busca */
-    const lendo = q ? list : list.filter(b => !b.fim), lidos = q ? [] : list.filter(b => b.fim).sort((a, b) => b.fim - a.fim);
-    const cur = q ? null : lendo.find(b => b.last && haveFile.has(b.id));
+    /* Concluídos: o botão ao lado de “Adicionar livros” mostra só eles (com
+       a conta do ano); a estante fica com o que está em leitura. A busca
+       procura em todos. */
+    const lidos = todos.filter(b => b.fim).sort((a, b) => b.fim - a.fim);
     const ano = new Date().getFullYear(), noAno = lidos.filter(b => new Date(b.fim).getFullYear() === ano).length;
+    const vl = $('#verLidos');
+    if (!lidos.length) verLidos = false;
+    vl.hidden = !lidos.length;
+    vl.setAttribute('aria-pressed', String(verLidos));
+    vl.replaceChildren(ico('check'), `Concluídos · ${lidos.length}`);
+    if (verLidos && !q){
+      box.replaceChildren(h('div', { class: 'lidos-cab' },
+          h('h2', { text: plural(lidos.length, 'livro concluído', 'livros concluídos') }),
+          noAno && noAno !== lidos.length ? h('span', { text: `${noAno} em ${ano}` }) : null),
+        h('div', { class: 'shelf' }, lidos.map(bookTile)));
+      return;
+    }
+    const lendo = q ? list : list.filter(b => !b.fim);
+    const cur = q ? null : lendo.find(b => b.last && haveFile.has(b.id));
+    if (!q && !lendo.length){
+      box.replaceChildren(h('div', { class: 'empty card' }, h('h2', { text: 'Nenhum livro em leitura.' }),
+        h('p', { text: 'Os que você terminou estão em Concluídos. Adicione um livro novo para começar outro.' })));
+      return;
+    }
     box.replaceChildren(
       cur ? h('section', { class: 'card resume', onclick: () => openBook(cur.id) },
         coverEl(cur, 'cover big'),
@@ -82,15 +102,11 @@ async function renderBooks(){
           h('div', { class: 'bar' }, h('i', { style: { width: Math.round((cur.pct || 0) * 100) + '%' } })),
           h('p', { class: 'muted small', text: `${Math.round((cur.pct || 0) * 100)}% · ${plural(hlOf(cur.id).length, 'marcação', 'marcações')}` }),
           cur.pct >= .9 ? h('button', { class: 'btn ghost small resume-fim', type: 'button', onclick: e => { e.stopPropagation(); concluirLivro(cur); } }, ico('check'), 'Concluí este livro') : null)) : null,
-      lendo.length ? h('div', { class: 'shelf' }, lendo.map(bookTile)) : null,
-      lidos.length ? h('details', { class: 'lidos', open: !lendo.length || E.prefs.lidosAbertos !== false,
-        ontoggle: e => { E.prefs.lidosAbertos = e.currentTarget.open; saveE(); } },
-        h('summary', {}, h('span', { text: 'Concluídos' }), h('b', { text: String(lidos.length) }),
-          noAno && noAno !== lidos.length ? h('small', { text: `${noAno} em ${ano}` }) : null, ico('chevron-down')),
-        h('div', { class: 'shelf' }, lidos.map(bookTile))) : null);
+      lendo.length ? h('div', { class: 'shelf' }, lendo.map(bookTile)) : null);
   }
-  inkCheck();
 }
+let verLidos = false;
+$('#verLidos').addEventListener('click', () => { verLidos = !verLidos; renderBooks(); });
 function semAcento(t){ return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 $('#libBusca').addEventListener('input', () => { clearTimeout(renderBooks.t); renderBooks.t = setTimeout(renderBooks, 120); });
 function bookTile(b){
@@ -180,19 +196,6 @@ $('#bookFile').addEventListener('change', async e => {
   else document.querySelector('.toast')?.remove();
   renderBooks();
 });
-
-async function inkCheck(){
-  const btn = $('#fromInk');
-  const list = (await inkList()).filter(m => !getI('books', 'ink' + m.id.slice(2)));
-  btn.hidden = !list.length;
-  btn.textContent = `Trazer ${plural(list.length, 'livro', 'livros')} do INK`;
-  btn.onclick = async () => {
-    let n = 0;
-    for (const m of list) if (await inkImport(m)) n++;
-    toast(n ? `${plural(n, 'livro veio', 'livros vieram')} do INK, com a posição de leitura.` : 'Nada novo no INK.');
-    renderBooks();
-  };
-}
 
 /* =====================================================================
    Leitor: moldura comum

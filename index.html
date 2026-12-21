@@ -124,7 +124,7 @@ try { const d = document.documentElement.dataset, l = localStorage;
     </header>
     <div class="toolbar">
       <label class="btn">+ Adicionar livros<input id="bookFile" type="file" multiple hidden></label>
-      <button class="btn ghost" id="fromInk" hidden>Trazer livros do INK</button>
+      <button class="btn ghost" id="verLidos" type="button" aria-pressed="false" hidden>Concluídos</button>
       <input type="search" id="libBusca" class="lib-busca" placeholder="Buscar título ou autor" aria-label="Buscar na biblioteca" hidden>
     </div>
     <div id="library"></div>

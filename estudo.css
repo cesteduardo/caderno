@@ -186,6 +186,12 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 /* na capa sem imagem, o autor abre espaço para o selo */
 .book-open:has(.lido-selo) .cover-blank span{padding-right:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resume-fim{justify-self:start;margin-top:4px}
+/* Concluídos: o botão ao lado de Adicionar livros mostra só eles */
+#verLidos svg.ic{width:16px;height:16px;stroke-width:2.2}
+#verLidos[aria-pressed="true"]{background:color-mix(in srgb,var(--acento) 14%,transparent);color:var(--acento)}
+.lidos-cab{display:flex;align-items:baseline;gap:12px;margin:4px 0 6px}
+.lidos-cab h2{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.lidos-cab span{font-size:15px;font-weight:500;color:var(--acento)}
 /* prateleira dos concluídos: recolhível, com a conta do ano */
 .lidos{margin-top:clamp(28px,4vw,44px)}
 .lidos > summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:19px;font-weight:600;letter-spacing:-.02em;padding:6px 0 4px}
