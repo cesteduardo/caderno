@@ -19,6 +19,12 @@ botões têm uma altura só (`--ctl`, 40 px), seletores e buscas no mesmo desenh
 (seta e lupa finas), e o leitor usa as mesmas peças do resto (barra, segmentados,
 botões de ícone).
 
+**PDF.** As páginas são desenhadas uma por vez, sempre a mais perto da tela
+(depois de rolar rápido, a página onde você parou vem primeiro); a que sai da
+tela no meio do desenho é cancelada, e o canvas descartado devolve a memória
+na hora (no iPhone, a memória de canvas tem teto). A página atual sai de uma
+busca binária nas posições, não de percorrer todas.
+
 **Leve.** A posição de leitura (a cada página) grava no aparelho em até 2 s
 e sincroniza em até 90 s, ou na hora ao fechar o livro ou sair do app; antes
 cada página virada fazia uma sincronização completa, com um commit no
@@ -134,6 +140,8 @@ estão.
     21 de dez” embaixo (com o ano, se for de outro). Sai do Continuar lendo; reler
     não tira a marca, “Ler de novo” tira. A busca acha os dois.
   - Marcações em 6 cores e 4 estilos (marca-texto, sublinhado, ondulado, tachado).
+    O menu de marcar aparece assim que o dedo ou o mouse solta a seleção (com
+    as alças do celular ou Shift+setas, depois de 260 ms sem mudança).
     Marcar por cima de marcações existentes junta tudo numa só, com a cor e o
     estilo novos (a mais antiga fica, com os cartões ligados a ela; as notas
     se somam), e o aviso tem Desfazer. No PDF, junta quando a seleção nova

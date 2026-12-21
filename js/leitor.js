@@ -1178,11 +1178,20 @@ function rdTecla(e){
   else if (['ArrowLeft', 'PageUp'].includes(e.key) && (RD.eng.paged || (RD.eng.scroll && e.key !== 'ArrowLeft'))){ e.preventDefault(); RD.eng.prev(); }
 }
 document.addEventListener('keydown', rdTecla);
+/* O menu de marcar aparece assim que o dedo ou o mouse solta a seleção.
+   Enquanto ela muda por outro meio (alças do celular, Shift+setas), espera
+   260 ms de calma, para não piscar a cada letra. Antes, sempre esperava. */
 let selT;
 document.addEventListener('selectionchange', () => {
   if (!RD.eng) return;
   clearTimeout(selT);
   selT = setTimeout(() => RD.eng && RD.eng.onSelect(), 260);
+});
+document.addEventListener('pointerup', e => {
+  if (!RD.eng || RD.eng === FolioEngine) return;           // o EPUB cuida disso dentro do capítulo
+  if (!(e.target.closest && e.target.closest('#rdStage'))) return;   // só no texto: tocar no menu não o redesenha
+  clearTimeout(selT);
+  selT = setTimeout(() => RD.eng && RD.eng.onSelect(), 0);
 });
 
 /* =====================================================================

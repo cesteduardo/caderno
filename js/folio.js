@@ -211,7 +211,9 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
   /* ---------- eventos de cada capítulo (iframe) ---------- */
   onLoad({ doc, index }){
     doc.addEventListener('keydown', rdTecla);
+    /* menu de marcar: na hora ao soltar o dedo ou o mouse; com as alças ou o teclado, após 260 ms de calma */
     doc.addEventListener('selectionchange', () => { clearTimeout(this.selT); this.selT = setTimeout(() => this.onSelect(doc, index), 260); });
+    doc.addEventListener('pointerup', () => { clearTimeout(this.selT); this.selT = setTimeout(() => this.onSelect(doc, index), 0); });
     doc.addEventListener('click', e => this.onClick(e, doc, index));
     doc.addEventListener('copy', copiaLimpa);     // Ctrl+C e o Copiar do sistema saem com os parágrafos
     doc.addEventListener('wheel', e => this.roda(e), { passive: true });   // a roda dentro do capítulo não sai do iframe

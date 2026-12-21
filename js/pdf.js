@@ -50,6 +50,11 @@ function textoDaPagina(tc){
   return { texto: paras.join(' '), paras };
 }
 
+/* Canvas que sai de cena devolve a memória na hora: no iPhone, a memória
+   de canvas tem um teto e só volta quando o coletor passa; um PDF longo
+   lido de uma vez estourava esse teto e a página ficava em branco. */
+function liberaCanvas(el){ if (el && el.tagName === 'CANVAS'){ el.width = 0; el.height = 0; } }
+
 /* ---------- OCR (PDF escaneado) ----------
    Página sem camada de texto é foto de papel: não dá para selecionar,
    buscar nem traduzir. O Tesseract (no próprio aparelho, sem mandar a
@@ -188,7 +193,7 @@ const PdfEngine = {
     this.texts = {};
     this.paras = {};
     this.live = new Map();
-    this.queue = Promise.resolve();
+    this.fila = new Set(); this.tasks = new Map(); this.rodando = false;
     const p1 = await this.doc.getPage(1);
     const v1 = p1.getViewport({ scale: 1 });
     this.ratio = v1.height / v1.width;
@@ -218,11 +223,14 @@ const PdfEngine = {
   },
   close(){
     if (this.lendoLivro) this.lendoLivro.parar = true;
+    for (const tk of (this.tasks || new Map()).values()) tk.cancel();
+    this.fila && this.fila.clear();
+    document.querySelectorAll('#pdfPages canvas').forEach(liberaCanvas);
     clearTimeout(this.rt); clearTimeout(this.tt);
     this.io && this.io.disconnect();
     this.ro && this.ro.disconnect();
     try { this.doc && this.doc.destroy(); } catch (e) {}
-    this.doc = null; this.live = new Map();
+    this.doc = null; this.live = new Map(); this.pgs = [];
   },
   /* só as páginas perto da tela são desenhadas: perto em altura na rolagem, em largura na página única */
   observa(){
@@ -243,13 +251,18 @@ const PdfEngine = {
     const box = $('#pdfPages');
     const W = this.cssW();
     this.W = W;
+    box.querySelectorAll('canvas').forEach(liberaCanvas);
     box.replaceChildren();
     this.io.disconnect();
+    for (const tk of this.tasks.values()) tk.cancel();
+    this.fila.clear();
     this.live = new Map();
+    this.pgs = [];
     for (let n = 1; n <= this.n; n++){
       const s = this.sizes[n], r = s ? s[1] / s[0] : this.ratio;
       const pg = h('div', { class: 'pdf-pg', 'data-n': n, style: { width: W + 'px', height: Math.round(W * r) + 'px' } }, h('span', { class: 'pdf-num', text: n }));
       box.append(pg);
+      this.pgs.push(pg);
       this.io.observe(pg);
     }
   },
@@ -278,7 +291,7 @@ const PdfEngine = {
       if (tl && s) tl.style.setProperty('--total-scale-factor', W / s[0]);
       if (this.live.get(n) === 'on'){
         this.live.set(n, 'wait');
-        this.queue = this.queue.then(() => this.live.get(n) === 'wait' ? this.render(n) : null).catch(() => {});
+        this.agenda(n);
       }
     }
     if (this.paged) this.scrollTo(cur);
@@ -288,15 +301,36 @@ const PdfEngine = {
   want(n){
     if (this.live.has(n)) return;
     this.live.set(n, 'wait');
-    this.queue = this.queue.then(() => this.live.get(n) === 'wait' ? this.render(n) : null).catch(() => {});
+    this.agenda(n);
+  },
+  /* Fila de desenho com prioridade: uma página por vez (cabe na memória de
+     um celular simples), mas sempre a mais perto de onde você está. Antes
+     era por ordem de chegada: depois de rolar rápido, a página da tela
+     esperava as que passaram. */
+  agenda(n){ this.fila.add(n); this.bomba(); },
+  async bomba(){
+    if (this.rodando) return;
+    this.rodando = true;
+    try {
+      while (this.fila.size && this.doc){
+        const aqui = this.aqui();
+        let n = null;
+        for (const k of this.fila) if (n == null || Math.abs(k - aqui) < Math.abs(n - aqui)) n = k;
+        this.fila.delete(n);
+        if (this.live.get(n) === 'wait') await this.render(n).catch(() => {});
+      }
+    } finally { this.rodando = false; }
   },
   drop(n){
     const st = this.live.get(n);
     if (!st) return;
     this.live.delete(n);
-    if (st !== 'wait'){ const pg = this.pageEl(n); pg && pg.querySelectorAll('canvas,.textLayer,.hl-layer').forEach(x => x.remove()); }
+    this.fila.delete(n);
+    /* saiu da tela no meio do desenho: para já, em vez de terminar à toa */
+    const tk = this.tasks.get(n); if (tk) tk.cancel();
+    if (st !== 'wait'){ const pg = this.pageEl(n); pg && pg.querySelectorAll('canvas,.textLayer,.hl-layer').forEach(x => { liberaCanvas(x); x.remove(); }); }
   },
-  pageEl(n){ return document.querySelector(`.pdf-pg[data-n="${n}"]`); },
+  pageEl(n){ return (this.pgs && this.pgs[n - 1]) || document.querySelector(`.pdf-pg[data-n="${n}"]`); },
   async render(n){
     if (!this.doc) return;
     const page = await this.doc.getPage(n);
@@ -310,9 +344,12 @@ const PdfEngine = {
     const cv = h('canvas', { width: Math.floor(vp.width * dpr), height: Math.floor(vp.height * dpr) });
     cv.style.width = '100%'; cv.style.height = '100%';   // estica junto se a página mudar de tamanho
     const task = page.render({ canvasContext: cv.getContext('2d', { alpha: false }), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
-    await task.promise;
-    if (this.live.get(n) !== 'wait'){ page.cleanup(); return; }
-    pg.querySelectorAll('canvas,.textLayer,.hl-layer').forEach(x => x.remove());
+    this.tasks.set(n, task);
+    try { await task.promise; }
+    catch (e) { liberaCanvas(cv); page.cleanup(); if (e && e.name === 'RenderingCancelledException') return; throw e; }
+    finally { if (this.tasks.get(n) === task) this.tasks.delete(n); }
+    if (this.live.get(n) !== 'wait'){ liberaCanvas(cv); page.cleanup(); return; }
+    pg.querySelectorAll('canvas,.textLayer,.hl-layer').forEach(x => { liberaCanvas(x); x.remove(); });
     const hl = h('div', { class: 'hl-layer' });
     const tl = h('div', { class: 'textLayer' });
     /* camada de texto do pdf.js 5: o tamanho de cada pedaço sai de
@@ -527,17 +564,21 @@ const PdfEngine = {
     this.observa(); this.build();
     requestAnimationFrame(() => this.scrollTo(cur));
   },
+  /* Página na tela, por busca binária nas posições (antes, percorria todas
+     as páginas a cada parada da rolagem: um PDF de 1.000 páginas, 1.000 leituras) */
+  aqui(){
+    const sc = $('#pdfScroll'), pgs = this.pgs;
+    if (!sc || !pgs || !pgs.length) return this.cur || 1;
+    const mid = this.paged ? sc.scrollLeft + sc.clientWidth / 2 : sc.scrollTop + sc.clientHeight * .35;
+    const pos = pg => this.paged ? pg.offsetLeft : pg.offsetTop;
+    let lo = 0, hi = pgs.length - 1;
+    while (lo < hi){ const m = (lo + hi + 1) >> 1; if (pos(pgs[m]) <= mid) lo = m; else hi = m - 1; }
+    return lo + 1;
+  },
   track(){
     const sc = $('#pdfScroll');
     if (!sc) return;
-    let n = 1;
-    if (this.paged){
-      const mid = sc.scrollLeft + sc.clientWidth / 2;
-      for (const pg of sc.querySelectorAll('.pdf-pg')){ if (pg.offsetLeft <= mid) n = +pg.dataset.n; else break; }
-    } else {
-      const mid = sc.scrollTop + sc.clientHeight * .35;
-      for (const pg of sc.querySelectorAll('.pdf-pg')){ if (pg.offsetTop <= mid) n = +pg.dataset.n; else break; }
-    }
+    const n = this.aqui();
     if (this.paged && this.cur !== n){ this.pageEl(this.cur)?.classList.remove('atual'); }
     this.cur = n;
     const pg = this.pageEl(n);
