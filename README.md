@@ -72,14 +72,18 @@ estão.
   próprios (`palavra/pick.js`, o mesmo para todos os aparelhos). Só palavras
   de verdade: as respostas foram escolhidas à mão, sem onomatopeias, siglas,
   nomes próprios, plurais ou verbos conjugados, e os palpites também recusam
-  onomatopeias (`palavra/words.json`). Estatísticas por modo e idioma (jogos,
+  onomatopeias (`palavra/p-pt.json` e `palavra/p-en.json`: `a` são as respostas, na ordem do sorteio, e `g` os palpites aceitos, numa linha só). Estatísticas por modo e idioma (jogos,
   vitórias, sequência, melhor sequência, distribuição), modo difícil, alto
   contraste e só o teclado da tela. No fim, cada palavra traz significado,
-  definição, etimologia e exemplo (`palavra/verbetes.json`, escritos de
+  definição, etimologia e exemplo (`palavra/v-pt.json` e `palavra/v-en.json`, palavra → [classe, (tradução, no inglês,) significado, definição, etimologia, exemplo], escritos de
   18/12/2026 a 31/01/2027, 1.160 verbetes; os dias seguintes mostram "em
   preparação" até serem escritos). Palavra que escapou do filtro sai do
   sorteio pela lista `FORA` de `palavra/pick.js`, sem mexer nos outros dias. Usa a aparência do Caderno e guarda tudo em `caderno-palavra`,
   neste aparelho. Aberto sozinho (`palavra/index.html`), funciona igual.
+  Leve de propósito: abre baixando só o idioma em uso (~35 KB comprimidos),
+  o outro vem ao trocar, e os verbetes chegam de carona depois que o jogo
+  está na tela. Cada letra digitada mexe só na linha em edição; tabuleiros e
+  teclado são refeitos apenas quando um palpite é enviado.
 - **Devocional e vídeo do dia**: o devocional de Edwards às 5h30, logo depois
   do terço, e um vídeo da playlist às 8h20, depois do Termo, um por dia, em ordem (66 em
   19/12, 67 em 20/12...), voltando ao primeiro depois do 84 (`videoDoDia` em

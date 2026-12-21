@@ -358,8 +358,12 @@ const T = {
 
 const CHAVE = 'caderno-palavra';
 let S = { lang: /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en', modo: 0, op: { dif: false, ac: false, tela: false }, jogos: {}, est: {} };
-let W = null, V = {}, EN = null, DN = diaNum();
-let cur = ['', '', '', '', ''], pos = 0, anima = -1, treme = false, ocupado = false;
+/* Dados por idioma, baixados só quando o idioma é usado:
+   p-pt.json / p-en.json: respostas (a) e palpites aceitos (g, uma string);
+   v-pt.json / v-en.json: verbetes, só quando forem aparecer. */
+const W = {}, V = {}, carregando = {};
+let DN = diaNum(), pronto = false;
+let cur = ['', '', '', '', ''], pos = 0, anima = -1, ocupado = false, linha = [];
 
 function diaNum() { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5); }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -372,13 +376,25 @@ function le() { try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v &
 
 /* palavras do dia (pick.js) */
 const cache = {};
+async function lingua(l) {
+  if (W[l]) return W[l];
+  return carregando[l] ||= fetch('p-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    /* português: a chave sem acento aponta para a forma acentuada */
+    const g = l === 'pt' ? new Map(d.g.split(' ').map(w => [norm(w), w])) : new Set(d.g.split(' '));
+    return (W[l] = { a: d.a, g });
+  }).finally(() => { delete carregando[l]; });
+}
+function verbetesDe(l) {
+  if (V[l]) return Promise.resolve(V[l]);
+  return carregando['v' + l] ||= fetch('v-' + l + '.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => (V[l] = d)).finally(() => { delete carregando['v' + l]; });
+}
 function doDia(lang) { const k = lang + DN; return cache[k] || (cache[k] = GRPick.dayWords(W[lang].a, lang, DN)); }
 function respostas(lang = S.lang, mi = S.modo) { const m = MODOS[mi]; return doDia(lang).slice(m.off, m.off + m.n); }
 function chaveJ(lang = S.lang, mi = S.modo) { return lang + '|' + MODOS[mi].n + '|' + DN; }
 function jogo(lang = S.lang, mi = S.modo) { const k = chaveJ(lang, mi); return S.jogos[k] || (S.jogos[k] = { g: [], fim: false, ok: false, contado: false }); }
 function poda() { for (const k in S.jogos) if (+k.split('|')[2] < DN - 2) delete S.jogos[k]; }
-function mostra(w) { const n = norm(w); return S.lang === 'pt' ? (W.pt.g[n] || w) : n; }
-function existe(n) { return S.lang === 'pt' ? !!W.pt.g[n] : EN.has(n); }
+function mostra(w) { const n = norm(w); return S.lang === 'pt' ? (W.pt.g.get(n) || w) : n; }
+function existe(n) { return W[S.lang].g.has(n); }
 function nota(g, a) {
   const r = [0, 0, 0, 0, 0], c = {};
   for (let i = 0; i < 5; i++) { if (g[i] === a[i]) r[i] = 2; else c[a[i]] = (c[a[i]] || 0) + 1; }
@@ -398,14 +414,27 @@ function desenha() {
         const gw = G.g[r], d = [...mostra(gw)];
         h += nota(gw, an).map((s, i) => `<div class="t c${s}${r === anima ? ' rv' : ''}" style="--i:${i}">${esc(d[i] || gw[i])}</div>`).join('');
       } else if (r === G.g.length && !G.fim && sa < 0) {
-        h += cur.map((c, i) => `<div class="t ty${c ? ' f' : ''}${i === pos ? ' on' : ''}${treme ? ' treme' : ''}" data-p="${i}">${esc(c)}</div>`).join('');
+        h += cur.map((c, i) => `<div class="t ty${c ? ' f' : ''}${i === pos ? ' on' : ''}" data-p="${i}">${esc(c)}</div>`).join('');
       } else h += '<div class="t"></div>'.repeat(5);
     }
     if (G.fim && sa < 0) h += `<div class="res">${esc(a)}</div>`;
     return `<div class="bd">${h}</div>`;
   }).join('');
-  treme = false;
+  linha = [...$('#tab').querySelectorAll('.t.ty')];
   teclado(A, G); modos(); ajusta();
+}
+/* A cada letra, só a linha que está sendo escrita muda (até 30 casas),
+   nada de redesenhar tabuleiros e teclado inteiros. */
+function digita() {
+  for (const el of linha) {
+    const p = +el.dataset.p, c = cur[p];
+    if (el.textContent !== c) el.textContent = c;
+    el.className = 't ty' + (c ? ' f' : '') + (p === pos ? ' on' : '');
+  }
+}
+function treme() {
+  for (const el of linha) { el.classList.remove('treme'); void el.offsetWidth; el.classList.add('treme'); }
+  clearTimeout(treme.h); treme.h = setTimeout(() => linha.forEach(el => el.classList.remove('treme')), 450);
 }
 function estados(A, G) {
   return A.map(a => {
@@ -466,7 +495,7 @@ function tecla(k) {
   else if (k === 'del') { if (pos < 5) cur[pos] = ''; }
   else if (/^[a-z]$/.test(k)) { if (pos > 4) return; cur[pos] = k; pos++; }
   else return;
-  desenha();
+  digita();
 }
 function dificil(n, G) {
   const a = norm(respostas()[0]);
@@ -481,7 +510,7 @@ function dificil(n, G) {
 }
 function envia() {
   const G = jogo(), m = M(), A = respostas();
-  const falha = msg => { treme = true; desenha(); aviso(msg); };
+  const falha = msg => { treme(); aviso(msg); };
   if (cur.some(c => !c)) return falha(t().curta);
   const n = cur.join('');
   if (!existe(n)) return falha(t().invalida);
@@ -556,17 +585,21 @@ async function copia() {
   catch (e) { const c = $('#cola'); c.value = txt; c.style.display = 'block'; c.select(); aviso(t().copiaFalhou, 2600); }
 }
 
-/* verbetes: significado, definição, etimologia e exemplo (verbetes.json) */
-function verbetes(mi = S.modo) {
-  const tt = t(), m = MODOS[mi], G = S.jogos[chaveJ(S.lang, mi)], A = respostas(S.lang, mi);
+/* verbetes: significado, definição, etimologia e exemplo (v-pt.json, v-en.json);
+   a janela abre na hora e o texto entra quando o arquivo chega */
+async function verbetes(mi = S.modo) {
+  const tt = t(), m = MODOS[mi], G = S.jogos[chaveJ(S.lang, mi)], A = respostas(S.lang, mi), l = S.lang;
   $('#vbRes').textContent = G && G.fim ? (G.ok ? tt.resGanhou(G.g.length, m.max) : tt.resPerdeu) : '';
+  $('#vbEst').onclick = () => { fecha('#dVb'); estatisticas(mi); };
+  if (!V[l]) { $('#vbLista').innerHTML = `<p class="pend">${tt.carrega}</p>`; abre('#dVb'); }
+  const D = await verbetesDe(l);
+  if (l !== S.lang) return;
   $('#vbLista').innerHTML = A.map(a => {
-    const v = V[S.lang + '|' + a];
+    const r = D[a], v = r && (l === 'en' ? { c: r[0], t: r[1], s: r[2], d: r[3], e: r[4], x: r[5] } : { c: r[0], s: r[1], d: r[2], e: r[3], x: r[4] });
     if (!v) return `<article class="vb"><h3>${esc(a)}</h3><p class="pend">${tt.pend}</p></article>`;
     const fs = [[tt.sig, v.s], ...(v.t ? [[tt.trad, v.t]] : []), [tt.def, v.d], [tt.eti, v.e], [tt.uso, v.x, 'fr']];
     return `<article class="vb"><h3>${esc(a)}</h3><p class="cl">${esc(v.c)}</p><dl>${fs.map(([k, val, c]) => `<dt>${k}</dt><dd${c ? ` class="${c}"` : ''}>${esc(val)}</dd>`).join('')}</dl></article>`;
   }).join('');
-  $('#vbEst').onclick = () => { fecha('#dVb'); estatisticas(mi); };
   abre('#dVb');
   $('#dVb .corpo').scrollTop = 0;
 }
@@ -608,7 +641,14 @@ function textos() {
 const limpa = () => { cur = ['', '', '', '', '']; pos = 0; };
 /* depois de um clique de mouse ou toque, o foco sai do botão: o Enter volta a ser do jogo */
 const solta = e => { if (e.detail > 0) e.target.closest('button')?.blur(); };
-$('#idioma').addEventListener('click', e => { solta(e); const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === S.lang) return; S.lang = b.dataset.l; limpa(); grava(); textos(); desenha(); });
+$('#idioma').addEventListener('click', async e => {
+  solta(e); const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === S.lang) return;
+  S.lang = b.dataset.l; limpa(); grava(); textos();
+  if (!W[S.lang]) { pronto = false; $('#tab').innerHTML = `<p id="carrega">${t().carrega}</p>`; $('#kb').innerHTML = ''; }
+  const l = S.lang;
+  try { await lingua(l); } catch (er) { $('#tab').innerHTML = `<p id="carrega">${t().erro}</p>`; return; }
+  if (l === S.lang) { pronto = true; desenha(); preVerbetes(); }
+});
 $('#modos').addEventListener('click', e => { solta(e); const b = e.target.closest('[data-m]'); if (!b) return; S.modo = +b.dataset.m; limpa(); grava(); desenha(); });
 $('#bAjuda').onclick = () => abre('#dAjuda');
 $('#bEst').onclick = () => estatisticas();
@@ -624,9 +664,9 @@ $('#oEsc').onchange = e => {
 };
 addEventListener('storage', e => { if (e.key && e.key.startsWith('caderno-') && e.key !== CHAVE) aparencia(); });
 $('#kb').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { tecla(b.dataset.k); b.blur(); } });
-$('#tab').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (c) { pos = +c.dataset.p; desenha(); } });
+$('#tab').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (c) { pos = +c.dataset.p; digita(); } });
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || !W || document.querySelector('dialog[open]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || !pronto || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape' && raiz.dataset.embutido) { try { parent.CadernoPalavra?.fechar(); } catch (er) {} return; }
   if (S.op.tela) return;
   const k = e.key;
@@ -637,25 +677,29 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowRight') tecla('right');
   else if (k.length === 1) { const n = norm(k); if (/^[a-z]$/.test(n)) { e.preventDefault(); tecla(n); } }
 });
-const obs = new ResizeObserver(() => W && ajusta()); obs.observe($('#tab'));
+const obs = new ResizeObserver(() => pronto && ajusta()); obs.observe($('#tab'));
 function novoDia() { DN = diaNum(); poda(); limpa(); grava(); desenha(); }
-setInterval(() => { if (W && diaNum() !== DN) novoDia(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (W && !document.hidden && diaNum() !== DN) novoDia(); });
+setInterval(() => { if (pronto && diaNum() !== DN) novoDia(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (pronto && !document.hidden && diaNum() !== DN) novoDia(); });
 /* o Caderno pede foco ao abrir o jogo, para o teclado físico funcionar já */
-window.CadernoJogo = { foco() { window.focus(); aparencia(); if (W && diaNum() !== DN) novoDia(); } };
+window.CadernoJogo = { foco() { window.focus(); aparencia(); if (pronto && diaNum() !== DN) novoDia(); } };
 
 /* início */
 (async () => {
   const salvo = le();
   if (salvo) S = Object.assign(S, salvo, { op: Object.assign(S.op, salvo.op) });
   aparencia(); textos(); $('#carrega').textContent = t().carrega;
-  try {
-    const [w, v] = await Promise.all([fetch('words.json').then(r => r.json()), fetch('verbetes.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
-    W = w; V = v; EN = new Set(W.en.g);
-  } catch (e) { $('#carrega').textContent = t().erro; return; }
-  poda(); desenha();
+  try { await lingua(S.lang); } catch (e) { $('#carrega').textContent = t().erro; return; }
+  poda(); pronto = true; desenha();
   if (!salvo) abre('#dAjuda');
+  preVerbetes();
 })();
+/* com o jogo na tela e o aparelho folgado, os verbetes do idioma vêm de
+   carona: ficam prontos (e guardados para usar sem internet) até o fim da partida */
+function preVerbetes() {
+  const vai = () => verbetesDe(S.lang);
+  'requestIdleCallback' in window ? requestIdleCallback(vai, { timeout: 8000 }) : setTimeout(vai, 3000);
+}
 }
 </script>
 </body>
