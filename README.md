@@ -98,8 +98,14 @@ estão.
   preparação" até serem escritos). Palavra que escapou do filtro sai do
   sorteio pela lista `FORA` de `palavra/pick.js`, sem mexer nos outros dias. Usa a aparência do Caderno e guarda tudo em `caderno-palavra`,
   neste aparelho. Aberto sozinho (`palavra/index.html`), funciona igual.
-  Cores clássicas, iguais com qualquer cor de destaque: verde no lugar certo,
-  amarelo em outro lugar (no alto contraste, laranja e azul). A casa onde você
+  Cores do Termo, iguais com qualquer cor de destaque e nos dois temas:
+  verde-azulado (#3aa394) no lugar certo, areia (#d3ad69) em outro lugar e
+  quase preto (#312a2c) quando não está, com letra branca (no alto contraste,
+  laranja e azul). Sons (desligáveis em Ajustes): cliques de teclado mecânico
+  ao digitar (os do Escritor), uma nota por casa revelada (verde subindo numa
+  escala, areia uma oitava abaixo, ausente um toque grave), arpejo ao vencer,
+  descida ao perder, aviso na palavra recusada e um sino a cada tabuleiro
+  resolvido no dueto, quarteto e sexteto. A casa onde você
   está acende na cor de destaque, e a linha completa acende inteira. No fim da
   partida, ganha ou perdida, Verbetes e Estatísticas ficam embaixo dos
   tabuleiros, e a palavra revelada abre o próprio verbete.

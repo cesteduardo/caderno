@@ -70,12 +70,13 @@ try { const d = document.documentElement.dataset, l = localStorage;
 :root[data-tema="escuro"]{--sobre:#0b0b0c}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--sobre:#0b0b0c}}
 /* As cores do jogo são as clássicas, as mesmas com qualquer cor de destaque:
-   verde = letra no lugar certo; amarelo = a letra existe, em outro lugar.
+   verde-azulado (#3aa394) = letra no lugar certo; areia (#d3ad69) = a letra existe, em outro lugar; quase preto (#312a2c) = não está (os tons do Termo).
    (Antes eram a cor de destaque e azul/laranja: com o destaque vermelho,
    vermelho e azul se confundiam.) */
-:root{--certo:#1f8f3f;--certo-tx:#fff;--lugar:#e6b400;--lugar-tx:#1c1c1e}
-:root[data-tema="escuro"]{--certo:#2e9c4c;--certo-tx:#fff;--lugar:#e3b21b;--lugar-tx:#111}
-@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--certo:#2e9c4c;--certo-tx:#fff;--lugar:#e3b21b;--lugar-tx:#111}}
+:root{--certo:#3aa394;--certo-tx:#fff;--lugar:#d3ad69;--lugar-tx:#fff}
+/* os tons do Termo, nos dois temas: verde-azulado, areia e quase preto, com letra branca */
+:root,:root[data-tema="escuro"]{--aus:#312a2c}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--aus:#312a2c}}
 /* alto contraste: laranja e azul fortes e formas distintas */
 :root.ac{--certo:#e8630a;--certo-tx:#fff;--lugar:#1b6fd8;--lugar-tx:#fff}
 :root.ac[data-tema="escuro"]{--certo:#f5793a;--certo-tx:#111;--lugar:#85c0f9;--lugar-tx:#111}
@@ -303,6 +304,7 @@ dialog[open]{animation:sobe .26s var(--ease)}
     <label class="op"><span><b data-i="dificil">Modo difícil</b><small data-i="dificilD"></small></span><input type="checkbox" id="oDif"><i></i></label>
     <label class="op"><span><b data-i="escuro">Tema escuro</b><small data-i="escuroD"></small></span><input type="checkbox" id="oEsc"><i></i></label>
     <label class="op"><span><b data-i="contraste">Alto contraste</b><small data-i="contrasteD"></small></span><input type="checkbox" id="oAc"><i></i></label>
+    <label class="op"><span><b data-i="som">Sons</b><small data-i="somD"></small></span><input type="checkbox" id="oSom"><i></i></label>
     <label class="op"><span><b data-i="tela">Só o teclado da tela</b><small data-i="telaD"></small></span><input type="checkbox" id="oTela"><i></i></label>
   </div>
 </div></dialog>
@@ -329,6 +331,7 @@ const T = {
     dificil: 'Modo difícil', dificilD: 'As dicas reveladas precisam ser usadas nas tentativas seguintes. Vale no modo solo.',
     escuro: 'Tema escuro', escuroD: 'O mesmo do Caderno: mudar aqui muda lá.',
     contraste: 'Alto contraste', contrasteD: 'Troca o verde e o amarelo por laranja e azul fortes, com formas diferentes, para quem confunde cores.',
+    som: 'Sons', somD: 'Cliques de teclado ao digitar, uma nota por casa revelada (verde clara e subindo, amarela mais grave) e o fim da partida.',
     tela: 'Só o teclado da tela', telaD: 'Ignora o teclado físico. Útil com reconhecimento de voz e outras tecnologias assistivas.',
     enter: 'Enter', curta: 'Faltam letras', invalida: 'Essa palavra não está na lista', posFixa: (i, l) => `A ${i}ª letra precisa ser ${l}`, temQue: l => `A palavra precisa ter ${l}`,
     ganhou: ['Genial', 'Magnífico', 'Impressionante', 'Muito bem', 'Boa', 'Por pouco'], ganhouV: 'Todas descobertas', perdeu: 'Não foi dessa vez',
@@ -350,6 +353,7 @@ const T = {
     dificil: 'Hard mode', dificilD: 'Any revealed hints must be used in later guesses. Applies to solo mode.',
     escuro: 'Dark theme', escuroD: "Shared with Caderno: changing it here changes it there.",
     contraste: 'High contrast', contrasteD: 'Swaps green and yellow for strong orange and blue, with distinct shapes, for colour-blind players.',
+    som: 'Sounds', somD: 'Keyboard clicks while typing, one note per revealed square (green bright and rising, yellow lower) and the end of the game.',
     tela: 'On-screen keyboard only', telaD: 'Ignores the physical keyboard. Helpful with speech recognition and other assistive devices.',
     enter: 'Enter', curta: 'Not enough letters', invalida: 'Not in the word list', posFixa: (i, l) => `Letter ${i} must be ${l}`, temQue: l => `Guess must contain ${l}`,
     ganhou: ['Genius', 'Magnificent', 'Impressive', 'Splendid', 'Great', 'Close one'], ganhouV: 'All found', perdeu: 'Not this time',
@@ -502,17 +506,77 @@ function ajusta() {
   b.style.paddingInline = `max(16px, calc((100% - ${larg}px) / 2))`;
 }
 
+/* Sons. Ao digitar, os cliques de teclado mecânico do Escritor
+   (escrever/sons/creamy, de Thomas Lai, licença MIT, 2 KB cada), com o tom
+   variando um pouco a cada tecla. Ao revelar, uma nota por casa, no meio da
+   virada: verde numa escala pentatônica que sobe da 1ª à 5ª casa, amarelo a
+   mesma nota uma oitava abaixo e mais suave, cinza um toque grave e curto.
+   Vitória: arpejo maior; derrota: descida suave; palavra recusada: aviso
+   grave e curto; um tabuleiro resolvido no meio do dueto/quarteto/sexteto:
+   um sino. Tudo sintetizado (Web Audio), sem arquivos; o som só começa
+   depois do primeiro toque, como os navegadores exigem. */
+const Som = {
+  c: null, b: {},
+  ativo(){ return S.op.som !== false; },
+  ctx(){
+    if (!this.ativo()) return null;
+    if (!this.c){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      this.c = new C(); this.m = this.c.createGain(); this.m.gain.value = .5; this.m.connect(this.c.destination);
+      for (const n of ['GENERIC_R0', 'GENERIC_R1', 'GENERIC_R2', 'GENERIC_R3', 'GENERIC_R4', 'BACKSPACE', 'ENTER'])
+        fetch('../escrever/sons/creamy/' + n + '.mp3').then(r => r.arrayBuffer()).then(x => this.c.decodeAudioData(x)).then(d => { this.b[n] = d; }).catch(() => {});
+    }
+    if (this.c.state === 'suspended') this.c.resume();
+    return this.c;
+  },
+  amostra(n, vol = .7){
+    const c = this.ctx(); if (!c || !this.b[n]) return;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = this.b[n]; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = vol;
+    s.connect(g).connect(this.m); s.start();
+  },
+  nota(f, quando = 0, dur = .25, tipo = 'sine', vol = .16){
+    const c = this.ctx(); if (!c) return;
+    const t0 = c.currentTime + quando, o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(this.m); o.start(t0); o.stop(t0 + dur + .03);
+  },
+  sino(f, quando, vol = .14){ this.nota(f, quando, .5, 'sine', vol); this.nota(f * 2, quando, .3, 'sine', vol * .3); },
+  tecla(){ this.amostra('GENERIC_R' + Math.floor(Math.random() * 5), .55); },
+  apaga(){ this.amostra('BACKSPACE', .55); },
+  enter(){ this.amostra('ENTER', .6); },
+  ESCALA: [523.25, 587.33, 659.25, 783.99, 880],
+  /* uma nota por casa, no meio da virada (115 ms entre casas, como a animação) */
+  revela(sc){
+    const passo = matchMedia('(prefers-reduced-motion: reduce)').matches ? .06 : .115, meio = passo === .06 ? 0 : .25;
+    sc.forEach((v, i) => {
+      const q = meio + i * passo;
+      if (v === 2) this.sino(this.ESCALA[i], q, .13);
+      else if (v === 1) this.nota(this.ESCALA[i] / 2, q, .3, 'triangle', .11);
+      else this.nota(174.6, q, .09, 'sine', .07);
+    });
+  },
+  ganha(q){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.sino(f, q + i * .09, .14)); this.nota(1318.5, q + .42, .9, 'sine', .05); },
+  perde(q){ [392, 329.63, 261.63].forEach((f, i) => this.nota(f, q + i * .16, .45, 'triangle', .1)); },
+  erro(){ this.nota(220, 0, .09, 'triangle', .1); this.nota(196, .1, .14, 'triangle', .1); },
+  tabuleiro(q){ this.sino(783.99, q, .1); this.sino(1174.7, q + .08, .08); },
+};
+window.PalavraSom = Som;
+addEventListener('pointerdown', () => Som.ctx(), { once: true, capture: true });
+addEventListener('keydown', () => Som.ctx(), { once: true, capture: true });
+
 /* entrada */
 function aviso(msg, ms = 1800) { const el = $('#aviso'); el.textContent = msg; el.classList.add('in'); clearTimeout(aviso.h); aviso.h = setTimeout(() => el.classList.remove('in'), ms); }
 function tecla(k) {
   const G = jogo();
   if (G.fim || ocupado) return;
   if (k === 'enter') return envia();
-  if (k === 'back') { if (pos < 5 && cur[pos]) cur[pos] = ''; else if (pos > 0) { pos--; cur[pos] = ''; } }
+  if (k === 'back') { if (pos < 5 && cur[pos]) cur[pos] = ''; else if (pos > 0) { pos--; cur[pos] = ''; } else return; Som.apaga(); }
   else if (k === 'left') pos = Math.max(0, pos - 1);
   else if (k === 'right') pos = Math.min(4, pos + 1);
   else if (k === 'del') { if (pos < 5) cur[pos] = ''; }
-  else if (/^[a-z]$/.test(k)) { if (pos > 4) return; cur[pos] = k; pos++; }
+  else if (/^[a-z]$/.test(k)) { if (pos > 4) return; cur[pos] = k; pos++; Som.tecla(); }
   else return;
   digita();
 }
@@ -529,13 +593,21 @@ function dificil(n, G) {
 }
 function envia() {
   const G = jogo(), m = M(), A = respostas();
-  const falha = msg => { treme(); aviso(msg); };
+  const falha = msg => { treme(); aviso(msg); Som.erro(); };
   if (cur.some(c => !c)) return falha(t().curta);
   const n = cur.join('');
   if (!existe(n)) return falha(t().invalida);
   if (S.op.dif && S.modo === 0) { const h = dificil(n, G); if (h) return falha(h); }
+  const antes = A.filter(a => acertouEm(G, a) >= 0).length;
+  /* o som da revelação: em cada casa, o melhor resultado entre os tabuleiros ainda abertos */
+  const abertos = A.filter(a => acertouEm(G, a) < 0).map(a => nota(n, norm(a)));
+  const som = [0, 1, 2, 3, 4].map(i => Math.max(...abertos.map(sc => sc[i])));
   G.g.push(n); anima = G.g.length - 1;
   if (A.every(a => acertouEm(G, a) >= 0)) { G.fim = true; G.ok = true; } else if (G.g.length >= m.max) G.fim = true;
+  Som.enter(); Som.revela(som);
+  const fimRev = .25 + 4 * .115 + .3;
+  if (G.fim) G.ok ? Som.ganha(fimRev) : Som.perde(fimRev);
+  else if (A.filter(a => acertouEm(G, a) >= 0).length > antes) Som.tabuleiro(fimRev);
   cur = ['', '', '', '', '']; pos = 0;
   if (G.fim) registra(G);
   grava(); desenha();
@@ -644,7 +716,7 @@ function aparencia() {
     const c = l.getItem('caderno-cor'); if (c) d.cor = c; else delete d.cor;
     const f = l.getItem('caderno-fundo'); if (f) d.fundo = f; else delete d.fundo; } catch (e) {}
   raiz.classList.toggle('ac', !!S.op.ac);
-  $('#oDif').checked = S.op.dif; $('#oAc').checked = S.op.ac; $('#oTela').checked = S.op.tela; $('#oEsc').checked = escuro();
+  $('#oDif').checked = S.op.dif; $('#oAc').checked = S.op.ac; $('#oTela').checked = S.op.tela; $('#oSom').checked = S.op.som !== false; $('#oEsc').checked = escuro();
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 function textos() {
@@ -676,6 +748,7 @@ $('#bFechar').onclick = () => { try { parent.CadernoPalavra?.fechar(); } catch (
 $('#oDif').onchange = e => { S.op.dif = e.target.checked; grava(); };
 $('#oAc').onchange = e => { S.op.ac = e.target.checked; grava(); aparencia(); };
 $('#oTela').onchange = e => { S.op.tela = e.target.checked; grava(); };
+$('#oSom').onchange = e => { S.op.som = e.target.checked; grava(); if (S.op.som) Som.tecla(); };
 $('#oEsc').onchange = e => {
   try { localStorage.setItem('caderno-tema', e.target.checked ? 'escuro' : 'claro'); } catch (er) {}
   aparencia();
