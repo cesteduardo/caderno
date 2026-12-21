@@ -379,9 +379,14 @@ const cache = {};
 async function lingua(l) {
   if (W[l]) return W[l];
   return carregando[l] ||= fetch('p-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-    /* português: a chave sem acento aponta para a forma acentuada */
-    const g = l === 'pt' ? new Map(d.g.split(' ').map(w => [norm(w), w])) : new Set(d.g.split(' '));
-    return (W[l] = { a: d.a, g });
+    /* o dicionário de palpites (11 mil palavras) é montado na primeira vez
+       que for preciso, ou de folga depois de a tela aparecer: não atrasa a abertura */
+    const w = { a: d.a, bruto: d.g, _g: null };
+    Object.defineProperty(w, 'g', { get(){
+      /* português: a chave sem acento aponta para a forma acentuada */
+      return this._g || (this._g = l === 'pt' ? new Map(this.bruto.split(' ').map(x => [norm(x), x])) : new Set(this.bruto.split(' ')));
+    } });
+    return (W[l] = w);
   }).finally(() => { delete carregando[l]; });
 }
 function verbetesDe(l) {
@@ -697,7 +702,7 @@ window.CadernoJogo = { foco() { window.focus(); aparencia(); if (pronto && diaNu
 /* com o jogo na tela e o aparelho folgado, os verbetes do idioma vêm de
    carona: ficam prontos (e guardados para usar sem internet) até o fim da partida */
 function preVerbetes() {
-  const vai = () => verbetesDe(S.lang);
+  const vai = () => { if (W[S.lang]) void W[S.lang].g; verbetesDe(S.lang); };
   'requestIdleCallback' in window ? requestIdleCallback(vai, { timeout: 8000 }) : setTimeout(vai, 3000);
 }
 }
