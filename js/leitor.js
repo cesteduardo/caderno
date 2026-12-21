@@ -68,7 +68,10 @@ async function renderBooks(){
       h('h2', { text: 'Nenhum livro ainda.' }),
       h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização (em Ajustes), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, as marcações e as notas.' })));
   } else {
-    const cur = q ? null : list.find(b => b.last && haveFile.has(b.id));
+    /* livros concluídos descem para uma prateleira própria, sem sumir da busca */
+    const lendo = q ? list : list.filter(b => !b.fim), lidos = q ? [] : list.filter(b => b.fim).sort((a, b) => b.fim - a.fim);
+    const cur = q ? null : lendo.find(b => b.last && haveFile.has(b.id));
+    const ano = new Date().getFullYear(), noAno = lidos.filter(b => new Date(b.fim).getFullYear() === ano).length;
     box.replaceChildren(
       cur ? h('section', { class: 'card resume', onclick: () => openBook(cur.id) },
         coverEl(cur, 'cover big'),
@@ -77,8 +80,14 @@ async function renderBooks(){
           h('h2', { text: cur.title }),
           cur.author ? h('p', { class: 'muted', text: cur.author }) : null,
           h('div', { class: 'bar' }, h('i', { style: { width: Math.round((cur.pct || 0) * 100) + '%' } })),
-          h('p', { class: 'muted small', text: `${Math.round((cur.pct || 0) * 100)}% · ${plural(hlOf(cur.id).length, 'marcação', 'marcações')}` }))) : null,
-      h('div', { class: 'shelf' }, list.map(bookTile)));
+          h('p', { class: 'muted small', text: `${Math.round((cur.pct || 0) * 100)}% · ${plural(hlOf(cur.id).length, 'marcação', 'marcações')}` }),
+          cur.pct >= .9 ? h('button', { class: 'btn ghost small resume-fim', type: 'button', onclick: e => { e.stopPropagation(); concluirLivro(cur); } }, ico('check'), 'Concluí este livro') : null)) : null,
+      lendo.length ? h('div', { class: 'shelf' }, lendo.map(bookTile)) : null,
+      lidos.length ? h('details', { class: 'lidos', open: !lendo.length || E.prefs.lidosAbertos !== false,
+        ontoggle: e => { E.prefs.lidosAbertos = e.currentTarget.open; saveE(); } },
+        h('summary', {}, h('span', { text: 'Concluídos' }), h('b', { text: String(lidos.length) }),
+          noAno && noAno !== lidos.length ? h('small', { text: `${noAno} em ${ano}` }) : null, ico('chevron-down')),
+        h('div', { class: 'shelf' }, lidos.map(bookTile))) : null);
   }
   inkCheck();
 }
@@ -94,13 +103,16 @@ function bookTile(b){
       h('span', { text: b.author || ' ' }),
       h('span', { class: 'book-line' },
         h('i', { class: 'tag', text: b.type }),
-        has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'noutro aparelho',
+        b.fim ? h('i', { class: 'tag tag-lido', title: 'Concluído em ' + fmtDate(b.fim) }, ico('check'), fmtDate(b.fim).replace(/ de \d{4}$|\s\d{4}$/, ''))
+          : has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'noutro aparelho',
         n ? ` · ${n} ✎` : '')),
     h('button', { class: 'x book-more', type: 'button', 'aria-label': 'Opções', text: '⋯', onclick: e => bookMenu(b, e.currentTarget) }));
 }
 function bookMenu(b, btn){
   const r = btn.getBoundingClientRect();
   selbar.show(r, [
+    b.fim ? { label: 'Ler de novo', title: 'Tira o livro dos concluídos', onclick: () => { selbar.hide(); desconcluirLivro(b); } }
+      : { label: 'Concluído', title: 'Marca o livro como lido, com a data de hoje', onclick: () => { selbar.hide(); concluirLivro(b); } },
     { label: 'Marcações', onclick: () => { selbar.hide(); go('notas', 'livro:' + b.id); } },
     { label: 'Renomear', onclick: () => { selbar.hide(); renameBook(b); } },
     { label: 'Remover', cls: 'danger', onclick: () => {
@@ -112,6 +124,29 @@ function bookMenu(b, btn){
         async () => { await DB.del('cont:' + b.id); await DB.del('arq:' + b.id); });
     } },
   ]);
+}
+/* Concluído: b.fim guarda quando (sincroniza com o livro). O livro vai
+   para a prateleira Concluídos e sai de “Continuar lendo”; abrir de novo
+   para reler não tira a marca: para isso há “Ler de novo”. */
+function concluirLivro(b){
+  b.fim = Date.now();
+  putI('books', b);
+  if (currentView === 'ler') renderBooks();
+  const ano = new Date().getFullYear(), n = live('books').filter(x => x.fim && new Date(x.fim).getFullYear() === ano).length;
+  toast(`“${clip(b.title, 40)}” concluído. ${n === 1 ? 'Primeiro livro' : n + 'º livro'} de ${ano}.`, 'Desfazer', () => desconcluirLivro(b, true));
+}
+function desconcluirLivro(b, calado){
+  delete b.fim;
+  putI('books', b);
+  if (currentView === 'ler') renderBooks();
+  if (!calado) toast(`“${clip(b.title, 40)}” voltou para a estante.`);
+}
+/* Chegou ao fim do livro (última página ou 99%)? Oferece concluir, uma vez por leitura. */
+function ofereceFim(){
+  const b = RD.book;
+  if (!b || b.fim || RD.fimOferecido === b.id) return;
+  RD.fimOferecido = b.id;
+  toast(`Você chegou ao fim de “${clip(b.title, 40)}”.`, 'Marcar como concluído', () => concluirLivro(b));
 }
 function renameBook(b){
   const t = h('input', { type: 'text', value: b.title, 'aria-label': 'Título' });
@@ -315,6 +350,7 @@ function savePos(pos, pct, label, titulo){
   const el = $('#rdPos');
   el.textContent = label || Math.round(b.pct * 100) + '%';
   el.title = titulo || '';
+  if (b.pct >= .99) ofereceFim();
 }
 
 /* =====================================================================
@@ -1194,7 +1230,7 @@ const FlowEngine = {
     this.page = toEnd ? this.pages - 1 : this.charToPage(c || 0);
     this.draw();
   },
-  nextSec(){ if (this.sec < this.c.sections.length - 1) return this.load(this.sec + 1, 0); toast('Fim do livro.'); },
+  nextSec(){ if (this.sec < this.c.sections.length - 1) return this.load(this.sec + 1, 0); RD.book && !RD.book.fim ? (RD.fimOferecido = null, ofereceFim()) : toast('Fim do livro.'); },
   prevSec(){ if (this.sec > 0) return this.load(this.sec - 1, 0, true); },
   chnav(){
     const p = $('#rdPrevCh'), n = $('#rdNextCh');
@@ -1332,6 +1368,7 @@ const FlowEngine = {
     if (this.scroll){ const pg = $('#rdPage'); if (pg.scrollTop + pg.clientHeight >= pg.scrollHeight - 4) await this.nextSec(); else pg.scrollBy({ top: pg.clientHeight * .9 }); return; }
     if (this.page < this.pages - 1) await esmaecendo(() => { this.page++; this.draw(); });
     else if (this.sec < this.c.sections.length - 1) await esmaecendo(() => this.load(this.sec + 1, 0));
+    else if (RD.book && !RD.book.fim){ RD.fimOferecido = null; ofereceFim(); }
     else toast('Fim do livro.');
   },
   async prev(){
