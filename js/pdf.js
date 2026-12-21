@@ -636,7 +636,20 @@ const PdfEngine = {
     /* contexto para o tradutor: os parágrafos da página (do PDF ou do OCR) */
     const ctx = (this.paras[n] || []).join('\n\n').slice(0, 4000);
     selbar.show(last, selActions({ text, texto: textoLimpo(s), ref: { page: n }, overlaps, ctx, erase: () => removeHls(overlaps),
-      make: (color, style) => { const x = newHl({ page: n, rects, y: rects[0][1], text, color, style }); this.paintPage(n); return x; } }));
+      make: (color, style) => {
+        /* No PDF o trecho é um conjunto de retângulos: dá para juntar com
+           segurança quando a seleção nova cobre as antigas (fica a nova) ou
+           cabe inteira numa antiga (ela só muda de cor). No meio-termo, como antes. */
+        const centro = q => [q[0] + q[2] / 2, q[1] + q[3] / 2];
+        const dentro = (p, R) => R.some(q => p[0] >= q[0] && p[0] <= q[0] + q[2] && p[1] >= q[1] && p[1] <= q[1] + q[3]);
+        if (overlaps.length === 1 && rects.every(q => dentro(centro(q), overlaps[0].rects))){
+          const x = juntaMarcas(overlaps, { color, style, text: overlaps[0].text }); this.paintPage(n); return x;
+        }
+        if (overlaps.length && overlaps.every(o => o.rects.every(q => dentro(centro(q), rects)))){
+          const x = juntaMarcas(overlaps, { page: n, rects, y: rects[0][1], text, color, style }); this.paintPage(n); return x;
+        }
+        const x = newHl({ page: n, rects, y: rects[0][1], text, color, style }); this.paintPage(n); return x;
+      } }));
   },
 
   async search(q, emit){

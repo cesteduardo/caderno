@@ -70,8 +70,11 @@ addEventListener('pagehide', () => { if (eTimer){ clearTimeout(eTimer); DB.set('
 
 const live = col => Object.values(E[col]).filter(x => !x.del);
 const getI = (col, id) => { const x = E[col][id]; return x && !x.del ? x : null; };
-function putI(col, item){ item.u = Date.now(); E[col][item.id] = item; saveE(); return item; }
-function delI(col, id){ E[col][id] = { id, u: Date.now(), del: 1 }; saveE(); }
+/* hlVer muda a cada marcação gravada ou apagada: o índice de marcações
+   por livro (hlOf, em leitor.js) só se refaz quando ele muda */
+let hlVer = 0;
+function putI(col, item){ item.u = Date.now(); E[col][item.id] = item; if (col === 'hl') hlVer++; saveE(); return item; }
+function delI(col, id){ E[col][id] = { id, u: Date.now(), del: 1 }; if (col === 'hl') hlVer++; saveE(); }
 
 /* Mescla dois estados: por item, vale o de u maior. Revisões por dia
    ficam por aparelho (somar duas vezes o mesmo dia inflaria a conta). */

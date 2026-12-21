@@ -375,14 +375,16 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
   },
 
   /* ---------- marcações ---------- */
-  idx(x){
-    if (!x.cfi) return -1;
-    if (!this.idxCache.has(x.cfi)){ let i = -1; try { i = this.view.resolveCFI(x.cfi).index; } catch (e) {} this.idxCache.set(x.cfi, i); }
-    return this.idxCache.get(x.cfi);
+  /* Cada CFI é decodificado uma vez só (capítulo e o caminho até o trecho);
+     antes, a cada seleção, todos os do capítulo eram decodificados de novo */
+  res(cfi){
+    if (!this.idxCache.has(cfi)){ let r = null; try { r = this.view.resolveCFI(cfi); } catch (e) {} this.idxCache.set(cfi, r); }
+    return this.idxCache.get(cfi);
   },
+  idx(x){ const r = x.cfi && this.res(x.cfi); return r ? r.index : -1; },
   porCfi(cfi){ return hlOf(this.b.id).find(x => x.cfi === cfi) || null; },
   daSecao(i){ return hlOf(this.b.id).filter(x => x.cfi && this.idx(x) === i); },
-  faixa(x, doc){ try { return this.view.resolveCFI(x.cfi).anchor(doc); } catch (e) { return null; } },
+  faixa(x, doc){ const r = x.cfi && this.res(x.cfi); try { return r ? r.anchor(doc) : null; } catch (e) { return null; } },
   /* Cada marcação desenhada guarda uma assinatura (cor, estilo, nota,
      tradução, tema). Redesenhar só mexe no que mudou: marcar um trecho
      novo não faz as outras piscarem. */
@@ -450,6 +452,18 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
     const sel = r.cloneRange();
     selbar.show(this.telaRect(r, doc), selActions({ text, texto: textoLimpo(s), ref: { chap: this.capDe(i, sel) }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(i, doc, sel, overlaps),
       make: (color, style) => {
+        const velhas = overlaps.filter(x => this.faixa(x, doc));
+        if (velhas.length){
+          /* junta com as que encosta: do começo mais cedo ao fim mais tarde */
+          const u = sel.cloneRange();
+          for (const x of velhas){
+            const a = this.faixa(x, doc);
+            if (a.compareBoundaryPoints(Range.START_TO_START, u) < 0) u.setStart(a.startContainer, a.startOffset);
+            if (a.compareBoundaryPoints(Range.END_TO_END, u) > 0) u.setEnd(a.endContainer, a.endOffset);
+          }
+          const x = juntaMarcas(velhas, { cfi: this.view.getCFI(i, u), i, f: this.fracDe(i, u, doc), chap: this.capDe(i, u), text: u.toString().replace(/\s+/g, ' ').trim() || text, color, style });
+          this.repaint(); return x;
+        }
         const x = newHl({ cfi: this.view.getCFI(i, sel), i, f: this.fracDe(i, sel, doc), chap: this.capDe(i, sel), text, color, style });
         this.repaint(); return x;
       } }));

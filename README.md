@@ -116,6 +116,12 @@ estão.
   - Uma página por vez é o padrão. Em Aa → Página dá para escolher **duas lado a
     lado** (só em tela larga) ou **rolagem** contínua, e a largura da linha.
   - Marcações em 6 cores e 4 estilos (marca-texto, sublinhado, ondulado, tachado).
+    Marcar por cima de marcações existentes junta tudo numa só, com a cor e o
+    estilo novos (a mais antiga fica, com os cartões ligados a ela; as notas
+    se somam), e o aviso tem Desfazer. No PDF, junta quando a seleção nova
+    cobre as antigas ou cabe numa delas (aí só muda a cor). As marcações de
+    cada livro ficam num índice que só se refaz quando alguma muda (`hlOf`),
+    e no EPUB cada CFI é decodificado uma vez (`res` em `js/folio.js`).
     Um toque na cor marca; tocar numa marcação troca cor e estilo, abre a nota ou
     remove. Selecionar um trecho já marcado mostra **Remover**, que desmarca só
     aquele pedaço. Em Marcações: filtro por cor e “Remover…” (da cor, do capítulo

@@ -38,7 +38,19 @@ async function refreshHave(){
   const k = [...await DB.keys('cont:'), ...await DB.keys('arq:')];
   haveFile = new Set(k.map(x => x.replace(/^(cont|arq):/, '')));
 }
-const hlOf = bookId => live('hl').filter(x => x.book === bookId);
+/* Marcações de um livro. Antes, cada chamada varria as marcações de todos
+   os livros; agora um índice por livro é montado uma vez e só se refaz
+   quando uma marcação muda (hlVer) ou o estado inteiro é trocado (abrir,
+   sincronizar). Devolve uma cópia: quem ordena não bagunça o índice. */
+const hlIdx = { ref: null, ver: -1, porLivro: new Map() };
+function hlOf(bookId){
+  if (hlIdx.ref !== E.hl || hlIdx.ver !== hlVer){
+    const m = new Map();
+    for (const x of Object.values(E.hl)) if (!x.del){ let l = m.get(x.book); if (!l) m.set(x.book, l = []); l.push(x); }
+    hlIdx.ref = E.hl; hlIdx.ver = hlVer; hlIdx.porLivro = m;
+  }
+  return (hlIdx.porLivro.get(bookId) || []).slice();
+}
 const booksSorted = () => live('books').sort((a, b) => (b.last || b.added || 0) - (a.last || a.added || 0));
 
 async function renderBooks(){
@@ -905,7 +917,7 @@ function selActions(base){
     ...colorDots(null, c => { mk(c); done(); }),
     styleBtn(PEN.style, () => selbar.show(selbar.rect, styleRow(PEN.style, st => { PEN.style = st; savePen(); mk(PEN.color); done(); }, () => selbar.show(selbar.rect, selActions(base))))),
     { br: 1 },
-    { label: 'Nota', onclick: () => { const x = mk(PEN.color); done(); editNote('', v => { x.note = v; putI('hl', x); RD.eng && RD.eng.repaint(); }); } },
+    { label: 'Nota', onclick: () => { const x = mk(PEN.color); done(); editNote(x.note || '', v => { x.note = v; putI('hl', x); RD.eng && RD.eng.repaint(); }); } },
     { label: 'Cartão', onclick: () => { const x = mk(PEN.color); done(); cardFromHl(x); } },
     { label: 'Traduzir', onclick: () => translateCard(base.text, { rect: selbar.rect, ctx: base.ctx ? { contexto: base.ctx } : null, save: tr => { const x = mk(PEN.color); x.tr = tr; putI('hl', x); RD.eng && RD.eng.repaint(); getSelection().removeAllRanges(); RD.eng && RD.eng.deselect && RD.eng.deselect(); } }) },
     { label: 'Copiar', title: 'Copiar o trecho, com os parágrafos', onclick: () => { navigator.clipboard?.writeText(base.texto || base.text); done(); toast('Copiado.'); } },
@@ -1025,6 +1037,27 @@ function contextoDe(no){
 }
 function newHl(fields){
   return putI('hl', { id: uid() + uid(), book: RD.book.id, created: Date.now(), note: '', style: PEN.style, ...fields });
+}
+/* Marcar por cima de marcações existentes junta tudo numa só (a mais
+   antiga, para os cartões ligados a ela continuarem valendo), com o trecho
+   somado e a cor e o estilo escolhidos agora. Notas diferentes ficam todas;
+   a tradução só fica se havia uma. Antes, cada marcação nova ficava por
+   cima da outra: cor dobrada e trechos repetidos no fichamento. */
+function juntaMarcas(velhas, campos){
+  const copias = velhas.map(x => ({ ...x }));
+  const base = velhas.slice().sort((a, b) => (a.created || 0) - (b.created || 0))[0];
+  const notas = [...new Set(velhas.map(x => (x.note || '').trim()).filter(Boolean))];
+  const trs = velhas.map(x => x.tr).filter(Boolean);
+  Object.assign(base, campos, { note: notas.join('\n\n'), tr: trs.length === 1 ? trs[0] : (velhas.length === 1 ? base.tr : '') });
+  putI('hl', base);
+  for (const x of velhas) if (x !== base) delI('hl', x.id);
+  if (velhas.length > 1 || copias[0].text !== base.text)
+    toast(velhas.length > 1 ? `${velhas.length} marcações viraram uma.` : 'Marcação ampliada.', 'Desfazer', () => {
+      delI('hl', base.id);
+      for (const c of copias) putI('hl', { ...c });
+      RD.eng && RD.eng.repaint(); rdRefresh('hl');
+    });
+  return base;
 }
 function cardFromHl(x){
   const b = getI('books', x.book);
@@ -1372,7 +1405,17 @@ const FlowEngine = {
     const overlaps = hlOf(this.b.id).filter(x => x.s === this.sec && x.a < b && x.b > a);
     const ch = this.chapter(this.sec, a);
     selbar.show(last, selActions({ text, texto: textoLimpo(s), ref: { chap: ch && ch.l }, overlaps, ctx: contextoDe(r.commonAncestorContainer), erase: () => this.erase(a, b),
-      make: (color, style) => { const x = newHl({ s: this.sec, a, b, text, color, style }); this.repaint(); return x; } }));
+      make: (color, style) => {
+        if (overlaps.length){
+          /* junta com as que encosta: o trecho vai do começo mais cedo ao fim mais tarde */
+          const a2 = Math.min(a, ...overlaps.map(x => x.a)), b2 = Math.max(b, ...overlaps.map(x => x.b));
+          const [n1, o1] = this.locate(a2), [n2, o2] = this.locate(b2), u = document.createRange();
+          u.setStart(n1, Math.min(o1, n1.data.length)); u.setEnd(n2, Math.min(o2, n2.data.length));
+          const x = juntaMarcas(overlaps, { s: this.sec, a: a2, b: b2, text: u.toString().replace(/\s+/g, ' ').trim() || text, color, style });
+          this.repaint(); return x;
+        }
+        const x = newHl({ s: this.sec, a, b, text, color, style }); this.repaint(); return x;
+      } }));
   },
   /* Apaga as marcações só no trecho [a, b): o que sobra dos lados fica */
   erase(a, b){
