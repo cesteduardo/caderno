@@ -222,13 +222,37 @@ aside[epub|type~="endnote"],aside[epub|type~="footnote"],aside[epub|type~="note"
   onRelocate(d){
     if (!this.loc && this.view) requestAnimationFrame(() => this.view && this.view.classList.remove('chegando'));
     this.loc = d;
-    const t = d.time || {};
-    const fmtT = m => m < 90 ? Math.max(1, Math.round(m)) + ' min' : Math.round(m / 60) + ' h';
-    const rot = `${Math.round(100 * (d.fraction || 0))}%` + (t.section > 1 ? ` · ${fmtT(t.section)} no capítulo` : '') + (t.total > 1 ? ` · ~${fmtT(t.total)} para acabar` : '');
-    savePos({ cfi: d.cfi }, d.fraction || 0, rot);
+    const [rot, tit] = this.rodape(d);
+    savePos({ cfi: d.cfi }, d.fraction || 0, rot, tit);
     const chap = $('#rdChap'); if (chap) chap.textContent = (d.tocItem && d.tocItem.label || '').replace(/\s+/g, ' ').trim();
     if (this.paged && d.reason === 'page') flash();
     trFollow();
+  },
+  /* Rodapé: páginas desta tela (o paginador sabe quantas o capítulo tem
+     agora), página impressa quando o livro traz a lista de páginas, e o
+     tempo que falta no seu ritmo (ver Ritmo, em leitor.js). O foliate
+     mede o texto em bytes; 1.600 bytes por minuto é a média dele. */
+  rodape(d){
+    const t = d.time || {}, est = (t.total || 0) * 60;
+    Ritmo.marca(est, 'folio');
+    const f = Ritmo.fator('folio');
+    const sizes = (this.book.sections || []).map(s => s.linear !== 'no' && s.size > 0 ? s.size : 0);
+    const total = sizes.reduce((a, b) => a + b, 0) || 1;
+    const i = d.section ? d.section.current : 0;
+    const r = this.view && this.view.renderer;
+    let capPags = null, pag = 0, pags = 0;
+    if (this.paged && r && r.pages > 2){
+      const n = r.pages - 2, p = Math.max(1, Math.min(n, r.page));
+      capPags = n - p;
+      const por = Paginas.mede(i, sizes[i], n, layoutChave());
+      if (por){
+        pags = Math.max(1, Math.round(total / por));
+        const antes = sizes.slice(0, i).reduce((a, b) => a + b, 0);
+        pag = Math.min(pags, Math.floor((antes + sizes[i] * (p - 1) / n) / por) + 1);
+      }
+    }
+    const impressa = d.pageItem && d.pageItem.label ? String(d.pageItem.label).trim() : '';
+    return rodapeLeitura({ pct: pags ? pag / pags : d.fraction || 0, pag, pags, impressa, capPags, capSeg: capPags == null ? (t.section || 0) * 60 * f : 0, faltaSeg: est * f });
   },
   /* retângulo na tela (fora do iframe) de um trecho */
   telaRect(range, doc){

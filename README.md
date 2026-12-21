@@ -39,6 +39,17 @@ estão.
   a sexta (10h30 às 21h30). Com `horarios-2026-12-06`, tudo tem horário: acorda
   às 5h30, estuda até as 8h45 e sai de casa às 10h. O bloco da hora atual fica em azul com "Agora" e os que já passaram
   ficam apagados; o destaque anda sozinho a cada minuto.
+- **Páginas, progresso e tempo que se adaptam** (no leitor): o rodapé mostra
+  a página e o total contados com a letra, as margens e a tela de agora
+  (mudou a letra ou girou o celular, o total se refaz), quantas páginas
+  faltam no capítulo e o tempo para acabar o livro no seu ritmo. Quando o
+  EPUB traz a lista de páginas da edição impressa, aparece a página impressa.
+  O ritmo é medido a cada página virada (saltos, pausas longas e aba
+  escondida não contam), fica no livro e no geral de cada tipo de arquivo,
+  sincroniza, e vale para as últimas ~4 h de leitura; no Aa, "Ritmo de
+  leitura" diz quanto você lê em relação à média e tem Recomeçar
+  (`Ritmo`, `Paginas` e `rodapeLeitura` em `js/leitor.js`). PDF: 90 s por
+  página na média, ajustados ao seu ritmo.
 - **Copiar e citar** (no leitor): o texto sai como se lê, com parágrafos
   separados, linhas emendadas e palavra partida no fim da linha inteira, pelo
   botão Copiar, pelo Ctrl+C e pelo Copiar do sistema, em EPUB, PDF e OCR.

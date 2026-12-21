@@ -293,14 +293,125 @@ function mostraSair(ms = 3000){
 const toggleChrome = () => { if (RD.el && RD.el.classList.contains('cheia')) mostraSair(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && RD.el && RD.el.classList.contains('cheia')) telaCheia(false); });
 
-function savePos(pos, pct, label){
+function savePos(pos, pct, label, titulo){
   const b = RD.book;
   if (!b) return;
   b.pos = pos; b.pct = Math.max(0, Math.min(1, pct)); b.last = Date.now();
   clearTimeout(savePos.t);
   savePos.t = setTimeout(() => putI('books', b), 800);
   $('#rdRange').value = Math.round(b.pct * 1000);
-  $('#rdPos').textContent = label || Math.round(b.pct * 100) + '%';
+  const el = $('#rdPos');
+  el.textContent = label || Math.round(b.pct * 100) + '%';
+  el.title = titulo || '';
+}
+
+/* =====================================================================
+   Ritmo de leitura: o tempo que falta, medido em você
+   ---------------------------------------------------------------------
+   Cada motor diz quanto falta do livro em "segundos de leitura média"
+   (EPUB: o tamanho do texto; leitor antigo: 1.100 caracteres por minuto;
+   PDF: 90 s por página). A cada página virada para a frente, comparamos
+   o tempo que você levou com o que a média levaria: a razão é o seu
+   ritmo. Saltos (sumário, busca, barra) e pausas longas não contam, e a
+   aba escondida zera a medição.
+
+   O ritmo fica no livro (b.ritmo) e no geral do motor (E.prefs.ritmo),
+   os dois sincronizados. Um livro começa com o ritmo geral e passa a usar
+   o próprio conforme você lê; cada medida pesa pelo tempo lido, e só as
+   últimas ~4 horas contam, para o ritmo acompanhar a fase em que você está.
+   ===================================================================== */
+const Ritmo = {
+  ult: null,
+  PRIOR: 600,          // 10 min de leitura "média" antes da primeira medida
+  TETO: 4 * 3600,      // memória: as últimas ~4 h de leitura
+  marca(est, motor){
+    const b = RD.book;
+    if (!b || !(est >= 0)) return;
+    const agora = Date.now(), u = this.ult;
+    if (u && u.b === b.id && u.m === motor && !document.hidden){
+      const lido = u.est - est, dt = (agora - u.t) / 1000;
+      /* para a frente, um passo pequeno (até 15 min de texto), num tempo plausível */
+      if (lido > 0 && lido <= 900 && dt >= 2 && dt <= Math.max(240, lido * 4)){
+        const r = Math.max(.25, Math.min(4, dt / lido));
+        this.soma(b.ritmo ||= {}, lido * r, lido);
+        const g = ((E.prefs.ritmo ||= {})[motor] ||= {});
+        this.soma(g, lido * r, lido);
+      }
+    }
+    this.ult = { b: b.id, m: motor, est, t: agora };
+  },
+  soma(o, a, e){
+    o.a = (o.a || 0) + a; o.e = (o.e || 0) + e;
+    if (o.e > this.TETO){ const k = this.TETO / o.e; o.a *= k; o.e *= k; }
+  },
+  /* 1 = ritmo médio; 0,8 = 20% mais rápido */
+  fator(motor){
+    const g = (E.prefs.ritmo || {})[motor] || {}, b = (RD.book && RD.book.ritmo) || {};
+    const fg = ((g.a || 0) + this.PRIOR) / ((g.e || 0) + this.PRIOR);
+    return ((b.a || 0) + this.PRIOR * fg) / ((b.e || 0) + this.PRIOR);
+  },
+  lido(motor){ const g = (E.prefs.ritmo || {})[motor] || {}; return g.a || 0; },
+  zera(motor){
+    if (E.prefs.ritmo) delete E.prefs.ritmo[motor];
+    if (RD.book) delete RD.book.ritmo;
+    this.ult = null;
+    saveE();
+  },
+  descreve(motor){
+    const f = this.fator(motor), min = Math.round(this.lido(motor) / 60);
+    if (min < 10) return 'Medindo: leia alguns minutos e o tempo passa a seguir o seu ritmo.';
+    /* f é o tempo que você leva em relação à média: 0,5 = duas vezes mais rápido */
+    const vezes = x => x.toFixed(1).replace('.', ',') + '×';
+    const v = 1 / f;
+    const como = Math.abs(1 - f) < .08 ? 'no ritmo médio'
+      : f < 1 ? (v >= 1.5 ? `${vezes(v)} mais rápido que a média` : `${Math.round((v - 1) * 100)}% mais rápido que a média`)
+      : (f >= 1.5 ? `${vezes(f)} mais devagar que a média` : `${Math.round((f - 1) * 100)}% mais devagar que a média`);
+    return `Você lê ${como}, medido em ${fmtDur(this.lido(motor))} de leitura. O tempo que falta segue esse ritmo.`;
+  },
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) Ritmo.ult = null; });
+
+/* 40 min · 1 h 20 min · 12 h */
+function fmtDur(seg){
+  const m = Math.max(1, Math.round(seg / 60));
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h >= 10 || !r ? h + ' h' : `${h} h ${r} min`;
+}
+
+/* Páginas que seguem a letra e a tela: quantos caracteres (ou bytes)
+   cabem numa página agora, medido no capítulo aberto e suavizado entre
+   capítulos. Mudou a letra, a margem ou a tela? A medida recomeça. */
+const Paginas = {
+  vistos: new Map(), chave: '', livro: null,
+  /* tamanho do capítulo aberto e quantas páginas ele ocupa nesta tela;
+     devolve o tamanho médio de uma página (soma dos capítulos já medidos
+     dividida pela soma das páginas deles) */
+  mede(sec, tam, pags, chave){
+    const id = RD.book && RD.book.id;
+    if (chave !== this.chave || id !== this.livro){ this.chave = chave; this.livro = id; this.vistos.clear(); }
+    if (tam > 0 && pags >= 2) this.vistos.set(sec, [tam, pags]);
+    let t = 0, n = 0;
+    for (const [a, b] of this.vistos.values()){ t += a; n += b; }
+    return n ? t / n : null;
+  },
+};
+const layoutChave = () => [RS.size, RS.lh, RS.margin, RS.measure, RS.layout, RS.font, innerWidth, innerHeight].join('|');
+
+/* O rodapé: porcentagem, páginas e tempo, todos da mesma posição.
+   Curto na tela; a frase inteira fica no title (passar o mouse). */
+function rodapeLeitura({ pct, pag, pags, impressa, capPags, capSeg, faltaSeg }){
+  const curto = [], longo = [];
+  if (impressa){ curto.push('p. ' + impressa); longo.push('Página ' + impressa + ' da edição impressa'); }
+  else if (pag && pags){ curto.push(`p. ${pag} de ${pags}`); longo.push(`Página ${pag} de ${pags}, contadas com esta letra e esta tela`); }
+  else { curto.push(Math.round(pct * 100) + '%'); longo.push(Math.round(pct * 100) + '% do livro'); }
+  if (capPags != null){
+    curto.push(capPags > 0 ? `${capPags} no capítulo` : 'fim do capítulo');
+    longo.push(capPags > 0 ? `${capPags} ${capPags === 1 ? 'página' : 'páginas'} até o fim do capítulo` : 'última página do capítulo');
+  } else if (capSeg > 60){ curto.push(fmtDur(capSeg) + ' no capítulo'); longo.push(fmtDur(capSeg) + ' até o fim do capítulo'); }
+  if (faltaSeg > 60){ curto.push(fmtDur(faltaSeg) + ' para acabar'); longo.push(`cerca de ${fmtDur(faltaSeg)} para acabar o livro, no seu ritmo`); }
+  if (pag && pags && !impressa) longo.push(Math.round(pct * 100) + '% do livro');
+  return [curto.join(' · '), longo.join(' · ')];
 }
 
 /* Passagem das páginas (Aa): deslizar, esmaecer ou direto. Vale para o
@@ -747,6 +858,11 @@ function panelAa(){
     umaPorVez ? dica(!pdf && RS.layout === 'dupla' ? 'Duas páginas só em tela larga; no celular continua uma.' : 'Vire tocando nas laterais, arrastando ou com as setas.') : null,
     /* 5. tela */
     chave('Manter a tela acesa', 'Enquanto o livro estiver aberto', RS.awake, v => { RS.awake = v; }, v => wantAwake(v)),
+    /* ritmo de leitura: de onde vem o tempo que falta */
+    (() => { const m = pdf ? 'pdf' : RD.eng === FolioEngine ? 'folio' : 'flow';
+      return h('div', { class: 'aa-ritmo' }, h('div', { class: 'aa-linha' }, h('span', { text: 'Ritmo de leitura' }),
+        Ritmo.lido(m) >= 600 ? h('button', { type: 'button', class: 'btn ghost small', text: 'Recomeçar', title: 'Esquece o ritmo medido e volta à média', onclick: () => { Ritmo.zera(m); RD.eng.relayout(); panelSwap('aa'); toast('Ritmo zerado: o tempo volta a seguir a média e se ajusta de novo conforme você lê.'); } }) : null),
+        dica(Ritmo.descreve(m))); })(),
     /* 6. o que se configura uma vez: recolhido, com o estado à direita */
     h('div', { class: 'aa-grupos' },
       pdf ? grupo('ocr', 'Páginas escaneadas', (RS.ocrAuto ? 'Sozinho' : 'Ao pedir') + ' · ' + (ocrLangs.find(x => x[0] === (RS.ocrLang || 'por+eng')) || ocrLangs[0])[1],
@@ -1083,7 +1199,11 @@ const FlowEngine = {
   track(){
     const c = this.visibleChar(), g = this.before[this.sec] + c, chap = this.chapter(this.sec, c);
     $('#rdChap').textContent = chap ? chap.l : '';
-    savePos({ s: this.sec, c }, g / this.total, `${Math.round(100 * g / this.total)}%`);
+    const est = (this.total - g) / 1100 * 60;
+    Ritmo.marca(est, 'flow');
+    const f = Ritmo.fator('flow');
+    const [rot, tit] = rodapeLeitura({ pct: g / this.total, capSeg: (this.len - c) / 1100 * 60 * f, faltaSeg: est * f });
+    savePos({ s: this.sec, c }, g / this.total, rot, tit);
     trFollow();
   },
   layout(){
@@ -1159,11 +1279,16 @@ const FlowEngine = {
     const g = this.before[this.sec] + c;
     const chap = this.chapter(this.sec, c);
     $('#rdChap').textContent = chap ? chap.l : '';
-    // quem estuda quer saber quanto falta: no capítulo (páginas) e no livro (minutos)
+    /* quanto falta: no capítulo (páginas desta tela) e no livro (páginas e tempo no seu ritmo) */
     const falta = this.pages - this.page - 1;
-    const min = Math.round((this.total - g) / 1100);
-    const rot = `${Math.round(100 * g / this.total)}%` + (falta > 0 ? ` · ${falta} pág. no capítulo` : ' · fim do capítulo') + (min > 1 ? ` · ~${min < 90 ? min + ' min' : Math.round(min / 60) + ' h'} para acabar` : '');
-    savePos({ s: this.sec, c }, g / this.total, rot);
+    const est = (this.total - g) / 1100 * 60;
+    Ritmo.marca(est, 'flow');
+    const por = Paginas.mede(this.sec, this.len, this.pages, layoutChave());
+    const pags = por ? Math.max(1, Math.round(this.total / por)) : 0;
+    const pag = por ? Math.min(pags, Math.floor(g / por) + 1) : 0;
+    const pct = pags ? pag / pags : g / this.total;
+    const [rot, tit] = rodapeLeitura({ pct, pag, pags, capPags: falta, faltaSeg: est * Ritmo.fator('flow') });
+    savePos({ s: this.sec, c }, g / this.total, rot, tit);
     if (!silent) flash();
     trFollow();
   },

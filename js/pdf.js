@@ -545,7 +545,11 @@ const PdfEngine = {
     const y = pg && !this.paged ? Math.max(0, (sc.scrollTop - pg.offsetTop) / pg.offsetHeight) : 0;
     const t = this.tocAt(n);
     $('#rdChap').textContent = t ? t.l : '';
-    savePos({ page: n, y: +y.toFixed(3) }, this.n > 1 ? (n - 1) / (this.n - 1) : 1, `p. ${n} de ${this.n}`);
+    /* tempo que falta: 90 s por página na média, ajustado ao seu ritmo */
+    const est = Math.max(0, this.n - n + 1 - y) * 90;
+    Ritmo.marca(est, 'pdf');
+    const [rot, tit] = rodapeLeitura({ pct: this.n > 1 ? (n - 1) / (this.n - 1) : 1, pag: n, pags: this.n, faltaSeg: est * Ritmo.fator('pdf') });
+    savePos({ page: n, y: +y.toFixed(3) }, this.n > 1 ? (n - 1) / (this.n - 1) : 1, rot, tit.replace(', contadas com esta letra e esta tela', ''));
     this.estadoOcr();
     trFollow();
   },
