@@ -101,11 +101,16 @@ estão.
   Cores do Termo, iguais com qualquer cor de destaque e nos dois temas:
   verde-azulado (#3aa394) no lugar certo, areia (#d3ad69) em outro lugar e
   quase preto (#312a2c) quando não está, com letra branca (no alto contraste,
-  laranja e azul). Sons (desligáveis em Ajustes): cliques de teclado mecânico
-  ao digitar (os do Escritor), uma nota por casa revelada (verde subindo numa
-  escala, areia uma oitava abaixo, ausente um toque grave), arpejo ao vencer,
-  descida ao perder, aviso na palavra recusada e um sino a cada tabuleiro
-  resolvido no dueto, quarteto e sexteto. A casa onde você
+  laranja e azul). Sons, em Ajustes, no desenho do som ambiente do Foco:
+  Silêncio, Notas (só a música), Macio e Claro (também os cliques dos dois
+  teclados mecânicos do Escritor), com volume. A música é sintetizada como
+  marimba, com eco curto de sala: uma nota por casa revelada (verde subindo
+  numa pentatônica, areia uma oitava abaixo, ausente um toque de madeira),
+  arpejo ao vencer, descida ao perder, duas batidas de madeira na palavra
+  recusada e duas notas a cada tabuleiro resolvido. No dueto, quarteto e
+  sexteto, cada tecla com pista ganha uma faixinha no pé, um pedaço por
+  tabuleiro na mesma disposição da tela; a tecla escurece inteira só quando
+  a letra não está em nenhum tabuleiro aberto. A casa onde você
   está acende na cor de destaque, e a linha completa acende inteira. No fim da
   partida, ganha ou perdida, Verbetes e Estatísticas ficam embaixo dos
   tabuleiros, e a palavra revelada abre o próprio verbete.

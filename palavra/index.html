@@ -77,6 +77,9 @@ try { const d = document.documentElement.dataset, l = localStorage;
 /* os tons do Termo, nos dois temas: verde-azulado, areia e quase preto, com letra branca */
 :root,:root[data-tema="escuro"]{--aus:#312a2c}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--aus:#312a2c}}
+:root{--aus-seg:#5b5355}
+:root[data-tema="escuro"]{--aus-seg:#0d0b0c}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--aus-seg:#0d0b0c}}
 /* alto contraste: laranja e azul fortes e formas distintas */
 :root.ac{--certo:#e8630a;--certo-tx:#fff;--lugar:#1b6fd8;--lugar-tx:#fff}
 :root.ac[data-tema="escuro"]{--certo:#f5793a;--certo-tx:#111;--lugar:#85c0f9;--lugar-tx:#111}
@@ -157,12 +160,20 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .k.c2{background:var(--certo);color:var(--certo-tx)}
 .k.c1{background:var(--lugar);color:var(--lugar-tx)}
 .k.c0{background:var(--aus);color:#fff;opacity:.5}
-.k.cl{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55)}
-.sg{position:absolute;inset:0;display:grid;z-index:1}
+/* Dueto, quarteto e sexteto: a tecla fica limpa e legível, e o estado de
+   cada tabuleiro vira uma faixinha no pé da tecla, na mesma disposição dos
+   tabuleiros (2 lado a lado, 2×2, 3×2): verde-azulado, areia, “não está”
+   (escuro) ou vazio (ainda nada). Tabuleiro resolvido fica vazio. A tecla
+   inteira escurece só quando a letra não está em nenhum tabuleiro aberto. */
+.k:has(.sg) b{transform:translateY(-4px)}
+.sg{position:absolute;left:6px;right:6px;bottom:6px;height:6px;display:grid;z-index:1;gap:2px}
+.sg.n4,.sg.n6{height:11px}
+.sg i{border-radius:2px;background:color-mix(in srgb,var(--tinta) 9%,transparent)}
 .sg.n2{grid-template-columns:1fr 1fr}
 .sg.n4{grid-template:1fr 1fr/1fr 1fr}
 .sg.n6{grid-template:1fr 1fr/repeat(3,1fr)}
-.sg i.c2{background:var(--certo)}.sg i.c1{background:var(--lugar)}.sg i.c0{background:var(--aus)}
+.sg i.c2{background:var(--certo)}.sg i.c1{background:var(--lugar)}.sg i.c0{background:var(--aus-seg)}
+@media (max-width:440px){.sg{left:4px;right:4px;bottom:5px}.sg.n4,.sg.n6{height:10px}}
 @media (hover:hover) and (pointer:fine){.k:not([class*=" c"]):hover{background:color-mix(in srgb,var(--tinta) 14%,transparent)}}
 
 /* aviso */
@@ -221,6 +232,16 @@ dialog[open]{animation:sobe .26s var(--ease)}
 .op input:checked+i::after{transform:translateX(20px)}
 .op input:focus-visible+i{box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 45%,transparent)}
 
+/* sons: segmentos e volume (o desenho do som ambiente do Foco) */
+.op-som{padding:14px 0;border-bottom:1px solid var(--fio)}
+.op-som .eyebrow{margin:0 0 10px}
+.op-som .seg{display:flex;width:100%;background:var(--preench-2)}
+.op-som .seg button{flex:1;padding:8px 6px}
+.vol{display:flex;align-items:center;gap:12px;margin:14px 2px 6px;color:var(--r2)}
+.vol svg.ic{width:20px;height:20px}
+.vol input{flex:1;accent-color:var(--acento);height:28px}
+.vol input:disabled{opacity:.4}
+.som-d{display:block;font-size:14px;color:var(--r2);line-height:1.35}
 /* como jogar */
 .ajuda p{margin:0 0 12px;font-size:16px;color:var(--r2)}
 .ajuda p strong{color:var(--tinta);font-weight:600}
@@ -304,7 +325,13 @@ dialog[open]{animation:sobe .26s var(--ease)}
     <label class="op"><span><b data-i="dificil">Modo difícil</b><small data-i="dificilD"></small></span><input type="checkbox" id="oDif"><i></i></label>
     <label class="op"><span><b data-i="escuro">Tema escuro</b><small data-i="escuroD"></small></span><input type="checkbox" id="oEsc"><i></i></label>
     <label class="op"><span><b data-i="contraste">Alto contraste</b><small data-i="contrasteD"></small></span><input type="checkbox" id="oAc"><i></i></label>
-    <label class="op"><span><b data-i="som">Sons</b><small data-i="somD"></small></span><input type="checkbox" id="oSom"><i></i></label>
+    <div class="op-som">
+      <span class="eyebrow" data-i="som">Sons</span>
+      <div class="seg" id="somTipo" role="radiogroup" aria-label="Sons"></div>
+      <div class="vol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>
+        <input type="range" id="somVol" min="0" max="100" step="1" aria-label="Volume"></div>
+      <small class="som-d" data-i="somD"></small>
+    </div>
     <label class="op"><span><b data-i="tela">Só o teclado da tela</b><small data-i="telaD"></small></span><input type="checkbox" id="oTela"><i></i></label>
   </div>
 </div></dialog>
@@ -331,7 +358,7 @@ const T = {
     dificil: 'Modo difícil', dificilD: 'As dicas reveladas precisam ser usadas nas tentativas seguintes. Vale no modo solo.',
     escuro: 'Tema escuro', escuroD: 'O mesmo do Caderno: mudar aqui muda lá.',
     contraste: 'Alto contraste', contrasteD: 'Troca o verde e o amarelo por laranja e azul fortes, com formas diferentes, para quem confunde cores.',
-    som: 'Sons', somD: 'Cliques de teclado ao digitar, uma nota por casa revelada (verde clara e subindo, amarela mais grave) e o fim da partida.',
+    som: 'Sons', somD: 'Notas: só a música da revelação e do fim. Macio e Claro: também os cliques de um teclado mecânico ao digitar.', somTipos: ['Silêncio', 'Notas', 'Macio', 'Claro'],
     tela: 'Só o teclado da tela', telaD: 'Ignora o teclado físico. Útil com reconhecimento de voz e outras tecnologias assistivas.',
     enter: 'Enter', curta: 'Faltam letras', invalida: 'Essa palavra não está na lista', posFixa: (i, l) => `A ${i}ª letra precisa ser ${l}`, temQue: l => `A palavra precisa ter ${l}`,
     ganhou: ['Genial', 'Magnífico', 'Impressionante', 'Muito bem', 'Boa', 'Por pouco'], ganhouV: 'Todas descobertas', perdeu: 'Não foi dessa vez',
@@ -353,7 +380,7 @@ const T = {
     dificil: 'Hard mode', dificilD: 'Any revealed hints must be used in later guesses. Applies to solo mode.',
     escuro: 'Dark theme', escuroD: "Shared with Caderno: changing it here changes it there.",
     contraste: 'High contrast', contrasteD: 'Swaps green and yellow for strong orange and blue, with distinct shapes, for colour-blind players.',
-    som: 'Sounds', somD: 'Keyboard clicks while typing, one note per revealed square (green bright and rising, yellow lower) and the end of the game.',
+    som: 'Sounds', somD: 'Notes: only the music of the reveal and the end. Soft and Crisp: also the clicks of a mechanical keyboard while typing.', somTipos: ['Off', 'Notes', 'Soft', 'Crisp'],
     tela: 'On-screen keyboard only', telaD: 'Ignores the physical keyboard. Helpful with speech recognition and other assistive devices.',
     enter: 'Enter', curta: 'Not enough letters', invalida: 'Not in the word list', posFixa: (i, l) => `Letter ${i} must be ${l}`, temQue: l => `Guess must contain ${l}`,
     ganhou: ['Genius', 'Magnificent', 'Impressive', 'Splendid', 'Great', 'Close one'], ganhouV: 'All found', perdeu: 'Not this time',
@@ -468,13 +495,14 @@ function estados(A, G) {
 }
 const FILAS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 function teclado(A, G) {
-  const es = estados(A, G), n = A.length;
+  const es = estados(A, G), n = A.length, vivos = A.map(a => acertouEm(G, a) < 0);
   const tecla = L => {
     const s = es.map(k => k[L]);
     if (n === 1) return `<button class="k${s[0] !== undefined ? ' c' + s[0] : ''}" type="button" data-k="${L}"><b>${L}</b></button>`;
-    if (s.every(v => v === 0)) return `<button class="k c0" type="button" data-k="${L}"><b>${L}</b></button>`;
-    const sab = s.filter(v => v !== undefined).length;
-    return `<button class="k${sab * 2 >= n ? ' cl' : ''}" type="button" data-k="${L}"><span class="sg n${n}">${s.map(v => `<i class="${v === undefined ? '' : 'c' + v}"></i>`).join('')}</span><b>${L}</b></button>`;
+    const at = s.filter((v, j) => vivos[j]);
+    if (at.length && at.every(v => v === 0)) return `<button class="k c0" type="button" data-k="${L}"><b>${L}</b></button>`;
+    if (s.every((v, j) => !vivos[j] || v === undefined)) return `<button class="k" type="button" data-k="${L}"><b>${L}</b></button>`;   // letra ainda sem pista: tecla limpa
+    return `<button class="k" type="button" data-k="${L}"><span class="sg n${n}">${s.map((v, j) => `<i class="${!vivos[j] || v === undefined ? '' : 'c' + v}"></i>`).join('')}</span><b>${L}</b></button>`;
   };
   $('#kb').innerHTML = `<div class="r">${[...FILAS[0]].map(tecla).join('')}</div>`
     + `<div class="r">${[...FILAS[1]].map(tecla).join('')}<button class="k w" type="button" data-k="back" aria-label="Backspace">${icone('delete')}</button></div>`
@@ -515,52 +543,100 @@ function ajusta() {
    grave e curto; um tabuleiro resolvido no meio do dueto/quarteto/sexteto:
    um sino. Tudo sintetizado (Web Audio), sem arquivos; o som só começa
    depois do primeiro toque, como os navegadores exigem. */
+const SOM_TIPOS = ['silencio', 'notas', 'creamy', 'turquesa'];
 const Som = {
-  c: null, b: {},
-  ativo(){ return S.op.som !== false; },
+  c: null, b: {}, pacotes: {},
+  /* silencio · notas (só música) · creamy / turquesa (música e teclado do Escritor) */
+  tipo(){ const t = S.op.somTipo || (S.op.som === false ? 'silencio' : 'creamy'); return SOM_TIPOS.includes(t) ? t : 'creamy'; },
+  vol(){ return S.op.vol == null ? .6 : S.op.vol; },
+  ativo(){ return this.tipo() !== 'silencio'; },
   ctx(){
     if (!this.ativo()) return null;
     if (!this.c){
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      this.c = new C(); this.m = this.c.createGain(); this.m.gain.value = .5; this.m.connect(this.c.destination);
-      for (const n of ['GENERIC_R0', 'GENERIC_R1', 'GENERIC_R2', 'GENERIC_R3', 'GENERIC_R4', 'BACKSPACE', 'ENTER'])
-        fetch('../escrever/sons/creamy/' + n + '.mp3').then(r => r.arrayBuffer()).then(x => this.c.decodeAudioData(x)).then(d => { this.b[n] = d; }).catch(() => {});
+      const c = this.c = new C();
+      /* volume geral, um compressor leve (nada estoura) e um eco curto de sala */
+      this.m = c.createGain(); this.aplicaVol();
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+      this.m.connect(comp).connect(c.destination);
+      this.sala = c.createConvolver(); this.sala.buffer = this.eco(1.1);
+      const molhado = c.createGain(); molhado.gain.value = .2;
+      this.sala.connect(molhado).connect(this.m);
     }
     if (this.c.state === 'suspended') this.c.resume();
+    this.carregaTeclado();
     return this.c;
   },
+  aplicaVol(){ if (this.m) this.m.gain.value = .9 * this.vol() ** 1.6; },
+  /* resposta de uma sala pequena: ruído que se apaga em ~1 s */
+  eco(seg){
+    const c = this.c, n = Math.floor(c.sampleRate * seg), buf = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
+    return buf;
+  },
+  carregaTeclado(){
+    const t = this.tipo();
+    if (t !== 'creamy' && t !== 'turquesa' || this.pacotes[t]) return;
+    this.pacotes[t] = true; this.b[t] = {};
+    for (const n of ['GENERIC_R0', 'GENERIC_R1', 'GENERIC_R2', 'GENERIC_R3', 'GENERIC_R4', 'BACKSPACE', 'ENTER'])
+      fetch('../escrever/sons/' + t + '/' + n + '.mp3').then(r => r.arrayBuffer()).then(x => this.c.decodeAudioData(x)).then(d => { this.b[t][n] = d; }).catch(() => {});
+  },
+  saida(g, eco = .5){ g.connect(this.m); if (eco){ const e = this.c.createGain(); e.gain.value = eco; g.connect(e).connect(this.sala); } },
   amostra(n, vol = .7){
-    const c = this.ctx(); if (!c || !this.b[n]) return;
+    const c = this.ctx(), t = this.tipo(); if (!c || !this.b[t] || !this.b[t][n]) return;
     const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = this.b[n]; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = vol;
-    s.connect(g).connect(this.m); s.start();
+    s.buffer = this.b[t][n]; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = vol;
+    s.connect(g); this.saida(g, .15); s.start();
   },
-  nota(f, quando = 0, dur = .25, tipo = 'sine', vol = .16){
+  /* marimba: fundamental, o 4º harmônico (a “madeira” da tecla) que some
+     depressa e um filtro que amacia; ataque de 4 ms, como uma baqueta */
+  marimba(f, quando = 0, vol = .2, dur = .9){
     const c = this.ctx(); if (!c) return;
-    const t0 = c.currentTime + quando, o = c.createOscillator(), g = c.createGain();
-    o.type = tipo; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-    o.connect(g).connect(this.m); o.start(t0); o.stop(t0 + dur + .03);
+    const t0 = c.currentTime + quando, g = c.createGain(), lp = c.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 6);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    for (const [mult, v, d] of [[1, 1, dur], [4, .28, dur * .22], [10, .06, dur * .08]]){
+      const o = c.createOscillator(), og = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * mult;
+      og.gain.setValueAtTime(v, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+      o.connect(og).connect(lp); o.start(t0); o.stop(t0 + dur + .05);
+    }
+    lp.connect(g); this.saida(g);
   },
-  sino(f, quando, vol = .14){ this.nota(f, quando, .5, 'sine', vol); this.nota(f * 2, quando, .3, 'sine', vol * .3); },
-  tecla(){ this.amostra('GENERIC_R' + Math.floor(Math.random() * 5), .55); },
-  apaga(){ this.amostra('BACKSPACE', .55); },
-  enter(){ this.amostra('ENTER', .6); },
+  /* toque de madeira: um estalo curto de ruído filtrado */
+  madeira(quando = 0, vol = .25, freq = 900){
+    const c = this.ctx(); if (!c) return;
+    const t0 = c.currentTime + quando, n = Math.floor(c.sampleRate * .05), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 4; g.gain.value = vol;
+    s.connect(bp).connect(g); this.saida(g, .3); s.start(t0);
+  },
+  teclado(){ const t = this.tipo(); return t === 'creamy' || t === 'turquesa'; },
+  tecla(){ if (this.teclado()) this.amostra('GENERIC_R' + Math.floor(Math.random() * 5), .55); },
+  apaga(){ if (this.teclado()) this.amostra('BACKSPACE', .55); },
+  enter(){ if (this.teclado()) this.amostra('ENTER', .6); },
+  /* pentatônica de dó: verde sobe da 1ª à 5ª casa; areia uma oitava abaixo, mais suave; ausente, madeira */
   ESCALA: [523.25, 587.33, 659.25, 783.99, 880],
-  /* uma nota por casa, no meio da virada (115 ms entre casas, como a animação) */
   revela(sc){
-    const passo = matchMedia('(prefers-reduced-motion: reduce)').matches ? .06 : .115, meio = passo === .06 ? 0 : .25;
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, passo = reduz ? .06 : .115, meio = reduz ? 0 : .25;
     sc.forEach((v, i) => {
       const q = meio + i * passo;
-      if (v === 2) this.sino(this.ESCALA[i], q, .13);
-      else if (v === 1) this.nota(this.ESCALA[i] / 2, q, .3, 'triangle', .11);
-      else this.nota(174.6, q, .09, 'sine', .07);
+      if (v === 2) this.marimba(this.ESCALA[i], q, .2);
+      else if (v === 1) this.marimba(this.ESCALA[i] / 2, q, .15, .7);
+      else this.madeira(q, .16, 700);
     });
   },
-  ganha(q){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.sino(f, q + i * .09, .14)); this.nota(1318.5, q + .42, .9, 'sine', .05); },
-  perde(q){ [392, 329.63, 261.63].forEach((f, i) => this.nota(f, q + i * .16, .45, 'triangle', .1)); },
-  erro(){ this.nota(220, 0, .09, 'triangle', .1); this.nota(196, .1, .14, 'triangle', .1); },
-  tabuleiro(q){ this.sino(783.99, q, .1); this.sino(1174.7, q + .08, .08); },
+  ganha(q){ [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.marimba(f, q + i * .085, .19, 1.2)); this.marimba(2093, q + .5, .06, 1.6); },
+  perde(q){ [440, 349.23, 293.66].forEach((f, i) => this.marimba(f, q + i * .2, .16, 1)); },
+  erro(){ this.madeira(0, .3, 420); this.madeira(.11, .26, 380); },
+  tabuleiro(q){ this.marimba(783.99, q, .15); this.marimba(1174.7, q + .08, .13); },
+  /* ao escolher o tipo ou o volume: uma amostra curta do que vai tocar */
+  amostraDoTipo(){
+    if (!this.ctx()) return;
+    if (this.teclado()) setTimeout(() => { this.tecla(); setTimeout(() => this.tecla(), 110); }, 120);
+    this.marimba(783.99, .35, .18); this.marimba(880, .47, .18);
+  },
 };
 window.PalavraSom = Som;
 addEventListener('pointerdown', () => Som.ctx(), { once: true, capture: true });
@@ -716,7 +792,7 @@ function aparencia() {
     const c = l.getItem('caderno-cor'); if (c) d.cor = c; else delete d.cor;
     const f = l.getItem('caderno-fundo'); if (f) d.fundo = f; else delete d.fundo; } catch (e) {}
   raiz.classList.toggle('ac', !!S.op.ac);
-  $('#oDif').checked = S.op.dif; $('#oAc').checked = S.op.ac; $('#oTela').checked = S.op.tela; $('#oSom').checked = S.op.som !== false; $('#oEsc').checked = escuro();
+  $('#oDif').checked = S.op.dif; $('#oAc').checked = S.op.ac; $('#oTela').checked = S.op.tela; $('#oEsc').checked = escuro();
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 function textos() {
@@ -743,12 +819,25 @@ $('#idioma').addEventListener('click', async e => {
 $('#modos').addEventListener('click', e => { solta(e); const b = e.target.closest('[data-m]'); if (!b) return; S.modo = +b.dataset.m; limpa(); grava(); desenha(); });
 $('#bAjuda').onclick = () => abre('#dAjuda');
 $('#bEst').onclick = () => estatisticas();
-$('#bAj').onclick = () => { aparencia(); abre('#dAj'); };
+$('#bAj').onclick = () => { aparencia(); desenhaSom(); abre('#dAj'); };
 $('#bFechar').onclick = () => { try { parent.CadernoPalavra?.fechar(); } catch (e) {} };
 $('#oDif').onchange = e => { S.op.dif = e.target.checked; grava(); };
 $('#oAc').onchange = e => { S.op.ac = e.target.checked; grava(); aparencia(); };
 $('#oTela').onchange = e => { S.op.tela = e.target.checked; grava(); };
-$('#oSom').onchange = e => { S.op.som = e.target.checked; grava(); if (S.op.som) Som.tecla(); };
+/* Sons: tipo (segmentos) e volume, como o som ambiente do Foco no Caderno */
+function desenhaSom() {
+  const tipo = Som.tipo();
+  $('#somTipo').innerHTML = SOM_TIPOS.map((k, i) => `<button type="button" role="radio" data-st="${k}" aria-pressed="${k === tipo}" aria-checked="${k === tipo}">${t().somTipos[i]}</button>`).join('');
+  $('#somVol').value = Math.round(Som.vol() * 100);
+  $('#somVol').disabled = tipo === 'silencio';
+}
+$('#somTipo').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  S.op.somTipo = b.dataset.st; delete S.op.som; grava(); desenhaSom();
+  Som.amostraDoTipo();
+});
+$('#somVol').addEventListener('input', e => { S.op.vol = +e.target.value / 100; Som.aplicaVol(); });
+$('#somVol').addEventListener('change', () => { grava(); Som.amostraDoTipo(); });
 $('#oEsc').onchange = e => {
   try { localStorage.setItem('caderno-tema', e.target.checked ? 'escuro' : 'claro'); } catch (er) {}
   aparencia();
