@@ -97,13 +97,14 @@ function bookTile(b){
   const has = haveFile.has(b.id);
   const n = hlOf(b.id).length;
   return h('article', { class: 'book' + (has ? '' : ' missing') },
-    h('button', { class: 'book-open', type: 'button', 'aria-label': 'Abrir ' + b.title, onclick: () => openBook(b.id) }, coverEl(b)),
+    h('button', { class: 'book-open', type: 'button', 'aria-label': 'Abrir ' + b.title + (b.fim ? ' (lido)' : ''), onclick: () => openBook(b.id) }, coverEl(b),
+      b.fim ? h('span', { class: 'lido-selo', 'aria-hidden': 'true' }, ico('check')) : null),
     h('div', { class: 'book-meta' },
       h('b', { text: b.title }),
       h('span', { text: b.author || ' ' }),
       h('span', { class: 'book-line' },
         h('i', { class: 'tag', text: b.type }),
-        b.fim ? h('i', { class: 'tag tag-lido', title: 'Concluído em ' + fmtDate(b.fim) }, ico('check'), fmtDate(b.fim).replace(/ de \d{4}$|\s\d{4}$/, ''))
+        b.fim ? h('span', { class: 'lido-em', title: 'Concluído em ' + fmtDate(b.fim) }, 'Lido em ' + dataLido(b.fim))
           : has ? `${Math.round((b.pct || 0) * 100)}%` : typeof NUVEM !== 'undefined' && NUVEM.ativo() ? 'baixa ao abrir' : 'noutro aparelho',
         n ? ` · ${n} ✎` : '')),
     h('button', { class: 'x book-more', type: 'button', 'aria-label': 'Opções', text: '⋯', onclick: e => bookMenu(b, e.currentTarget) }));
@@ -128,6 +129,8 @@ function bookMenu(b, btn){
 /* Concluído: b.fim guarda quando (sincroniza com o livro). O livro vai
    para a prateleira Concluídos e sai de “Continuar lendo”; abrir de novo
    para reler não tira a marca: para isso há “Ler de novo”. */
+/* “21 de dez”; de outro ano, “21 de dez de 2025” */
+const dataLido = t => new Date(t).getFullYear() === new Date().getFullYear() ? fmtDate(t).replace(/ de \d{4}$|\s\d{4}$/, '') : fmtDate(t);
 function concluirLivro(b){
   b.fim = Date.now();
   putI('books', b);

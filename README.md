@@ -118,7 +118,8 @@ estão.
   - **Concluído**: no ⋯ do livro (ou no aviso que aparece ao chegar ao fim, ou
     em “Concluí este livro” no Continuar lendo, a partir de 90%), o livro ganha
     a data de conclusão (`b.fim`, sincronizado) e desce para a prateleira
-    Concluídos, recolhível, com a conta do ano. Sai do Continuar lendo; reler
+    Concluídos, recolhível, com a conta do ano: selo com ✓ na capa e “Lido em
+    21 de dez” embaixo (com o ano, se for de outro). Sai do Continuar lendo; reler
     não tira a marca, “Ler de novo” tira. A busca acha os dois.
   - Marcações em 6 cores e 4 estilos (marca-texto, sublinhado, ondulado, tachado).
     Marcar por cima de marcações existentes junta tudo numa só, com a cor e o

@@ -173,8 +173,18 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .book-meta span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .book-line{display:flex;align-items:center;gap:7px}
 .book-more{position:absolute;right:-4.5px;bottom:25px}
-.tag-lido{gap:4px;color:var(--acento);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acento) 40%,transparent)}
-.tag-lido svg.ic{width:13px;height:13px;stroke-width:2.4}
+/* a linha de baixo do livro (tipo, porcentagem, lido) não corta: quebra
+   de linha se precisar, e não herda o overflow dos textos de cima */
+.book-meta .book-line{overflow:visible;white-space:nowrap;flex-wrap:wrap;row-gap:4px;color:var(--muted)}
+.book-open{position:relative}
+/* concluído: selo na capa e a data, sem etiqueta */
+.lido-selo{position:absolute;right:9px;bottom:9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--acento);color:#fff;box-shadow:0 0 0 2.5px var(--papel),0 4px 12px -3px rgba(0,0,0,.35)}
+.lido-selo svg.ic{width:16px;height:16px;stroke-width:2.8}
+.book-meta .lido-em{color:var(--acento);font-weight:500;overflow:visible;white-space:nowrap}
+@media (max-width:760px){.lido-selo{width:26px;height:26px;right:7px;bottom:7px}.lido-selo svg.ic{width:14px;height:14px}}
+/* na capa sem imagem, o autor abre espaço para o selo */
+.book-open:has(.lido-selo) .cover-blank span{padding-right:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resume-fim{justify-self:start;margin-top:4px}
 /* prateleira dos concluídos: recolhível, com a conta do ano */
 .lidos{margin-top:clamp(28px,4vw,44px)}
