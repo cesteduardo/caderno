@@ -69,10 +69,17 @@ try { const d = document.documentElement.dataset, l = localStorage;
 :root{--sobre:#fff}
 :root[data-tema="escuro"]{--sobre:#0b0b0c}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--sobre:#0b0b0c}}
+/* As cores do jogo são as clássicas, as mesmas com qualquer cor de destaque:
+   verde = letra no lugar certo; amarelo = a letra existe, em outro lugar.
+   (Antes eram a cor de destaque e azul/laranja: com o destaque vermelho,
+   vermelho e azul se confundiam.) */
+:root{--certo:#1f8f3f;--certo-tx:#fff;--lugar:#e6b400;--lugar-tx:#1c1c1e}
+:root[data-tema="escuro"]{--certo:#2e9c4c;--certo-tx:#fff;--lugar:#e3b21b;--lugar-tx:#111}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--certo:#2e9c4c;--certo-tx:#fff;--lugar:#e3b21b;--lugar-tx:#111}}
 /* alto contraste: laranja e azul fortes e formas distintas */
-:root.ac{--acento-forte:#e8630a;--pres:#1b6fd8}
-:root.ac[data-tema="escuro"]{--acento-forte:#f5793a;--pres:#85c0f9}
-@media (prefers-color-scheme:dark){:root.ac:not([data-tema="claro"]){--acento-forte:#f5793a;--pres:#85c0f9}}
+:root.ac{--certo:#e8630a;--certo-tx:#fff;--lugar:#1b6fd8;--lugar-tx:#fff}
+:root.ac[data-tema="escuro"]{--certo:#f5793a;--certo-tx:#111;--lugar:#85c0f9;--lugar-tx:#111}
+@media (prefers-color-scheme:dark){:root.ac:not([data-tema="claro"]){--certo:#f5793a;--certo-tx:#111;--lugar:#85c0f9;--lugar-tx:#111}}
 
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{height:100%}
@@ -121,10 +128,12 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .t{width:var(--t);height:var(--t);display:grid;place-items:center;border-radius:calc(var(--t)*.2);box-shadow:inset 0 0 0 1.5px var(--fio);font-weight:600;font-size:calc(var(--t)*.5);line-height:1;text-transform:uppercase;user-select:none;-webkit-user-select:none}
 .t.ty{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--surface-2);cursor:pointer}
 .t.ty.f{box-shadow:inset 0 0 0 1.5px var(--r3)}
-.t.on{box-shadow:inset 0 0 0 1.5px var(--r3),inset 0 calc(var(--t)*-.08) 0 var(--acento)}
-.t.c2,.t.c1,.t.c0{box-shadow:none;color:var(--sobre)}
-.t.c2{background:var(--acento-forte)}
-.t.c1{background:var(--pres)}
+/* onde você está: a casa acende na cor de destaque; linha completa, a linha inteira (é só dar Enter) */
+.t.ty.on{box-shadow:inset 0 0 0 2.5px var(--acento);background:color-mix(in srgb,var(--acento) 13%,var(--surface))}
+.t.ty.pronta{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acento) 70%,transparent);background:color-mix(in srgb,var(--acento) 6%,var(--surface))}
+.t.c2,.t.c1,.t.c0{box-shadow:none}
+.t.c2{background:var(--certo);color:var(--certo-tx)}
+.t.c1{background:var(--lugar);color:var(--lugar-tx)}
 .t.c0{background:var(--aus);color:#fff}
 .ac .t.c1{border-radius:50%}
 .ac .t.c2{box-shadow:inset 0 0 0 3px rgba(0,0,0,.22)}
@@ -132,7 +141,9 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 @keyframes vira{0%{transform:rotateX(0);background:var(--surface);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--r3)}49%{transform:rotateX(90deg);background:var(--surface);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--r3)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .treme{animation:treme .4s}
 @keyframes treme{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.res{grid-column:1/-1;text-align:center;font-weight:600;font-size:calc(var(--t)*.36 + 6px);color:var(--acento);padding-top:3px;text-transform:lowercase;letter-spacing:-.01em}
+.fim-acoes{flex-basis:100%;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding-top:6px}
+.res{border:0;background:none;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,var(--acento) 45%,transparent);
+  grid-column:1/-1;text-align:center;font-weight:600;font-size:calc(var(--t)*.36 + 6px);color:var(--acento);padding-top:3px;text-transform:lowercase;letter-spacing:-.01em}
 
 /* teclado */
 #kb{width:100%;max-width:560px;margin:0 auto;padding:4px 8px 12px;display:grid;gap:7px}
@@ -142,15 +153,15 @@ svg.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .k b{position:relative;z-index:2;font-weight:600}
 .k.w{max-width:none;flex:1.6;font-size:14px;font-weight:500;text-transform:none}
 .k.w svg.ic{position:relative;z-index:2;width:22px;height:22px}
-.k.c2{background:var(--acento-forte);color:var(--sobre)}
-.k.c1{background:var(--pres);color:var(--sobre)}
+.k.c2{background:var(--certo);color:var(--certo-tx)}
+.k.c1{background:var(--lugar);color:var(--lugar-tx)}
 .k.c0{background:var(--aus);color:#fff;opacity:.5}
-.k.cl{color:var(--sobre)}
+.k.cl{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55)}
 .sg{position:absolute;inset:0;display:grid;z-index:1}
 .sg.n2{grid-template-columns:1fr 1fr}
 .sg.n4{grid-template:1fr 1fr/1fr 1fr}
 .sg.n6{grid-template:1fr 1fr/repeat(3,1fr)}
-.sg i.c2{background:var(--acento-forte)}.sg i.c1{background:var(--pres)}.sg i.c0{background:var(--aus)}
+.sg i.c2{background:var(--certo)}.sg i.c1{background:var(--lugar)}.sg i.c0{background:var(--aus)}
 @media (hover:hover) and (pointer:fine){.k:not([class*=" c"]):hover{background:color-mix(in srgb,var(--tinta) 14%,transparent)}}
 
 /* aviso */
@@ -317,7 +328,7 @@ const T = {
     prox: 'Próxima palavra em', copiar: 'Copiar resultado', copiado: 'Resultado copiado', copiaFalhou: 'Selecione o texto abaixo e copie', verbetes: 'Verbetes',
     dificil: 'Modo difícil', dificilD: 'As dicas reveladas precisam ser usadas nas tentativas seguintes. Vale no modo solo.',
     escuro: 'Tema escuro', escuroD: 'O mesmo do Caderno: mudar aqui muda lá.',
-    contraste: 'Alto contraste', contrasteD: 'Laranja e azul fortes, com formas diferentes, para quem confunde cores.',
+    contraste: 'Alto contraste', contrasteD: 'Troca o verde e o amarelo por laranja e azul fortes, com formas diferentes, para quem confunde cores.',
     tela: 'Só o teclado da tela', telaD: 'Ignora o teclado físico. Útil com reconhecimento de voz e outras tecnologias assistivas.',
     enter: 'Enter', curta: 'Faltam letras', invalida: 'Essa palavra não está na lista', posFixa: (i, l) => `A ${i}ª letra precisa ser ${l}`, temQue: l => `A palavra precisa ter ${l}`,
     ganhou: ['Genial', 'Magnífico', 'Impressionante', 'Muito bem', 'Boa', 'Por pouco'], ganhouV: 'Todas descobertas', perdeu: 'Não foi dessa vez',
@@ -338,7 +349,7 @@ const T = {
     prox: 'Next word in', copiar: 'Copy result', copiado: 'Result copied', copiaFalhou: 'Select the text below and copy it', verbetes: 'Entries',
     dificil: 'Hard mode', dificilD: 'Any revealed hints must be used in later guesses. Applies to solo mode.',
     escuro: 'Dark theme', escuroD: "Shared with Caderno: changing it here changes it there.",
-    contraste: 'High contrast', contrasteD: 'Strong orange and blue, with distinct shapes, for colour-blind players.',
+    contraste: 'High contrast', contrasteD: 'Swaps green and yellow for strong orange and blue, with distinct shapes, for colour-blind players.',
     tela: 'On-screen keyboard only', telaD: 'Ignores the physical keyboard. Helpful with speech recognition and other assistive devices.',
     enter: 'Enter', curta: 'Not enough letters', invalida: 'Not in the word list', posFixa: (i, l) => `Letter ${i} must be ${l}`, temQue: l => `Guess must contain ${l}`,
     ganhou: ['Genius', 'Magnificent', 'Impressive', 'Splendid', 'Great', 'Close one'], ganhouV: 'All found', perdeu: 'Not this time',
@@ -419,12 +430,15 @@ function desenha() {
         const gw = G.g[r], d = [...mostra(gw)];
         h += nota(gw, an).map((s, i) => `<div class="t c${s}${r === anima ? ' rv' : ''}" style="--i:${i}">${esc(d[i] || gw[i])}</div>`).join('');
       } else if (r === G.g.length && !G.fim && sa < 0) {
-        h += cur.map((c, i) => `<div class="t ty${c ? ' f' : ''}${i === pos ? ' on' : ''}" data-p="${i}">${esc(c)}</div>`).join('');
+        h += cur.map((c, i) => `<div class="t ty${c ? ' f' : ''}${i === pos ? ' on' : ''}${pos > 4 ? ' pronta' : ''}" data-p="${i}">${esc(c)}</div>`).join('');
       } else h += '<div class="t"></div>'.repeat(5);
     }
-    if (G.fim && sa < 0) h += `<div class="res">${esc(a)}</div>`;
+    if (G.fim && sa < 0) h += `<button class="res" type="button" data-vb="1" title="${esc(t().verbetes)}">${esc(a)}</button>`;
     return `<div class="bd">${h}</div>`;
   }).join('');
+  /* fim de partida (ganha ou perdida): os verbetes e as estatísticas ficam
+     a um toque, embaixo dos tabuleiros, mesmo depois de fechar a janela */
+  if (G.fim) $('#tab').insertAdjacentHTML('beforeend', `<div class="fim-acoes"><button class="btn" type="button" data-vb="1">${icone('book-open')}${t().verbetes}</button><button class="btn ghost" type="button" data-est="1">${icone('chart-no-axes-column')}${t().est}</button></div>`);
   linha = [...$('#tab').querySelectorAll('.t.ty')];
   teclado(A, G); modos(); ajusta();
 }
@@ -434,7 +448,7 @@ function digita() {
   for (const el of linha) {
     const p = +el.dataset.p, c = cur[p];
     if (el.textContent !== c) el.textContent = c;
-    el.className = 't ty' + (c ? ' f' : '') + (p === pos ? ' on' : '');
+    el.className = 't ty' + (c ? ' f' : '') + (p === pos ? ' on' : '') + (pos > 4 ? ' pronta' : '');
   }
 }
 function treme() {
@@ -474,7 +488,7 @@ function ajusta() {
   let me = { t: 0, c: 1 };
   for (const c of [1, 2, 3, 4, 6]) {
     if (c > n || (n % c && c !== 4)) continue;
-    const r = Math.ceil(n / c), extra = jogo().fim ? 1 : 0;
+    const r = Math.ceil(n / c), extra = jogo().fim ? 1 + 64 / 40 : 0;
     const tt = Math.min((L - (c - 1) * 18) / (c * 5 * 1.13), (H - (r - 1) * 18) / (r * (m.max + extra) * 1.13));
     if (tt > me.t) me = { t: tt, c };
   }
@@ -574,7 +588,7 @@ function tique() {
 }
 function textoResultado(mi) {
   const m = MODOS[mi], G = S.jogos[chaveJ(S.lang, mi)], A = respostas(S.lang, mi);
-  const q = ['⬛', S.op.ac ? '🟦' : '🟧', S.op.ac ? '🟧' : '🟦'];
+  const q = ['⬛', S.op.ac ? '🟦' : '🟨', S.op.ac ? '🟧' : '🟩'];
   let s = `Palavra ${S.lang.toUpperCase()} #${DN + 1} · ${t().modos[mi]} ${G.ok ? G.g.length : 'X'}/${m.max}\n\n`;
   if (m.n === 1) s += G.g.map(g => nota(g, norm(A[0])).map(v => q[v]).join('')).join('\n');
   else {
@@ -669,7 +683,11 @@ $('#oEsc').onchange = e => {
 };
 addEventListener('storage', e => { if (e.key && e.key.startsWith('caderno-') && e.key !== CHAVE) aparencia(); });
 $('#kb').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { tecla(b.dataset.k); b.blur(); } });
-$('#tab').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (c) { pos = +c.dataset.p; digita(); } });
+$('#tab').addEventListener('click', e => {
+  if (e.target.closest('[data-vb]')) return verbetes();
+  if (e.target.closest('[data-est]')) return estatisticas();
+  const c = e.target.closest('[data-p]'); if (c) { pos = +c.dataset.p; digita(); }
+});
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !pronto || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape' && raiz.dataset.embutido) { try { parent.CadernoPalavra?.fechar(); } catch (er) {} return; }

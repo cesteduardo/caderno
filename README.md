@@ -98,6 +98,11 @@ estão.
   preparação" até serem escritos). Palavra que escapou do filtro sai do
   sorteio pela lista `FORA` de `palavra/pick.js`, sem mexer nos outros dias. Usa a aparência do Caderno e guarda tudo em `caderno-palavra`,
   neste aparelho. Aberto sozinho (`palavra/index.html`), funciona igual.
+  Cores clássicas, iguais com qualquer cor de destaque: verde no lugar certo,
+  amarelo em outro lugar (no alto contraste, laranja e azul). A casa onde você
+  está acende na cor de destaque, e a linha completa acende inteira. No fim da
+  partida, ganha ou perdida, Verbetes e Estatísticas ficam embaixo dos
+  tabuleiros, e a palavra revelada abre o próprio verbete.
   Leve de propósito: abre baixando só o idioma em uso (~35 KB comprimidos),
   o outro vem ao trocar, e os verbetes chegam de carona depois que o jogo
   está na tela. Cada letra digitada mexe só na linha em edição; tabuleiros e
