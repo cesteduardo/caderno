@@ -83,6 +83,21 @@ estão.
   tempo (com pausa); a barra e o "12:03 de 25 min" acompanham, o título da aba
   mostra o relógio, e o tempo em andamento entra no progresso do dia. Uma tarefa
   por vez; marcar como feita registra os minutos reais. Fica no dia e sincroniza.
+- **Caça-palavras** (`palavra/caca.html`, o botão de lupa ao lado do Termo,
+  no topo do jogo; o Caderno reabre no último jogado): as palavras escondidas
+  são as dos dias anteriores do Termo, nos dois idiomas, só as que já têm
+  verbete; as do dia ficam de fora, para nunca entregar uma resposta. Metade
+  vem dos dias mais recentes e metade de qualquer dia, como revisão. Grade
+  10 × 10, a mesma para todos no mesmo dia; normal com 10 palavras em todas
+  as direções (também de trás para a frente), fácil com 8, para a direita,
+  para baixo e na diagonal descendo; e o modo pistas, em que a lista mostra o
+  significado no lugar da palavra. Arrastar da primeira à última letra, ou
+  tocar numa e depois na outra. Cada palavra achada mostra significado,
+  etimologia, definição e exemplo; o cronômetro só corre com a tela à vista.
+  Estatísticas do caça-palavras do dia por idioma (concluídos, dias
+  seguidos, melhor tempo e tempo médio); **Outro** dá mais grades, fora das
+  estatísticas. Sons pelos mesmos Ajustes do Termo. Guarda em `caderno-caca`.
+  O estilo das duas páginas fica em `palavra/estilo.css`.
 - **Palavra** (`palavra/`, botão de quadrados na barra e **Jogar** na tarefa
   Termo): o jogo diário de cinco letras do Caderno, em português e em inglês,
   nos modos solo (6 tentativas), dueto (7), quarteto (9) e sexteto (11). Uma
