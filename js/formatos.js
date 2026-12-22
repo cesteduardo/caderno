@@ -11,6 +11,9 @@
    PDF  → guardado como veio e desenhado página por página (pdf.js).
           Nada é transcrito: PDF escaneado abre igual.
    TXT  → parágrafos.
+   MD   → livro com títulos, sumário, listas, código, tabelas e notas
+          (js/markdown.js, carregado só quando um .md chega). Um .txt
+          que claramente é Markdown também é lido assim.
    ===================================================================== */
 'use strict';
 
@@ -27,7 +30,8 @@ async function sniff(file){
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   if (ext === 'pdf') return 'PDF';
   if (ext === 'epub') return 'ZIP';
-  if (/^(txt|md|text)$/.test(ext) || /^text\//.test(file.type)) return 'TXT';
+  if (/^(md|markdown|mdown|mkd|mkdn|mdx)$/.test(ext) || /markdown/.test(file.type)) return 'MD';
+  if (/^(txt|text)$/.test(ext) || /^text\//.test(file.type)) return 'TXT';
   if (/\.(docx?|odt|rtf)$/i.test(file.name)) return 'DOC';
   return 'TXT?';
 }
@@ -334,11 +338,14 @@ async function parseEpub(file, onStep){
 
 /* ---------- TXT ---------- */
 const HEAD_RE = /^(cap[ií]tulo|parte|livro|pr[oó]logo|ep[ií]logo|pref[aá]cio|introdu[cç][aã]o|chapter|part|prologue|epilogue)\b|^[IVXLC]{1,7}\.?$|^\d{1,3}\.?$/i;
-async function parseTxt(file){
+async function textoDe(file){
   const buf = await file.arrayBuffer();
   let t = new TextDecoder('utf-8').decode(buf);
   if (/\ufffd/.test(t)) t = new TextDecoder('windows-1252').decode(buf);   // arquivo antigo em Latin-1
-  t = t.replace(/\r/g, '').replace(/^\uFEFF/, '');
+  return t.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+}
+async function parseTxt(file, texto){
+  let t = texto != null ? texto : await textoDe(file);
   let parts = t.split(/\n\s*\n/);
   if (parts.length < 4) parts = t.split(/\n/);
   const units = parts.map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean).map((x, i) => {
@@ -435,8 +442,12 @@ async function importBook(file, onStep){
   }
   else {
     const head = new Uint8Array(await file.slice(0, 2000).arrayBuffer());
-    if (head.some(b => b === 0)) throw new Error('formato não reconhecido. Use EPUB, PDF ou TXT.');
-    r = await parseTxt(file);
+    if (head.some(b => b === 0)) throw new Error('formato não reconhecido. Use EPUB, PDF, TXT ou Markdown.');
+    const texto = await textoDe(file);
+    let md = kind === 'MD';
+    try { await carregaScript('js/markdown.js'); md = md || MD.pareceMd(texto); }
+    catch (e) { if (md) throw new Error('o leitor de Markdown não carregou. Confira a internet e tente de novo.'); }
+    r = md ? await parseMd(file, texto) : await parseTxt(file, texto);
   }
   const old = E.books[id] && !E.books[id].del ? E.books[id] : null;
   const book = {
@@ -451,6 +462,7 @@ async function importBook(file, onStep){
     file: file.name, size: file.size,
   };
   if (folio){ book.eng = 'folio'; if (r.lang) book.lang = r.lang; }
+  if (r.md) book.md = true; else delete book.md;
   if (r.type === 'PDF' || folio) await DB.set('arq:' + id, file);
   else await DB.set('cont:' + id, r.content);
   putI('books', book);

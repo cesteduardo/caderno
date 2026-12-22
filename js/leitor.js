@@ -66,7 +66,7 @@ async function renderBooks(){
   if (!list.length){
     box.replaceChildren(h('div', { class: 'empty card' },
       h('h2', { text: 'Nenhum livro ainda.' }),
-      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF ou TXT do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização (em Ajustes), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, as marcações e as notas.' })));
+      h('p', { text: 'Toque em “Adicionar livros” e escolha arquivos EPUB, PDF, TXT ou Markdown (.md) do aparelho. Eles ficam guardados aqui e funcionam sem internet. Com a sincronização (em Ajustes), os arquivos também vão para o seu GitHub e descem nos outros aparelhos, com a posição, as marcações e as notas.' })));
   } else {
     /* Concluídos: o botão ao lado de “Adicionar livros” mostra só eles (com
        a conta do ano); a estante fica com o que está em leitura. A busca
@@ -315,6 +315,7 @@ async function openBook(id){
   try { await carregaMotor(); }
   catch (e) { toast('Não consegui carregar o leitor. Confira a internet e tente de novo.', 'Tentar de novo', () => openBook(id)); return; }
   RD.book = b;
+  RD.el.dataset.md = b.md ? '1' : '';   // livro vindo de Markdown: parágrafos de nota, não de romance
   buildReader();
   applyRS();
   RD.el.hidden = false;

@@ -136,7 +136,7 @@ estão.
   branco, com volume), sino entre as etapas e tela cheia. Na tela de foco:
   pausar (Espaço), +5 min, pular etapa, silenciar, encerrar e minimizar (Esc);
   minimizado, o tempo aparece no título da aba. Os minutos ficam no dia.
-- **Ler**: EPUB, MOBI/AZW3, FB2, CBZ, PDF e TXT.
+- **Ler**: EPUB, MOBI/AZW3, FB2, CBZ, PDF, TXT e Markdown.
   - **Motor**: os livros abrem no [foliate-js](https://github.com/johnfactotum/foliate-js)
     (MIT), o motor do Foliate (`js/folio.js`): o livro aparece como a editora o fez
     (capitulares, versaletes, epígrafes, recuos), com os seus ajustes por cima; notas
@@ -144,6 +144,15 @@ estão.
     importados antes dele seguem no leitor antigo até o arquivo ser adicionado de
     novo, e então posição e marcações migram sozinhas (reencontradas pelo texto).
     PDF no pdf.js 5 (Mozilla); TXT no leitor antigo.
+    Markdown (.md, e o .txt que claramente é Markdown) vira livro em
+    js/markdown.js, carregado só quando um chega: títulos com sumário
+    aninhado (capítulo novo em cada título de topo quando o texto é longo;
+    nota curta corre seguida), listas aninhadas e tarefas, citações e
+    callouts do Obsidian, código, tabelas, negrito/itálico/tachado/realce,
+    links (internos levam ao título), notas de rodapé em janela, [[ligações]]
+    como texto, front matter (título e autor) e comentários ocultos.
+    Imagens viram link (o livro funciona sem internet) e HTML solto não roda.
+    Parágrafos de nota: sem recuo, com espaço entre eles.
   - **Passagem das páginas** (Aa): Deslizar, Esmaecer ou Direto, no EPUB, no
     leitor antigo e no PDF. O PDF tem também **Página: Rolagem contínua ou Uma
     por vez** (a página inteira na tela, virando para os lados).

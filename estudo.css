@@ -322,6 +322,31 @@ mark.hit{background:rgba(255,140,0,.45);border-radius:2px}
 .rd-sec .ct{text-align:center!important;text-indent:0}
 .rd-sec .sc{font-variant:small-caps}
 .rd-sec .fn{font-size:.85em;color:var(--rd-mute);text-indent:0}
+/* livro vindo de Markdown (js/markdown.js): parágrafos de nota, com espaço
+   entre eles em vez de recuo; código, tabelas, citações e callouts legíveis */
+.reader[data-md="1"] .rd-sec p{text-indent:0;margin:0 0 .7em}
+.reader[data-md="1"] .rd-sec h1{margin-top:.4em}
+.rd-sec :is(li,blockquote,.fn,td,th) p{text-indent:0}
+.rd-sec code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.84em;padding:.08em .32em;border-radius:5px;background:var(--rd-pre2);hyphens:none}
+.rd-sec pre.md-pre{margin:.7em 0 1em;padding:.75em .95em;border-radius:9px;background:var(--rd-pre);line-height:1.45;font-size:.8em;text-indent:0;text-align:left;hyphens:none;break-inside:avoid}
+.rd-sec pre.md-pre code{padding:0;background:none;font-size:1em}
+.rd-sec blockquote.md-q{font-style:normal;margin:.8em 0;padding:.1em 0 .1em .95em;border-left:3px solid var(--rd-line)}
+.rd-sec blockquote.md-callout{padding:.6em .95em .3em;border-radius:4px 9px 9px 4px;background:var(--rd-pre);border-left-color:var(--rd-mute);break-inside:avoid}
+.rd-sec blockquote.md-q>:last-child{margin-bottom:0}
+.rd-sec blockquote.md-callout>:last-child{margin-bottom:.35em}
+.rd-sec ul.md-l ul.md-l{list-style:circle}.rd-sec ul.md-l ul.md-l ul.md-l{list-style:square}
+.rd-sec :is(ul,ol).md-l :is(ul,ol){margin-top:.1em;margin-bottom:.1em}
+.rd-sec li.md-task{list-style:none;margin-left:-1.15em}
+.rd-sec .md-tk{color:var(--rd-mute)}.rd-sec .md-tk.ok{color:var(--rd-ink)}
+.rd-sec table.md-t{display:block;max-width:100%;overflow-x:auto;text-indent:0;hyphens:none;break-inside:avoid}
+.rd-sec table.md-t th{background:var(--rd-pre);font-weight:600;text-align:left}
+.rd-sec mark.md-mk{background:rgba(255,205,40,.38);color:inherit;border-radius:2px;padding:0 .08em}
+.rd-sec .md-img{font-style:italic;color:var(--rd-mute)}
+.rd-sec .md-img::before{content:"Imagem: ";font-style:normal}
+.rd-sec hr.md-fnhr{height:0;width:30%;margin:1.6em 0 .8em;border-top:1px solid var(--rd-line)}
+.rd-sec hr.md-fnhr::after{content:none}
+.rd-sec div.fn{margin:0 0 .4em}
+.rd-sec div.fn>sup{margin-right:.2em}
 .rd-sec ::selection{background:rgba(70,140,255,.32);color:inherit}
 .rd-flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:#000;opacity:0}
 .rd-flash.go{animation:einkflash .16s steps(1) 1!important}

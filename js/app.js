@@ -100,7 +100,7 @@ function renderStudyToday(){
       h('span', { class: 'eyebrow', text: 'Continuar lendo' }),
       h('b', { text: clip(book.title, 48) }),
       h('span', { class: 'bar' }, h('i', { style: { width: Math.round((book.pct || 0) * 100) + '%' } }))) :
-      h('button', { class: 'st-tile', type: 'button', onclick: () => go('ler') }, h('span', { class: 'eyebrow', text: 'Ler' }), h('b', { text: 'Adicionar um livro' }), h('span', { class: 'muted small', text: 'EPUB, PDF ou TXT' })),
+      h('button', { class: 'st-tile', type: 'button', onclick: () => go('ler') }, h('span', { class: 'eyebrow', text: 'Ler' }), h('b', { text: 'Adicionar um livro' }), h('span', { class: 'muted small', text: 'EPUB, PDF, TXT ou Markdown' })),
     LIVE.l ? h('button', { class: 'st-tile hot', type: 'button', onclick: () => go('aula', LIVE.l.id) }, h('span', { class: 'eyebrow', text: 'Gravando agora' }), h('b', { text: clip(LIVE.l.name, 48) }), h('span', { class: 'muted small lclock', text: fmtClock(elapsed()) })) :
     lesson ? h('button', { class: 'st-tile', type: 'button', onclick: () => go('aula', lesson.id) },
       h('span', { class: 'eyebrow', text: 'Última aula' }),
