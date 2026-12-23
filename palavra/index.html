@@ -21,8 +21,9 @@ try { const d = document.documentElement.dataset, l = localStorage;
 
 <header class="ilha" aria-label="Palavra">
   <div class="seg" id="jogos" role="group" aria-label="Jogo">
-    <button type="button" data-j="termo" aria-pressed="true" data-ic="grid-2x2" data-ia="jTermo"><span class="jl">Termo</span></button>
+    <button type="button" data-j="termo" aria-pressed="true" data-ic="grid-2x2" data-ia="jTermo"><span class="jl" data-i="titulo">Palavra</span></button>
     <button type="button" data-j="caca" aria-pressed="false" data-ic="search" data-ia="jCaca"><span class="jl" data-i="jCacaC">Caça</span></button>
+    <button type="button" data-j="cruzadas" aria-pressed="false" data-ic="cruzadas" data-ia="jCruz"><span class="jl" data-i="jCruzC">Cruzadas</span></button>
   </div>
   <div class="seg" id="idioma" role="group" aria-label="Idioma">
     <button type="button" data-l="pt" lang="pt-BR" aria-pressed="true">PT</button>
@@ -92,7 +93,7 @@ const raiz = document.documentElement;
 const MODOS = [{ n: 1, max: 6, off: 0 }, { n: 2, max: 7, off: 1 }, { n: 4, max: 9, off: 3 }, { n: 6, max: 11, off: 7 }];
 const ex = (w, s) => [...w].map((c, i) => `<div class="t ${s[i] === 9 ? 'ty f' : 'c' + s[i]}">${c}</div>`).join('');
 const T = {
-  pt: { titulo: 'Palavra', jTermo: 'Termo: a palavra de cinco letras', jCaca: 'Caça-palavras com etimologia', jCacaC: 'Caça', ajuda: 'Como jogar', est: 'Estatísticas', ajustes: 'Ajustes', fechar: 'Voltar ao Caderno', palavras: 'Palavras de hoje', verEst: 'Ver estatísticas',
+  pt: { titulo: 'Palavra', jTermo: 'Palavra: a de cinco letras', jCaca: 'Caça-palavras com etimologia', jCacaC: 'Caça', jCruz: 'Palavras cruzadas com etimologia', jCruzC: 'Cruzadas', ajuda: 'Como jogar', est: 'Estatísticas', ajustes: 'Ajustes', fechar: 'Voltar ao Caderno', palavras: 'Palavras de hoje', verEst: 'Ver estatísticas',
     modos: ['Solo', 'Dueto', 'Quarteto', 'Sexteto'], dist: 'Distribuição de tentativas', jogos: 'jogos', vit: 'de vitórias', seq: 'sequência atual', melhor: 'melhor sequência',
     prox: 'Próxima palavra em', copiar: 'Copiar resultado', copiado: 'Resultado copiado', copiaFalhou: 'Selecione o texto abaixo e copie', verbetes: 'Verbetes',
     dificil: 'Modo difícil', dificilD: 'As dicas reveladas precisam ser usadas nas tentativas seguintes. Vale no modo solo.',
@@ -114,7 +115,7 @@ const T = {
       <p>Acentos e cedilha entram sozinhos: digite sem eles. Toque numa casa para corrigir só aquela letra; o Backspace apaga.</p>
       <span class="eyebrow">Modos</span><div class="lista-m"><b>Solo</b><span>1 palavra, 6 tentativas</span><b>Dueto</b><span>2 palavras, 7 tentativas</span><b>Quarteto</b><span>4 palavras, 9 tentativas</span><b>Sexteto</b><span>6 palavras, 11 tentativas</span></div>
       <p style="margin-top:14px">Uma partida por modo, por dia, em cada idioma. Palavras novas à meia-noite. No fim, cada palavra vem com significado, definição, etimologia e uma frase de exemplo.</p>` },
-  en: { titulo: 'Word', jTermo: 'Termo: the five-letter word', jCaca: 'Word search with etymology', jCacaC: 'Search', ajuda: 'How to play', est: 'Statistics', ajustes: 'Settings', fechar: 'Back to Caderno', palavras: "Today's words", verEst: 'See statistics',
+  en: { titulo: 'Word', jTermo: 'Word: the five-letter game', jCaca: 'Word search with etymology', jCacaC: 'Search', jCruz: 'Crossword with etymology', jCruzC: 'Crossword', ajuda: 'How to play', est: 'Statistics', ajustes: 'Settings', fechar: 'Back to Caderno', palavras: "Today's words", verEst: 'See statistics',
     modos: ['Solo', 'Duet', 'Quartet', 'Sextet'], dist: 'Guess distribution', jogos: 'played', vit: 'win rate', seq: 'current streak', melhor: 'best streak',
     prox: 'Next word in', copiar: 'Copy result', copiado: 'Result copied', copiaFalhou: 'Select the text below and copy it', verbetes: 'Entries',
     dificil: 'Hard mode', dificilD: 'Any revealed hints must be used in later guesses. Applies to solo mode.',
@@ -584,11 +585,14 @@ $('#bAjuda').onclick = () => abre('#dAjuda');
 $('#bEst').onclick = () => estatisticas();
 $('#bAj').onclick = () => { aparencia(); desenhaSom(); abre('#dAj'); };
 $('#bFechar').onclick = () => { try { parent.CadernoPalavra?.fechar(); } catch (e) {} };
-/* Termo ⇄ Caça-palavras: a mesma moldura, a outra página (o Caderno abre no último jogado) */
+/* Termo, Caça e Cruzadas: no Caderno, cada jogo é um quadro que fica aberto, e
+   trocar é só mostrar o outro (js/palavra.js); sozinho, troca de página */
 $('#jogos').addEventListener('click', e => {
   const b = e.target.closest('[data-j]'); if (!b || b.dataset.j === 'termo') return;
-  try { localStorage.setItem('caderno-jogo', 'caca'); } catch (er) {}
-  location.replace('caca.html' + location.search);
+  if (e.detail) b.blur();
+  try { if (parent !== window && parent.CadernoPalavra?.troca) { parent.CadernoPalavra.troca(b.dataset.j); return; } } catch (er) {}
+  try { localStorage.setItem('caderno-jogo', b.dataset.j); } catch (er) {}
+  location.replace({ caca: 'caca.html', cruzadas: 'cruzadas.html' }[b.dataset.j] + location.search);
 });
 $('#oDif').onchange = e => { S.op.dif = e.target.checked; grava(); };
 $('#oAc').onchange = e => { S.op.ac = e.target.checked; grava(); aparencia(); };

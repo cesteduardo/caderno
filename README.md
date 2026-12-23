@@ -83,21 +83,33 @@ estão.
   tempo (com pausa); a barra e o "12:03 de 25 min" acompanham, o título da aba
   mostra o relógio, e o tempo em andamento entra no progresso do dia. Uma tarefa
   por vez; marcar como feita registra os minutos reais. Fica no dia e sincroniza.
-- **Caça-palavras** (`palavra/caca.html`, o botão de lupa ao lado do Termo,
-  no topo do jogo; o Caderno reabre no último jogado): as palavras escondidas
-  são as dos dias anteriores do Termo, nos dois idiomas, só as que já têm
-  verbete; as do dia ficam de fora, para nunca entregar uma resposta. Metade
-  vem dos dias mais recentes e metade de qualquer dia, como revisão. Grade
-  10 × 10, a mesma para todos no mesmo dia; normal com 10 palavras em todas
-  as direções (também de trás para a frente), fácil com 8, para a direita,
-  para baixo e na diagonal descendo; e o modo pistas, em que a lista mostra o
-  significado no lugar da palavra. Arrastar da primeira à última letra, ou
-  tocar numa e depois na outra. Cada palavra achada mostra significado,
-  etimologia, definição e exemplo; o cronômetro só corre com a tela à vista.
-  Estatísticas do caça-palavras do dia por idioma (concluídos, dias
-  seguidos, melhor tempo e tempo médio); **Outro** dá mais grades, fora das
-  estatísticas. Sons pelos mesmos Ajustes do Termo. Guarda em `caderno-caca`.
-  O estilo das duas páginas fica em `palavra/estilo.css`.
+- **Caça-palavras** (`palavra/caca.html`) e **Cruzadas**
+  (`palavra/cruzadas.html`), ao lado da Palavra no topo do jogo. Os dois
+  dividem uma lista própria (`palavra/b-pt.json`, 640 palavras, e
+  `palavra/b-en.json`, 697; cada linha é [palavra, classe, (tradução, no
+  inglês,) pista, etimologia, exemplo]), de 3 a 10 letras, sem nenhuma
+  resposta da Palavra. O dia pega 24 palavras seguidas de uma ordem
+  embaralhada: 10 para o Caça e até 14 para as Cruzadas, sem repetir entre
+  os dois; uma palavra só volta depois de uns 20 dias. Mexer na lista muda o
+  sorteio, inclusive o de hoje. Os verbetes foram escritos de memória e
+  passaram por conferência de formato, repetição e pista que entrega a
+  resposta, **não por um dicionário etimológico**: ao achar um erro, corrija a
+  linha no arquivo.
+  - Caça: normal com 10 palavras numa grade 11 × 11, em todas as direções;
+    fácil com 8, numa 10 × 10, em três; e pistas, com o significado no lugar da
+    palavra. Arrastar, ou tocar na primeira e na última letra.
+  - Cruzadas: 8 a 10 palavras, com a pista no significado. A grade é montada
+    no aparelho (`montaCruz`, em `palavra/comum.js`), igual em todos no mesmo
+    dia. Palavra certa fica verde, trava e mostra a etimologia; completa e
+    errada, treme. **Dica** mostra a etimologia com a resposta escondida e, de
+    novo, dá uma letra. Modo fácil dá a primeira letra de cada palavra; no
+    inglês, as pistas podem ser a tradução em português.
+  - Nos dois: cronômetro que só corre com a tela à vista, estatísticas do dia
+    por idioma, **Outro** para mais grades fora das estatísticas, e os sons dos
+    Ajustes da Palavra. Guardam em `caderno-caca` e `caderno-cruzadas`.
+  - No Caderno, cada jogo é um quadro que fica aberto (`js/palavra.js`): trocar
+    é só mostrar o outro, sem recarregar, e o que sai pausa. O Caderno reabre
+    no último jogado; a tarefa Termo abre sempre a Palavra.
 - **Palavra** (`palavra/`, botão de quadrados na barra e **Jogar** na tarefa
   Termo): o jogo diário de cinco letras do Caderno, em português e em inglês,
   nos modos solo (6 tentativas), dueto (7), quarteto (9) e sexteto (11). Uma

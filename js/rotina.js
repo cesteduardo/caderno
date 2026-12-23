@@ -654,7 +654,7 @@ function renderToday(){
     /* tarefa com endereço (ex.: o Termo): um botão abre o site */
     /* o Termo do Caderno (palavra/): abre o jogo por cima, sem sair do app */
     const jogo = !treino && t.url === 'caderno:palavra' && typeof CadernoPalavra === 'object' ? h('button', { class: 'task-treino', type: 'button', title: 'Abrir a Palavra, o jogo do dia', 'aria-label': (t.urlRotulo || 'Jogar') + ': ' + t.name,
-      onclick: ev => { ev.preventDefault(); ev.stopPropagation(); CadernoPalavra.abrir(); } }, ico('grid-2x2'), h('span', { text: t.urlRotulo || 'Jogar' })) : null;
+      onclick: ev => { ev.preventDefault(); ev.stopPropagation(); CadernoPalavra.abrir('termo'); } }, ico('grid-2x2'), h('span', { text: t.urlRotulo || 'Jogar' })) : null;
     /* vídeo do dia: um da playlist por dia, em ordem, voltando ao primeiro depois do último */
     const vd = !treino && !jogo ? videoDoDia(t, viewDay) : null;
     const video = vd ? h('a', { class: 'task-treino', href: vd.url, target: '_blank', rel: 'noopener', title: `Vídeo ${vd.n} de ${vd.total} da playlist`, 'aria-label': `${t.urlRotulo || 'Assistir'}: vídeo ${vd.n} de ${vd.total}`,
