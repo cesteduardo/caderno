@@ -141,7 +141,10 @@ const T = {
 const CHAVE = 'caderno-palavra';
 let S = { lang: /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en', modo: 0, op: { dif: false, ac: false, tela: false }, jogos: {}, est: {} };
 /* Dados por idioma, baixados só quando o idioma é usado:
-   p-pt.json / p-en.json: respostas (a) e palpites aceitos (g, uma string);
+   a-pt.json / a-en.json: as respostas, na ordem do sorteio (13 KB): bastam
+   para desenhar a partida;
+   g-pt.txt / g-en.txt: os palpites aceitos, numa linha (66 a 73 KB): vêm
+   logo depois, sem segurar a tela, e só são esperados no primeiro Enter;
    v-pt.json / v-en.json: verbetes, só quando forem aparecer. */
 const W = {}, V = {}, carregando = {};
 let DN = diaNum(), pronto = false;
@@ -160,16 +163,29 @@ function le() { try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v &
 const cache = {};
 async function lingua(l) {
   if (W[l]) return W[l];
-  return carregando[l] ||= fetch('p-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  return carregando[l] ||= fetch('a-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(a => {
+    const w = { a, bruto: null, _g: null };
     /* o dicionário de palpites (11 mil palavras) é montado na primeira vez
-       que for preciso, ou de folga depois de a tela aparecer: não atrasa a abertura */
-    const w = { a: d.a, bruto: d.g, _g: null };
+       que for preciso, ou de folga depois de a tela aparecer */
     Object.defineProperty(w, 'g', { get(){
+      if (this.bruto == null) return null;
       /* português: a chave sem acento aponta para a forma acentuada */
       return this._g || (this._g = l === 'pt' ? new Map(this.bruto.split(' ').map(x => [norm(x), x])) : new Set(this.bruto.split(' ')));
     } });
-    return (W[l] = w);
+    W[l] = w;
+    palpites(l).catch(() => {});   // já começa a vir, sem esperar
+    return w;
   }).finally(() => { delete carregando[l]; });
+}
+function palpites(l) {
+  const w = W[l];
+  if (w && w.bruto != null) return Promise.resolve(w);
+  return carregando['g' + l] ||= fetch('g-' + l + '.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(txt => {
+    W[l].bruto = txt.trim(); W[l]._g = null;
+    /* com os palpites, as tentativas já feitas ganham os acentos */
+    if (l === 'pt' && S.lang === 'pt' && pronto && Object.values(S.jogos).some(G => G.g.length)) desenha();
+    return W[l];
+  }).finally(() => { delete carregando['g' + l]; });
 }
 function verbetesDe(l) {
   if (V[l]) return Promise.resolve(V[l]);
@@ -180,7 +196,7 @@ function respostas(lang = S.lang, mi = S.modo) { const m = MODOS[mi]; return doD
 function chaveJ(lang = S.lang, mi = S.modo) { return lang + '|' + MODOS[mi].n + '|' + DN; }
 function jogo(lang = S.lang, mi = S.modo) { const k = chaveJ(lang, mi); return S.jogos[k] || (S.jogos[k] = { g: [], fim: false, ok: false, contado: false }); }
 function poda() { for (const k in S.jogos) if (+k.split('|')[2] < DN - 2) delete S.jogos[k]; }
-function mostra(w) { const n = norm(w); return S.lang === 'pt' ? (W.pt.g.get(n) || w) : n; }
+function mostra(w) { const n = norm(w); return S.lang === 'pt' ? ((W.pt.g && W.pt.g.get(n)) || w) : n; }
 function existe(n) { return W[S.lang].g.has(n); }
 function nota(g, a) {
   const r = [0, 0, 0, 0, 0], c = {};
@@ -412,6 +428,13 @@ function envia() {
   const falha = msg => { treme(); aviso(msg); Som.erro(); };
   if (cur.some(c => !c)) return falha(t().curta);
   const n = cur.join('');
+  /* os palpites ainda a caminho (só na primeira jogada, em rede lenta): espera e segue */
+  if (W[S.lang].bruto == null) {
+    if (envia.espera) return;
+    envia.espera = true; aviso(t().carrega, 900);
+    palpites(S.lang).then(() => { envia.espera = false; envia(); }, () => { envia.espera = false; falha(t().erro); });
+    return;
+  }
   if (!existe(n)) return falha(t().invalida);
   if (S.op.dif && S.modo === 0) { const h = dificil(n, G); if (h) return falha(h); }
   const antes = A.filter(a => acertouEm(G, a) >= 0).length;
@@ -628,7 +651,7 @@ window.CadernoJogo = { foco() { window.focus(); aparencia(); if (pronto && diaNu
 /* com o jogo na tela e o aparelho folgado, os verbetes do idioma vêm de
    carona: ficam prontos (e guardados para usar sem internet) até o fim da partida */
 function preVerbetes() {
-  const vai = () => { if (W[S.lang]) void W[S.lang].g; verbetesDe(S.lang); };
+  const vai = () => { if (W[S.lang]) palpites(S.lang).then(w => void w.g, () => {}); verbetesDe(S.lang); };
   'requestIdleCallback' in window ? requestIdleCallback(vai, { timeout: 8000 }) : setTimeout(vai, 3000);
 }
 }

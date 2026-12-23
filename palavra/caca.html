@@ -197,16 +197,19 @@ function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.im
 function carrega(l) {
   if (W[l] && V[l]) return Promise.resolve();
   return carregando[l] ||= Promise.all([
-    W[l] ? null : fetch('p-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { W[l] = d.a; }),
+    W[l] ? null : fetch('a-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(a => { W[l] = a; }),   // só as respostas: os palpites do Termo não fazem falta aqui
     V[l] ? null : fetch('v-' + l + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { V[l] = d; }),
   ]).finally(() => { delete carregando[l]; });
 }
 /* as palavras já jogadas no Termo, das mais recentes para as mais antigas */
+const acervos = {};
 function acervo(l) {
+  const k = l + DN;
+  if (acervos[k]) return acervos[k];
   const out = [], visto = new Set();
   for (let d = DN - 1; d >= INICIO; d--)
     for (const w of GRPick.dayWords(W[l], l, d)) if (!visto.has(w) && V[l][w] && norm(w).length <= N) { visto.add(w); out.push(w); }
-  return out;
+  return (acervos[k] = out);
 }
 function verbete(l, w) {
   const r = V[l] && V[l][w];
@@ -256,15 +259,26 @@ function monta(l, k) {
 }
 
 /* ---------- desenho ---------- */
+/* Desenho em partes: a grade (100 letras e as linhas) só é refeita quando a
+   grade muda; achar uma palavra acende só as casas e a linha dela, e tocar
+   na lista só troca a lista e a ficha. */
+let CEL = [], VIVA = null, ancoraVista = -1;
 function desenha() {
-  const tt = t();
   if (!P) return;
+  desenhaGrade();
+  desenhaLista();
+}
+function desenhaGrade() {
   const G = jogo();
   $('#letras').style.setProperty('--n', N);
   const ok = new Set();
   for (const a of G.achadas) for (const c of a.cs) ok.add(c);
   $('#letras').innerHTML = P.g.map((L, c) => `<span class="${ok.has(c) ? 'ok' : ''}${c === ancora ? ' anc' : ''}">${L}</span>`).join('');
+  CEL = [...$('#letras').children]; ancoraVista = ancora;
   linhas();
+}
+function desenhaLista() {
+  const G = jogo();
   document.body.classList.toggle('pistas', !!S.op.pistas);
   $('#jogoC').classList.toggle('fim', G.fim);
   const achou = new Map(G.achadas.map((a, i) => [a.w, i]));
@@ -284,9 +298,19 @@ function linhas() {
     const [x1, y1] = ponto(a.cs[0]), [x2, y2] = ponto(a.cs[a.cs.length - 1]);
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${CORES[i % CORES.length]}" stroke-opacity=".42" stroke-width="${u * .74}"/>`;
   }).join('') + '<line class="viva" x1="0" y1="0" x2="0" y2="0" stroke-width="0"/>';
+  VIVA = $('#linhas .viva');
 }
-function viva(cs, cls = 'viva') {
-  const u = 100 / N, l = $('#linhas .viva');
+/* uma palavra achada: as casas acendem e a linha entra, sem refazer a grade */
+function acende(a, i) {
+  for (const c of a.cs) CEL[c] && CEL[c].classList.add('ok');
+  const u = 100 / N, p = c => [((c % N) + .5) * u, (Math.floor(c / N) + .5) * u];
+  const [x1, y1] = p(a.cs[0]), [x2, y2] = p(a.cs[a.cs.length - 1]);
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  for (const [k, v] of Object.entries({ x1, y1, x2, y2, stroke: CORES[i % CORES.length], 'stroke-opacity': '.42', 'stroke-width': u * .74 })) l.setAttribute(k, v);
+  $('#linhas').insertBefore(l, VIVA);
+}
+function viva(cs) {
+  const u = 100 / N, l = VIVA;
   if (!l) return;
   if (!cs || !cs.length) { l.setAttribute('stroke-width', 0); return; }
   const p = c => [((c % N) + .5) * u, (Math.floor(c / N) + .5) * u];
@@ -326,8 +350,7 @@ document.addEventListener('visibilitychange', () => { document.hidden ? para() :
 addEventListener('pagehide', para);
 
 /* ---------- seleção: arrastar, ou tocar na primeira e na última ---------- */
-function celula(e) {
-  const r = $('#letras').getBoundingClientRect();
+function celula(e, r = $('#letras').getBoundingClientRect()) {
   const x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N);
   return [Math.max(0, Math.min(N - 1, x)), Math.max(0, Math.min(N - 1, y))];
 }
@@ -353,8 +376,11 @@ function confere(cs) {
   G.achadas.push({ w, cs });
   ver = w;
   Som.acha(G.achadas.length - 1);
+  acende(G.achadas[G.achadas.length - 1], G.achadas.length - 1);
   if (G.achadas.length === P.palavras.length) termina();
-  grava(); desenha();
+  desenhaLista();
+  /* gravar (JSON de todas as partidas) fica para o primeiro respiro: não atrasa o quadro */
+  ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(grava);
   return true;
 }
 function termina() {
@@ -373,22 +399,33 @@ const grade = $('#grade');
 grade.addEventListener('pointerdown', e => {
   if (!P || jogo().fim || e.button > 0) return;
   e.preventDefault();
-  const [x, y] = celula(e), c = y * N + x;
-  arrasto = { c, moveu: false, id: e.pointerId };
+  const r = $('#letras').getBoundingClientRect();   // medida uma vez por arraste, não a cada movimento
+  const [x, y] = celula(e, r), c = y * N + x;
+  arrasto = { c, moveu: false, id: e.pointerId, r, q: 0, ult: null };
   try { grade.setPointerCapture(e.pointerId); } catch (er) {}
   Som.ctx();
   viva([c]);
 });
+/* o mouse e a caneta mandam dezenas de movimentos por quadro: a linha viva é
+   redesenhada uma vez por quadro, com a última posição */
 grade.addEventListener('pointermove', e => {
   if (!arrasto || e.pointerId !== arrasto.id) return;
-  const cs = reta(arrasto.c, celula(e));
-  if (cs.length > 1) arrasto.moveu = true;
-  viva(cs);
+  arrasto.ult = celula(e, arrasto.r);
+  if (arrasto.q) return;
+  arrasto.q = requestAnimationFrame(() => {
+    if (!arrasto) return;
+    arrasto.q = 0;
+    const cs = reta(arrasto.c, arrasto.ult);
+    if (cs.length > 1) arrasto.moveu = true;
+    viva(cs);
+  });
 });
 function solta(e) {
   if (!arrasto || e.pointerId !== arrasto.id) return;
   const a = arrasto; arrasto = null;
-  const fimC = celula(e), alvo = fimC[1] * N + fimC[0];
+  if (a.q) cancelAnimationFrame(a.q);
+  const fimC = celula(e, a.r), alvo = fimC[1] * N + fimC[0];
+  if (fimC[1] * N + fimC[0] !== a.c && reta(a.c, fimC).length > 1) a.moveu = true;
   if (a.moveu) {
     const cs = reta(a.c, fimC);
     ancora = -1;
@@ -405,7 +442,11 @@ function solta(e) {
 }
 grade.addEventListener('pointerup', solta);
 grade.addEventListener('pointercancel', e => { if (arrasto && e.pointerId === arrasto.id) { arrasto = null; viva(null); } });
-function desenhaAncora() { document.querySelectorAll('#letras span').forEach((s, i) => s.classList.toggle('anc', i === ancora)); }
+function desenhaAncora() {
+  if (ancoraVista >= 0 && CEL[ancoraVista]) CEL[ancoraVista].classList.remove('anc');
+  if (ancora >= 0 && CEL[ancora]) CEL[ancora].classList.add('anc');
+  ancoraVista = ancora;
+}
 function erra(cs) {
   viva(null);
   if (!cs || cs.length < 2) return;
@@ -422,7 +463,7 @@ function erra(cs) {
 $('#lista').addEventListener('click', e => {
   const b = e.target.closest('[data-w]'); if (!b || b.disabled) return;
   ver = ver === b.dataset.w ? null : b.dataset.w;
-  desenha();
+  desenhaLista();
 });
 document.addEventListener('click', e => { if (e.target.closest('[data-outro]') || e.target.closest('#bOutro')) outro(); });
 function outro() {
@@ -537,7 +578,7 @@ $('#bEst').onclick = estatisticas;
 $('#bAj').onclick = () => { aparencia(); abre('#dAj'); };
 $('#bFechar').onclick = () => { para(); try { parent.CadernoPalavra?.fechar(); } catch (e) {} };
 $('#oFacil').onchange = e => { S.op.facil = e.target.checked; grava(); comeca(); };
-$('#oPistas').onchange = e => { S.op.pistas = e.target.checked; grava(); desenha(); };
+$('#oPistas').onchange = e => { S.op.pistas = e.target.checked; grava(); desenhaLista(); };
 $('#oEsc').onchange = e => {
   try { localStorage.setItem('caderno-tema', e.target.checked ? 'escuro' : 'claro'); } catch (er) {}
   aparencia();

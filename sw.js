@@ -5,7 +5,7 @@
    Rede primeiro (versão nova na hora); o cache serve sem internet.
    A sincronização (api.github.com) e o modelo do Whisper (Hugging Face,
    guardado pela própria biblioteca) não passam por aqui. */
-const CACHE = 'caderno-v119';
+const CACHE = 'caderno-v120';
 const FILES = [
   './', 'index.html', 'style.css', 'estudo.css', 'manifest.webmanifest',
   'js/icones.js', 'js/pilula.js', 'js/rotina.js', 'js/agenda.js', 'js/ajustes.js', 'js/discoteca.js', 'js/base.js', 'js/formatos.js', 'js/leitor.js', 'js/pdf.js', 'js/analise.js',
@@ -20,7 +20,7 @@ const FILES = [
   'escrever/fontes/iAWriterQuattroV.woff2', 'escrever/fontes/iAWriterQuattroV-Italic.woff2',
   'vendor/jszip.min.js', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'vendor/franc.min.mjs', 'data/dicionario.json', 'data/rotina.json', 'data/pinturas/indice.json',
   'js/folio.js', 'js/bergamot.mjs', 'js/palavra.js', 'js/markdown.js',
-  'palavra/index.html', 'palavra/estilo.css', 'palavra/caca.html', 'palavra/pick.js', 'palavra/p-pt.json', 'palavra/p-en.json', 'palavra/v-pt.json', 'palavra/v-en.json',
+  'palavra/index.html', 'palavra/estilo.css', 'palavra/caca.html', 'palavra/pick.js', 'palavra/a-pt.json', 'palavra/a-en.json', 'palavra/g-pt.txt', 'palavra/g-en.txt', 'palavra/v-pt.json', 'palavra/v-en.json',
   ...['view', 'epub', 'epubcfi', 'progress', 'overlayer', 'text-walker', 'paginator', 'fixed-layout', 'search', 'mobi', 'fb2', 'comic-book', 'tts', 'vendor/zip', 'vendor/fflate'].map(f => 'vendor/foliate/' + f + '.js'),
   'fonts/Inter-Regular.woff2', 'fonts/Inter-Medium.woff2', 'fonts/Inter-SemiBold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png',

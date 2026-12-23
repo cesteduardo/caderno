@@ -105,7 +105,7 @@ estão.
   próprios (`palavra/pick.js`, o mesmo para todos os aparelhos). Só palavras
   de verdade: as respostas foram escolhidas à mão, sem onomatopeias, siglas,
   nomes próprios, plurais ou verbos conjugados, e os palpites também recusam
-  onomatopeias (`palavra/p-pt.json` e `palavra/p-en.json`: `a` são as respostas, na ordem do sorteio, e `g` os palpites aceitos, numa linha só). Estatísticas por modo e idioma (jogos,
+  onomatopeias (`palavra/a-pt.json` e `palavra/a-en.json`: as respostas, na ordem do sorteio, 13 KB, que bastam para desenhar a partida; `palavra/g-pt.txt` e `palavra/g-en.txt`: os palpites aceitos, numa linha só, 66 a 73 KB, que chegam logo depois sem segurar a tela e só são esperados no primeiro Enter; o caça-palavras nem os baixa). Estatísticas por modo e idioma (jogos,
   vitórias, sequência, melhor sequência, distribuição), modo difícil, alto
   contraste e só o teclado da tela. No fim, cada palavra traz significado,
   definição, etimologia e exemplo (`palavra/v-pt.json` e `palavra/v-en.json`, palavra → [classe, (tradução, no inglês,) significado, definição, etimologia, exemplo], escritos de
